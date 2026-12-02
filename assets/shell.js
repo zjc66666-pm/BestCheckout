@@ -439,7 +439,7 @@
     chain = chain.then(function () {
       if ((id === 'customers' || id === 'abandoned-checkouts') && !window.DATA_ORDERS) return loadScript('orders/js/data.js?v=20261124-ccy-orders1');
     });
-    var moduleV = id === 'settings' ? '20261113-kv-oauth3'
+    var moduleV = id === 'settings' ? '20261201-portal92'
       : id === 'refer' ? '20261117-refer8'
       : id === 'online-store' ? '20261016-hide-pdp'
       : id === 'bestcheckout' ? '20261016-edit-tab'
@@ -964,7 +964,10 @@
     var activeId = p.first;
     if (p.first === 'settings') { var settingsSub = p.rest.split('/')[0] || 'base'; activeId = 'settings-' + settingsSub; }
     if (p.first === 'analytics') { var asub = p.rest.split('/')[0]; activeId = asub ? 'analytics-' + asub : 'analytics'; }
-    if (p.first === 'subscriptions') activeId = ((p.rest || '').split('/')[0] === 'contracts') ? 'subscriptions-contracts' : 'subscriptions';
+    if (p.first === 'subscriptions') {
+      var subPage = (p.rest || '').split('/')[0];
+      activeId = subPage === 'contracts' ? 'subscriptions-contracts' : (subPage === 'portal' ? 'subscriptions-portal' : 'subscriptions');
+    }
     curActiveId = activeId;
     syncSidebar(activeId);
     if (current && current !== moduleId && window.VIEWS[current] && window.VIEWS[current].unmount) {
