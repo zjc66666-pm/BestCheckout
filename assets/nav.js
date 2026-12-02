@@ -42,6 +42,7 @@ window.NAV_MENU = [
   { id: 'subscriptions', label: 'Subscriptions', icon: 'refresh', route: '#/subscriptions', desc: 'Subscriptions and contracts created after BestCheckout payment.',
     children: [
       { id: 'subscriptions-contracts', label: 'Contracts', route: '#/subscriptions/contracts' },
+      { id: 'subscriptions-portal', label: 'Customer portal', route: '#/subscriptions/portal' },
     ],
   },
   { id: 'orders', label: 'Orders', icon: 'inbox', route: '#/orders', desc: 'Paid BestCheckout orders written back to Shopify.', children: [

@@ -1045,7 +1045,7 @@
       const field = root.querySelector('[data-connect-field="store"]');
       if (field) field.classList.toggle('is-invalid', !handle);
       if (!handle) return;
-      window.location.assign('../?entry=connect-new-shopify-store#/connect-shopify?status=pending&shop=' + encodeURIComponent(handle));
+      window.location.assign('../?entry=connect-new-shopify-store&rev=20261121-acctback3#/connect-shopify?from=admin&home=' + encodeURIComponent((window.SITE && window.SITE.store) || '') + '&status=pending&shop=' + encodeURIComponent(handle));
     };
   }
 
@@ -1059,10 +1059,10 @@
     if (connectionState === 'pending' || connectionState === 'install' || connectionState === 'failed') {
       const store = currentShopifyStore();
       const copy = connectionState === 'failed'
-        ? { title: 'Connection failed', body: 'Check the myshopify.com address and who opened the install link, then submit the store again.', pill: 'Failed', tone: 'pill-orange', action: 'Try again', href: '../?entry=connect-new-shopify-store#/connect-shopify?status=failed' }
+        ? { title: 'Connection failed', body: 'Check the myshopify.com address and who opened the install link, then submit the store again.', pill: 'Failed', tone: 'pill-orange', action: 'Try again', href: '../?entry=connect-new-shopify-store&rev=20261121-acctback3#/connect-shopify?from=admin&home=' + encodeURIComponent((window.SITE && window.SITE.store) || '') + '&status=failed' }
         : connectionState === 'install'
-          ? { title: 'Ready to install', body: 'Install from BestCheckout or from the email we sent. Selecting Install does not finish the connection by itself.', pill: 'Ready to install', tone: 'pill-orange', action: 'Open install', href: '../?entry=connect-new-shopify-store#/connect-shopify?status=install&shop=' + encodeURIComponent(String(store.url || '').replace(/\.myshopify\.com$/i, '')) }
-          : { title: 'Preparing your install link', body: 'BestCheckout is creating a Custom App for this store. This usually takes about 1 day. You do not need to paste credentials.', pill: 'Preparing install link', tone: 'pill-orange', action: 'View connection status', href: '../?entry=connect-new-shopify-store#/connect-shopify?status=pending&shop=' + encodeURIComponent(String(store.url || '').replace(/\.myshopify\.com$/i, '')) };
+          ? { title: 'Ready to install', body: 'Install from BestCheckout or from the email we sent. Selecting Install does not finish the connection by itself.', pill: 'Ready to install', tone: 'pill-orange', action: 'Open install', href: '../?entry=connect-new-shopify-store&rev=20261121-acctback3#/connect-shopify?from=admin&home=' + encodeURIComponent((window.SITE && window.SITE.store) || '') + '&status=install&shop=' + encodeURIComponent(String(store.url || '').replace(/\.myshopify\.com$/i, '')) }
+          : { title: 'Preparing your install link', body: 'BestCheckout is creating a Custom App for this store. This usually takes about 1 day. You do not need to paste credentials.', pill: 'Preparing install link', tone: 'pill-orange', action: 'View connection status', href: '../?entry=connect-new-shopify-store&rev=20261121-acctback3#/connect-shopify?from=admin&home=' + encodeURIComponent((window.SITE && window.SITE.store) || '') + '&status=pending&shop=' + encodeURIComponent(String(store.url || '').replace(/\.myshopify\.com$/i, '')) };
       paint(
         pageHead('Shopify connection', 'BestCheckout connects this store through an install link, not Client ID and Secret.') +
         '<section class="panel card-pad mb-4"><div class="flex items-start justify-between" style="gap:12px"><div><div class="bc-store-name">' + esc(copy.title) + '</div><div class="bc-store-domain">' + esc(store.url) + '</div><p class="muted" style="margin:10px 0 0;font-size:13px;line-height:1.55">' + esc(copy.body) + '</p></div><span class="pill ' + copy.tone + '"><span class="dot"></span>' + esc(copy.pill) + '</span></div><div class="mt-4"><a class="btn btn-primary" href="' + copy.href + '">' + esc(copy.action) + '</a></div></section>',
@@ -1138,7 +1138,7 @@
     const reauth = root.querySelector('[data-act="reauth-shopify"]');
     if (reauth) reauth.onclick = () => {
       const handle = String(store.url || '').replace(/\.myshopify\.com$/i, '');
-      window.location.assign('../?entry=connect-new-shopify-store#/connect-shopify?status=pending&shop=' + encodeURIComponent(handle));
+      window.location.assign('../?entry=connect-new-shopify-store&rev=20261121-acctback3#/connect-shopify?from=admin&home=' + encodeURIComponent((window.SITE && window.SITE.store) || '') + '&status=pending&shop=' + encodeURIComponent(handle));
     };
   }
 
@@ -1657,8 +1657,677 @@
     '<p class="muted" style="font-size:12.5px;margin-top:10px;line-height:1.55">' + esc(note || '') + '</p>';
   }
 
+  const PORTAL_PAGES = [
+    { id: 'list', label: 'Subscription list' },
+    { id: 'detail', label: 'Subscription detail' },
+    { id: 'upcoming', label: 'Upcoming orders' },
+    { id: 'history', label: 'Order history' },
+  ];
+  const PORTAL_FLAGS = {
+    list: [
+      { key: 'showStatus', label: 'Show status' },
+      { key: 'showNext', label: 'Show next order date' },
+      { key: 'orderNow', label: 'Allow order now' },
+      { key: 'skip', label: 'Allow skip' },
+      { key: 'pause', label: 'Allow pause' },
+      { key: 'cancel', label: 'Allow cancel' },
+    ],
+    detail: [
+      { key: 'pauseDetail', label: 'Allow pause' },
+      { key: 'cancelDetail', label: 'Allow cancel' },
+      { key: 'skipDetail', label: 'Allow skip' },
+      { key: 'orderNowDetail', label: 'Allow order now' },
+      { key: 'reschedule', label: 'Allow reschedule' },
+      { key: 'address', label: 'Allow address edit' },
+    ],
+    upcoming: [
+      { key: 'pauseUpcoming', label: 'Allow pause' },
+      { key: 'cancelUpcoming', label: 'Allow cancel' },
+      { key: 'skipUpcoming', label: 'Allow skip' },
+      { key: 'orderNowUpcoming', label: 'Allow order now' },
+    ],
+    history: [
+      { key: 'pauseHistory', label: 'Allow pause' },
+      { key: 'cancelHistory', label: 'Allow cancel' },
+      { key: 'showStatusHistory', label: 'Show order status' },
+    ],
+  };
+  const PORTAL = {
+    page: 'list',
+    device: 'desktop',
+    menuId: '',
+    listPage: 1,
+    upcomingPage: 1,
+    historyPage: 1,
+    showStatus: true, showNext: true, pause: true, cancel: true, skip: true,
+    orderNow: true, reschedule: true, quantity: true, discount: true, address: true, payment: true,
+    pauseDetail: true, cancelDetail: true, skipDetail: true, orderNowDetail: true,
+    pauseUpcoming: true, cancelUpcoming: true, skipUpcoming: true, orderNowUpcoming: true,
+    pauseHistory: true, cancelHistory: true, showStatusHistory: true,
+    contract: '20471',
+  };
+  const PORTAL_CONTRACTS = {
+    '20471': {
+      id: '20471', name: 'Coffee Office Pack', variant: 'Whole bean — 1kg', tone: 'coffee',
+      every: 'Every 2 months', price: '$48.00', was: '$60.00',
+      next: 'Sat, 20th December 2026',
+      window: 'Sat, 20th December 2026 - Mon, 22nd December 2026',
+      delivery: '22nd December 2026 - 24th December 2026',
+      later: 'Sat, 20th February 2027',
+      laterDelivery: '22nd February 2027 - 24th February 2027',
+      orders: [
+        { id: '#1038', date: 'Sat, 20th June 2026', total: '$48.00' },
+        { id: '#1012', date: 'Mon, 20th April 2026', total: '$48.00' }
+      ]
+    },
+    '20472': {
+      id: '20472', name: 'Signature Blend Coffee 500g', variant: 'Ground — 500g', tone: 'blend',
+      every: 'Every month', price: '$24.00', was: '$30.00', paused: true,
+      next: 'Tue, 8th December 2026',
+      window: 'Tue, 8th December 2026 - Thu, 10th December 2026',
+      delivery: '10th December 2026 - 12th December 2026',
+      later: 'Tue, 8th February 2027',
+      laterDelivery: '10th February 2027 - 12th February 2027',
+      orders: [
+        { id: '#1024', date: 'Tue, 8th June 2026', total: '$24.00' },
+        { id: '#1008', date: 'Fri, 8th May 2026', total: '$24.00' }
+      ]
+    },
+    '20470': {
+      id: '20470', name: 'Decaf Night Roast 250g', variant: 'Ground — 250g', tone: 'decaf',
+      every: 'Every month', price: '$18.00', was: '$22.00', cancelled: true,
+      orders: [
+        { id: '#1004', date: 'Mon, 20th April 2026', total: '$18.00' }
+      ]
+    }
+  };
+  const PORTAL_PAGE_SIZE = 20;
+  const PORTAL_LIST = ['20471', '20472', '20470'];
+  [
+    'Morning Ritual Espresso', 'Lavender Cocoa Roast', 'Harbor Light Blend', 'Cedar Smoke Dark Roast',
+    'Sunday Market Filter', 'Alpine Honey Process', 'Northwind Decaf', 'Amber Estate Espresso',
+    'Rain City Blend', 'Orchard Lot Pour Over', 'Midnight Oil Espresso', 'Maple Kiln Roast',
+    'Coastline Washed', 'Studio Batch No. 3', 'Winter Fig Decaf', 'Copper Kettle Espresso',
+    'Meadow Lot Filter', 'Ink and Bean House Blend', 'First Light Espresso', 'Glasshouse Decaf',
+    'Riverstone Blend', 'Late Shift Espresso'
+  ].forEach(function (name, i) {
+    const preset = [
+      { variant: 'Whole bean — 1kg', tone: 'coffee', every: 'Every 2 months', price: '$48.00', was: '$60.00', day: 20 },
+      { variant: 'Ground — 500g', tone: 'blend', every: 'Every month', price: '$24.00', was: '$30.00', day: 8 },
+      { variant: 'Ground — 250g', tone: 'decaf', every: 'Every month', price: '$18.00', was: '$22.00', day: 15 }
+    ][i % 3];
+    const everyMonths = preset.every === 'Every month' ? 1 : 2;
+    const anchor = { y: 2026, m: 12, d: preset.day };
+    const shifted = new Date(Date.UTC(anchor.y, anchor.m - 1 + (i % 5), anchor.d));
+    const start = { y: shifted.getUTCFullYear(), m: shifted.getUTCMonth() + 1, d: shifted.getUTCDate() };
+    const later = new Date(Date.UTC(start.y, start.m - 1 + everyMonths, start.d));
+    const id = String(20473 + i);
+    PORTAL_CONTRACTS[id] = {
+      id: id, name: name, variant: preset.variant, tone: preset.tone, every: preset.every,
+      price: preset.price, was: preset.was, paused: i === 3,
+      anchor: start,
+      laterAnchor: { y: later.getUTCFullYear(), m: later.getUTCMonth() + 1, d: later.getUTCDate() },
+      orders: [{ id: '#' + (1101 + i), date: 'Mon, 20th April 2026', total: preset.price }]
+    };
+    PORTAL_LIST.push(id);
+  });
+  function portalContract() { return PORTAL_CONTRACTS[PORTAL.contract] || PORTAL_CONTRACTS['20471']; }
+  function portalAnchorLabel(anchor, withWeekday) {
+    const dt = new Date(Date.UTC(anchor.y, anchor.m - 1, anchor.d));
+    const zh = !!(window.I18N && window.I18N.lang === 'zh');
+    const week = dt.getUTCDay();
+    const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const wkEn = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const wkZh = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+    if (zh) return anchor.y + '年' + anchor.m + '月' + anchor.d + '日' + (withWeekday ? '，' + wkZh[week] : '');
+    const v = anchor.d % 100;
+    const suffix = (v >= 11 && v <= 13) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[anchor.d % 10] || 'th');
+    const text = anchor.d + suffix + ' ' + months[anchor.m - 1] + ' ' + anchor.y;
+    return withWeekday ? wkEn[week] + ', ' + text : text;
+  }
+  function portalNextLabel(contract, withWeekday) {
+    if (contract.anchor) return portalAnchorLabel(contract.anchor, withWeekday);
+    const raw = contract.next || '';
+    return withWeekday ? raw : raw.replace(/^[A-Za-z]{3}, /, '');
+  }
+  function portalLaterLabel(contract, withWeekday) {
+    if (contract.laterAnchor) return portalAnchorLabel(contract.laterAnchor, withWeekday);
+    const raw = contract.later || '';
+    return withWeekday ? raw : raw.replace(/^[A-Za-z]{3}, /, '');
+  }
+  function portalPastOrders(contract) {
+    const count = contract.id === '20471' ? 25 : (contract.id === '20472' ? 22 : (contract.orders || []).length);
+    const orders = (contract.orders || []).slice();
+    if (orders.length >= count) return orders;
+    const every = contract.every === 'Every month' ? 1 : 2;
+    const seed = contract.id === '20472' ? { y: 2026, m: 5, d: 8 } : { y: 2026, m: 4, d: 20 };
+    let number = contract.id === '20472' ? 1000 : 990;
+    for (let i = 1; orders.length < count; i += 1) {
+      const dt = new Date(Date.UTC(seed.y, seed.m - 1 - every * i, seed.d));
+      orders.push({
+        id: '#' + number,
+        date: portalAnchorLabel({ y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate() }, false),
+        total: contract.price
+      });
+      number -= 1;
+    }
+    return orders;
+  }
+  function portalPager(page, pages, attr) {
+    if (pages <= 1) return '';
+    const item = function (label, n, opts) {
+      opts = opts || {};
+      return '<button type="button" class="ap-page-btn' + (opts.on ? ' on' : '') + (opts.off ? ' is-off' : '') + '"' + (opts.off ? ' disabled' : ' ' + attr + '="' + n + '"') + '>' + label + '</button>';
+    };
+    const shown = [1];
+    for (let n = page - 1; n <= page + 1; n++) if (n > 1 && n < pages) shown.push(n);
+    if (pages > 1) shown.push(pages);
+    let nums = '';
+    let prev = 0;
+    shown.forEach(function (n) {
+      if (prev && n - prev > 1) nums += '<span class="ap-page-gap">…</span>';
+      nums += item(String(n), n, { on: n === page });
+      prev = n;
+    });
+    return '<div class="ap-pager">' + item('‹', page - 1, { off: page <= 1 }) + nums + item('›', page + 1, { off: page >= pages }) + '</div>';
+  }
+  function portalSnapshot() {
+    return JSON.stringify({
+      showStatus: !!PORTAL.showStatus, showNext: !!PORTAL.showNext, pause: !!PORTAL.pause, cancel: !!PORTAL.cancel,
+      skip: !!PORTAL.skip, orderNow: !!PORTAL.orderNow, reschedule: !!PORTAL.reschedule, quantity: !!PORTAL.quantity,
+      discount: !!PORTAL.discount, address: !!PORTAL.address, payment: !!PORTAL.payment,
+      pauseDetail: !!PORTAL.pauseDetail, cancelDetail: !!PORTAL.cancelDetail, skipDetail: !!PORTAL.skipDetail, orderNowDetail: !!PORTAL.orderNowDetail,
+      pauseUpcoming: !!PORTAL.pauseUpcoming, cancelUpcoming: !!PORTAL.cancelUpcoming, skipUpcoming: !!PORTAL.skipUpcoming, orderNowUpcoming: !!PORTAL.orderNowUpcoming,
+      pauseHistory: !!PORTAL.pauseHistory, cancelHistory: !!PORTAL.cancelHistory, showStatusHistory: !!PORTAL.showStatusHistory,
+    });
+  }
+  let PORTAL_ORIGIN = portalSnapshot();
+  function portalDirty() { return portalSnapshot() !== PORTAL_ORIGIN; }
+  function portalOn(key) { return !!PORTAL[key]; }
+  function portalPhoto(tone, thumb) {
+    const file = tone === 'blend' ? 'blend.jpg' : (tone === 'decaf' ? 'decaf.jpg' : 'office.jpg');
+    return '<img class="ap-shot' + (thumb ? ' is-thumb' : '') + '" src="assets/portal/' + file + '?v=20261201-portal86" alt="">';
+  }
+  const PORTAL_COPY = [
+    ['Subscription management', '订阅管理'],
+    ['Product in this Subscription', '此订阅中的商品'],
+    ['Skipped for upcoming order', '已跳过即将到来的订单'],
+    ['No order attributes added', '未添加订单属性'],
+    ['Additional Order Details', '其他订单信息'],
+    ['Minimum number of orders:', '最少订单数：'],
+    ['Maximum number of orders:', '最多订单数：'],
+    ['Credit Card · Visa ending in 4242', '信用卡 · Visa 尾号 4242'],
+    ['Card holder name:', '持卡人：'],
+    ['Enter a discount code', '输入折扣码'],
+    ['No order note added', '未添加订单备注'],
+    ['Unskip For Next Order', '恢复下次订单'],
+    ['Skip For Next Order', '跳过下次订单'],
+    ['Ship Next Order Now', '立即发货'],
+    ['This subscription is paused. Upcoming orders will not be placed until it is resumed.', '此订阅已暂停，恢复前不会生成即将到来的订单。'],
+    ['Resume Subscription', '恢复订阅'],
+    ['Pause Subscription', '暂停订阅'],
+    ['Cancel Subscription', '取消订阅'],
+    ['View Order Details', '查看订单详情'],
+    ['Pickup &amp; Delivery', '取货与配送'],
+    ['Pickup & Delivery', '取货与配送'],
+    ['Ship to address', '配送'],
+    ['Add Discount Code', '添加折扣码'],
+    ['Standard shipping', '标准配送'],
+    ['Shipping Address', '收货地址'],
+    ['Payment Details', '支付信息'],
+    ['Order Attributes', '订单属性'],
+    ['Loyalty Details', '会员详情'],
+    ['See more details', '查看详情'],
+    ['Split Contract', '拆分合同'],
+    ['Merge Contract', '合并合同'],
+    ['Every 2 months', '每 2 个月'],
+    ['Order frequency', '订单频率'],
+    ['Upcoming Orders', '即将下单'],
+    ['Upcoming Order', '即将下单'],
+    ['Next Order Date:', '下次订单日期：'],
+    ['Next Delivery Date', '下次送达日期'],
+    ['Billing Attempt:', '扣款时间：'],
+    ['Swap Product', '更换商品'],
+    ['Add Product', '添加商品'],
+    ['More Action', '更多操作'],
+    ['Skip Order', '跳过订单'],
+    ['Unskip Order', '恢复订单'],
+    ['Past Orders', '历史订单'],
+    ['Order Date:', '订单日期：'],
+    ['Order Total:', '订单合计：'],
+    ['Order Note', '订单备注'],
+    ['Next Order', '下次订单'],
+    ['Every month', '每月'],
+    ['Ship Date', '发货日期'],
+    ['Whole bean — 1kg', '整豆 — 1kg'],
+    ['Ground — 500g', '研磨 — 500g'],
+    ['Subtotal', '小计'],
+    ['Shipping', '运费'],
+    ['Reschedule', '改期'],
+    ['Quantity:', '数量：'],
+    ['Variant:', '规格：'],
+    ['Price:', '价格：'],
+    ['Details', '详情'],
+    ['Queued', '排队中'],
+    ['Skipped', '已跳过'],
+    ['Paid', '已付款'],
+    ['Active', '生效中'],
+    ['Paused', '已暂停'],
+    ['Cancelled', '已取消'],
+    ['This subscription is cancelled. There are no upcoming orders.', '此订阅已取消，没有即将到来的订单。'],
+    ['Ground — 250g', '研磨 — 250g'],
+    ['Apply', '使用'],
+    ['Delete', '删除'],
+    ['Total', '合计'],
+    ['Edit', '编辑'],
+    ['Orders', '订单'],
+    ['Profile', '个人资料'],
+    ['Subscription', '订阅'],
+    ['Type', '类型'],
+    ['Time', '时间'],
+    ['View more', '查看更多'],
+    ['10:00 AM', '上午 10:00'],
+    ['Card expiry:', '有效期：'],
+    ['Sat, 20th December 2026', '2026年12月20日，周六'],
+    ['20th December 2026', '2026年12月20日'],
+    ['8th December 2026', '2026年12月8日'],
+    ['Tue, 8th December 2026', '2026年12月8日，周二'],
+    ['Mon, 22nd December 2026', '2026年12月22日，周一'],
+    ['22nd December 2026', '2026年12月22日'],
+    ['24th December 2026', '2026年12月24日'],
+    ['22nd February 2027', '2027年2月22日'],
+    ['24th February 2027', '2027年2月24日'],
+    ['10th December 2026', '2026年12月10日'],
+    ['12th December 2026', '2026年12月12日'],
+    ['10th February 2027', '2027年2月10日'],
+    ['12th February 2027', '2027年2月12日'],
+    ['Wed, 24th December 2026', '2026年12月24日，周三'],
+    ['Sat, 20th February 2027', '2027年2月20日，周六'],
+    ['Mon, 22nd February 2027', '2027年2月22日，周一'],
+    ['Wed, 24th February 2027', '2027年2月24日，周三'],
+    ['Sat, 20th June 2026', '2026年6月20日，周六'],
+    ['20th June 2026', '2026年6月20日'],
+    ['Mon, 20th April 2026', '2026年4月20日，周一'],
+    ['20th April 2026', '2026年4月20日'],
+    ['8th June 2026', '2026年6月8日'],
+    ['8th May 2026', '2026年5月8日'],
+    ['Thu, 10th December 2026', '2026年12月10日，周四'],
+    ['Sat, 12th December 2026', '2026年12月12日，周六'],
+    ['Tue, 8th February 2027', '2027年2月8日，周二'],
+    ['Thu, 10th February 2027', '2027年2月10日，周四'],
+    ['Sat, 12th February 2027', '2027年2月12日，周六'],
+    ['Tue, 8th June 2026', '2026年6月8日，周二'],
+    ['Fri, 8th May 2026', '2026年5月8日，周五']
+  ].sort(function (a, b) { return b[0].length - a[0].length; });
+  function pt(text) {
+    if (!(window.I18N && window.I18N.lang === 'zh')) return text;
+    for (let i = 0; i < PORTAL_COPY.length; i++) if (PORTAL_COPY[i][0] === text) return PORTAL_COPY[i][1];
+    return text;
+  }
+  function portalLocalize(html) {
+    if (!(window.I18N && window.I18N.lang === 'zh')) return html;
+    PORTAL_COPY.forEach(function (pair) { html = html.split(pair[0]).join(pair[1]); });
+    return html;
+  }
+  function portalStatus(contract) {
+    if (contract.cancelled) return { label: 'Cancelled', badge: 'off' };
+    if (contract.paused) return { label: 'Paused', badge: 'wait' };
+    return { label: 'Active', badge: 'ok' };
+  }
+  function portalMenu(card) {
+    if (card.cancelled) return '';
+    const open = PORTAL.menuId === card.id;
+    const items = [];
+    if (card.paused) {
+      if (portalOn('pause')) items.push('Resume Subscription');
+      if (portalOn('cancel')) items.push('Cancel Subscription');
+    } else {
+      if (portalOn('orderNow')) items.push('Ship Next Order Now');
+      if (portalOn('skip')) items.push('Skip Order');
+      if (portalOn('pause')) items.push('Pause Subscription');
+      if (portalOn('cancel')) items.push('Cancel Subscription');
+    }
+    const menu = open ? '<div class="ap-menu">' + items.map(function (label) {
+      return '<button type="button" class="' + (label === 'Cancel Subscription' ? 'danger' : '') + '" data-portal-act="' + label + '">' + label + '</button>';
+    }).join('') + '</div>' : '';
+    return '<div class="ap-more"><button type="button" class="ap-ghost' + (open ? ' on' : '') + '" data-portal-menu="' + card.id + '">More Action</button>' + menu + '</div>';
+  }
+  function portalListCard(card) {
+    const badge = portalOn('showStatus') ? '<span class="as-status ' + card.badge + '"><i></i>' + card.status + '</span>' : '';
+    const cal = '<svg class="as-cal" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.2" y="3.2" width="11.6" height="10.6" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M2.2 6.4h11.6M5.2 1.8v2.6M10.8 1.8v2.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
+    const next = portalOn('showNext') && card.next ? '<div><em>Next Order</em><b class="as-date">' + cal + '<span>' + card.next + '</span></b></div>' : '';
+    const repeat = '<svg class="as-cal" viewBox="0 0 16 16" aria-hidden="true"><path d="M12.6 6.2A4.6 4.6 0 0 0 4.2 4.4L3 5.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.2 2.8v2.8h2.8" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.4 9.8a4.6 4.6 0 0 0 8.4 1.8l1.2-1.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.8 13.2v-2.8H10" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    return '<article class="ap-card as-list"><div class="as-list-top"><div class="as-list-photo">' + portalPhoto(card.tone) + '</div><div class="as-list-main"><div class="as-list-title"><h3>' + card.name + '</h3>' + badge + '</div>' +
+      '<div class="ap-id">Subscription #' + card.id + '</div>' +
+      '<div class="ap-meta">' + next + '<div><em>Order frequency</em><b class="as-date">' + repeat + '<span>' + card.every + '</span></b></div></div></div></div>' +
+      '<div class="ap-money"><div><span>Total</span><b>' + card.total + '</b></div></div>' +
+      '<div class="ap-card-actions"><button type="button" class="ap-primary" data-portal-go="detail" data-portal-contract="' + card.id + '">See more details</button>' + portalMenu(card) + '</div></article>';
+  }
+  function portalSubHead(active) {
+    const tabs = ['Details', 'Upcoming Orders', 'Past Orders'].map(function (name) {
+      const page = name === 'Upcoming Orders' ? 'upcoming' : (name === 'Past Orders' ? 'history' : 'detail');
+      return '<button type="button" class="' + (name === active ? 'on' : '') + '" data-portal-go="' + page + '">' + name + '</button>';
+    }).join('');
+    const contract = portalContract();
+    const state = portalStatus(contract);
+    const actionKeys = active === 'Upcoming Orders'
+      ? { pause: 'pauseUpcoming', cancel: 'cancelUpcoming' }
+      : (active === 'Past Orders' ? { pause: 'pauseHistory', cancel: 'cancelHistory' } : { pause: 'pauseDetail', cancel: 'cancelDetail' });
+    const pause = !contract.cancelled && portalOn(actionKeys.pause) ? '<button type="button" class="ap-outline">' + (contract.paused ? 'Resume Subscription' : 'Pause Subscription') + '</button>' : '';
+    const cancel = !contract.cancelled && portalOn(actionKeys.cancel) ? '<button type="button" class="ap-outline">Cancel Subscription</button>' : '';
+    const actions = (pause || cancel) ? '<div class="ap-head-actions">' + pause + cancel + '</div>' : '';
+    return '<div class="ap-subhead"><div class="ap-head"><div class="ap-head-title"><button type="button" class="ap-back" data-portal-go="list">← Subscription #' + contract.id + '</button><span class="as-status ' + state.badge + '"><i></i>' + state.label + '</span></div>' + actions + '</div><div class="ap-tabs">' + tabs + '</div></div>';
+  }
+  function portalCycleItem(item) {
+    return '<div class="as-item"><div class="as-thumb">' + portalPhoto(item.tone, true) + '<span>' + item.n + '</span></div><div><b>' + item.name + '</b>' + (item.variant ? '<div>' + item.variant + '</div>' : '') +
+      (item.meta ? '<div>' + item.meta + '</div>' : '') + (item.chip ? '<div class="as-chip">' + item.chip + '</div>' : '') + '</div></div>';
+  }
+  function portalPreview() {
+    const listAll = PORTAL_LIST.map(function (id) { return PORTAL_CONTRACTS[id]; });
+    const listPages = Math.max(1, Math.ceil(listAll.length / PORTAL_PAGE_SIZE));
+    const listPage = Math.min(Math.max(1, PORTAL.listPage || 1), listPages);
+    PORTAL.listPage = listPage;
+    const list = '<div class="ap-page"><h2>Subscription</h2><div class="ap-grid">' +
+      listAll.slice((listPage - 1) * PORTAL_PAGE_SIZE, listPage * PORTAL_PAGE_SIZE).map(function (item) {
+        const status = item.cancelled ? 'Cancelled' : (item.paused ? 'Paused' : 'Active');
+        return portalListCard({
+          id: item.id, name: item.name, next: item.cancelled ? '' : portalNextLabel(item, false), every: item.every, total: item.price,
+          status: status, badge: item.cancelled ? 'off' : (item.paused ? 'wait' : 'ok'), tone: item.tone, cancelled: !!item.cancelled, paused: !!item.paused
+        });
+      }).join('') +
+      '</div>' + portalPager(listPage, listPages, 'data-portal-lpage') + '</div>';
+    const prod = function (item) {
+      return '<div class="as-prod"><div class="as-thumb">' + portalPhoto(item.tone, true) + '<span>1</span></div><div class="as-prod-main"><div class="as-prod-top"><div><b>' + item.name + '</b><div class="as-var">' + item.variant + '</div></div><div class="as-prices">' + (item.was ? '<s>' + item.was + '</s>' : '') + '<b>' + item.price + '</b></div></div>' +
+        (item.chips || '') + '</div></div>';
+    };
+    const pencil = '<button type="button" class="ap-icon">✎</button>';
+    const contract = portalContract();
+    const detail = '<div class="ap-page as-sub">' + portalSubHead('Details') +
+      '<div class="ap-split"><section class="as-panel"><div class="ap-block-h"><b>Product in this Subscription</b></div>' +
+      prod({ tone: contract.tone, name: contract.name, variant: contract.variant, was: contract.was, price: contract.price }) +
+      '<div class="ap-totals"><div><span>Total</span><b>USD ' + contract.price + '</b></div></div></section><aside>' +
+      (contract.cancelled
+        ? '<section class="ap-side-card"><div class="ap-block-h"><b>Upcoming Order</b></div><div class="ap-muted">This subscription is cancelled. There are no upcoming orders.</div></section>'
+        : contract.paused
+          ? '<section class="ap-side-card"><div class="ap-block-h"><b>Upcoming Order</b></div><div class="as-when"><b>' + portalNextLabel(contract, false) + '</b></div><div class="ap-muted">This subscription is paused. Upcoming orders will not be placed until it is resumed.</div></section>'
+          : '<section class="ap-side-card"><div class="ap-block-h"><b>Upcoming Order</b></div><div class="as-when"><b>' + portalNextLabel(contract, false) + '</b></div>' +
+            (portalOn('orderNowDetail') ? '<button type="button" class="ap-primary block">Ship Next Order Now</button>' : '') +
+            (portalOn('skipDetail') ? '<button type="button" class="ap-outline block">Skip Order</button>' : '') + '</section>') +
+      '<section class="ap-side-card"><div class="ap-block-h"><b>Order frequency</b>' + (!contract.cancelled && portalOn('reschedule') ? pencil : '') + '</div><div>' + contract.every + '</div></section>' +
+      '<section class="ap-side-card"><div class="ap-block-h"><b>Shipping Address</b>' + (!contract.cancelled && portalOn('address') ? pencil : '') + '</div><div>Grace Lee<br>118 King Street, Suite 6<br>Seattle, WA 98101, United States</div></section>' +
+      '</aside></div></div>';
+    const line = { n: '1', tone: contract.tone, name: contract.name, variant: contract.variant, qty: '1' };
+    const upcomingPageSize = PORTAL_PAGE_SIZE;
+    const upcomingCycles = (function () {
+      if (contract.cancelled) return [];
+      const every = contract.every === 'Every month' ? 1 : 2;
+      const start = contract.anchor || (contract.id === '20472' ? { y: 2026, m: 12, d: 8 } : { y: 2026, m: 12, d: 20 });
+      const count = contract.id === '20471' ? 25 : 22;
+      const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      const zh = window.I18N && window.I18N.lang === 'zh';
+      const cycles = [];
+      for (let i = 0; i < count; i++) {
+        const dt = new Date(Date.UTC(start.y, start.m - 1 + every * i, start.d));
+        const day = dt.getUTCDate();
+        const month = dt.getUTCMonth();
+        const year = dt.getUTCFullYear();
+        const v = day % 100;
+        const suffix = (v >= 11 && v <= 13) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[day % 10] || 'th');
+        const date = i === 0 ? portalNextLabel(contract, false) : (i === 1 ? portalLaterLabel(contract, false) : (zh
+          ? (year + '年' + (month + 1) + '月' + day + '日')
+          : (day + suffix + ' ' + months[month] + ' ' + year)));
+        const skipped = !contract.paused && i === 1;
+        const action = contract.paused ? '' : (i === 0
+          ? (portalOn('orderNowUpcoming') ? '<button type="button" class="as-link">Ship Next Order Now</button>' : '') + (portalOn('skipUpcoming') ? '<button type="button" class="as-link">Skip Order</button>' : '')
+          : (skipped ? '<button type="button" class="as-link">Unskip Order</button>' : ''));
+        cycles.push({ date: date, badge: contract.paused ? 'Paused' : (skipped ? 'Skipped' : 'Queued'), action: action });
+      }
+      return cycles;
+    })();
+    const upcomingPages = Math.max(1, Math.ceil(upcomingCycles.length / upcomingPageSize));
+    const upcomingPage = Math.min(Math.max(1, PORTAL.upcomingPage || 1), upcomingPages);
+    PORTAL.upcomingPage = upcomingPage;
+    const upcomingSlice = upcomingCycles.slice((upcomingPage - 1) * upcomingPageSize, upcomingPage * upcomingPageSize);
+    const upcomingPager = portalPager(upcomingPage, upcomingPages, 'data-portal-upage');
+    const upcomingCard = function (cycle) {
+      return '<article class="as-cycle"><div class="as-cycle-top"><div><b>' + cycle.date + '</b></div><div class="as-cycle-actions"><span class="as-queued">' + cycle.badge + '</span>' + cycle.action + '</div></div><div class="as-box">' +
+        portalCycleItem(line) +
+        '</div><div class="ap-totals"><div><span>Total</span><b>USD ' + contract.price + '</b></div></div></article>';
+    };
+    const upcoming = contract.cancelled
+      ? '<div class="ap-page as-sub">' + portalSubHead('Upcoming Orders') + '<div class="ap-muted">This subscription is cancelled. There are no upcoming orders.</div></div>'
+      : '<div class="ap-page as-sub">' + portalSubHead('Upcoming Orders') +
+      upcomingSlice.map(upcomingCard).join('') + upcomingPager + '</div>';
+    const historyOrders = portalPastOrders(contract);
+    const historyPages = Math.max(1, Math.ceil(historyOrders.length / PORTAL_PAGE_SIZE));
+    const historyPage = Math.min(Math.max(1, PORTAL.historyPage || 1), historyPages);
+    PORTAL.historyPage = historyPage;
+    const historyPager = portalPager(historyPage, historyPages, 'data-portal-hpage');
+    const history = '<div class="ap-page as-sub">' + portalSubHead('Past Orders') + historyOrders.slice((historyPage - 1) * PORTAL_PAGE_SIZE, historyPage * PORTAL_PAGE_SIZE).map(function (order) {
+      const status = '<span class="as-status ok' + (portalOn('showStatusHistory') ? '' : ' is-idle') + '"><i></i>Paid</span>';
+      return '<article class="as-cycle"><div class="as-cycle-top"><div><div class="as-oid">' + order.id + '</div><b>Order Date: ' + order.date.replace(/^[A-Za-z]{3}, /, '') + '</b></div><div class="as-cycle-actions">' + status + '<button type="button" class="as-link">View Order Details</button></div></div><div class="as-box">' +
+        portalCycleItem(line) +
+        '</div><div class="as-total">Order Total: ' + order.total + '</div></article>';
+    }).join('') + historyPager + '</div>';
+    const body = PORTAL.page === 'detail' ? detail : (PORTAL.page === 'upcoming' ? upcoming : (PORTAL.page === 'history' ? history : list));
+    const mobile = PORTAL.device === 'mobile';
+    return portalLocalize('<div class="ap i18n-skip"><div class="shop-acct' + (mobile ? ' is-mobile' : ' is-desktop') + '"><div class="shop-acct-top"><b>Lavender Labs</b><i>G</i></div><div class="shop-acct-body"><nav><span>Orders</span><span>Profile</span><span class="on">Subscription</span></nav><main><div class="ap-narrow">' + body + '</div></main></div></div></div>');
+  }
+  function portalScroller() {
+    return document.querySelector('.shell-view') || document.querySelector('.settings-content');
+  }
+  function ensurePortalStyle(css) {
+    let node = document.getElementById('bc-portal-style');
+    if (!node) {
+      node = document.createElement('style');
+      node.id = 'bc-portal-style';
+      document.head.appendChild(node);
+    }
+    if (node.textContent !== css) node.textContent = css;
+  }
+  function bindPortalPreview(preview) {
+    if (!preview) return;
+    preview.onclick = function (event) {
+      const lpage = event.target.closest('[data-portal-lpage]');
+      if (lpage) {
+        PORTAL.listPage = Number(lpage.getAttribute('data-portal-lpage')) || 1;
+        renderCustomerPortal();
+        return;
+      }
+      const upage = event.target.closest('[data-portal-upage]');
+      if (upage) {
+        PORTAL.upcomingPage = Number(upage.getAttribute('data-portal-upage')) || 1;
+        renderCustomerPortal();
+        return;
+      }
+      const hpage = event.target.closest('[data-portal-hpage]');
+      if (hpage) {
+        PORTAL.historyPage = Number(hpage.getAttribute('data-portal-hpage')) || 1;
+        renderCustomerPortal();
+        return;
+      }
+      const go = event.target.closest('[data-portal-go]');
+      if (go) {
+        const contractId = go.getAttribute('data-portal-contract');
+        if (contractId) {
+          PORTAL.contract = contractId;
+          PORTAL.upcomingPage = 1;
+          PORTAL.historyPage = 1;
+        }
+        PORTAL.page = go.getAttribute('data-portal-go');
+        PORTAL.menuId = '';
+        renderCustomerPortal();
+        return;
+      }
+      const menuBtn = event.target.closest('[data-portal-menu]');
+      if (menuBtn) {
+        const id = menuBtn.getAttribute('data-portal-menu');
+        PORTAL.menuId = PORTAL.menuId === id ? '' : id;
+        renderCustomerPortal();
+        return;
+      }
+      const act = event.target.closest('[data-portal-act]');
+      if (act) {
+        PORTAL.menuId = '';
+        toast(pt(act.getAttribute('data-portal-act')));
+        renderCustomerPortal();
+        return;
+      }
+      if (PORTAL.menuId) { PORTAL.menuId = ''; renderCustomerPortal(); }
+    };
+  }
+  function renderCustomerPortal() {
+    const portalZh = {
+      'Subscription list': '订阅列表',
+      'Subscription detail': '订阅详情',
+      'Upcoming orders': '即将下单',
+      'Order history': '订单历史'
+    };
+    const tabs = PORTAL_PAGES.map(function (page) {
+      const label = (window.I18N && window.I18N.lang === 'zh') ? portalZh[page.label] : page.label;
+      return '<button type="button" class="cp-tab i18n-skip' + (PORTAL.page === page.id ? ' on' : '') + '" data-portal-page="' + page.id + '">' + label + '</button>';
+    }).join('');
+    const flags = (PORTAL_FLAGS[PORTAL.page] || []).map(function (flag) {
+      return '<label class="cp-flag"><input type="checkbox" data-portal-flag="' + flag.key + '"' + (portalOn(flag.key) ? ' checked' : '') + '><span>' + flag.label + '</span></label>';
+    }).join('');
+    ensurePortalStyle(
+      '.cp-tabs{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.cp-tab{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 12px;border:1px solid var(--ctl);border-radius:999px;background:#fff;cursor:pointer;line-height:1;font-size:13px}' +
+      '.cp-tab.on{background:var(--brand);border-color:var(--brand);color:#fff}' +
+      '.cp-layout{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:16px;align-items:start}' +
+      '.cp-side{background:#fff;border:1px solid var(--hair);border-radius:12px;padding:16px}' +
+      '.cp-side h2{margin:0 0 12px}.cp-flag{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--hair);font-size:13px}' +
+      '.cp-device{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--ctl);border-radius:999px;background:#fff;margin-bottom:12px}' +
+      '.cp-device button{height:28px;padding:0 12px;border:0;border-radius:999px;background:transparent;cursor:pointer}' +
+      '.cp-device button.on{background:var(--brand);color:#fff}' +
+      '.ap{color:#202223;font-size:13px}.shop-acct{background:#fff;border:1px solid var(--hair);border-radius:12px;padding:22px 24px 28px}' +
+      '.shop-acct-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}.shop-acct-top b{font-size:15px}.shop-acct-top i{width:32px;height:32px;border-radius:50%;background:#efe8fb;color:#5c4d86;display:grid;place-items:center;font-style:normal;font-weight:700}' +
+      '.shop-acct.is-desktop .shop-acct-body{display:grid;grid-template-columns:168px minmax(0,1fr);gap:36px;align-items:start}' +
+      '.shop-acct.is-desktop nav{display:flex;flex-direction:column;gap:16px;font-size:14px;line-height:1.35}' +
+      '.shop-acct nav .on{font-weight:750}' +
+      '.ap-narrow{max-width:640px}' +
+      '.shop-acct.is-mobile{width:390px;max-height:780px;margin:0 auto;overflow:auto;border:8px solid #1a1a1a;border-radius:32px;padding:14px 14px 24px;box-shadow:0 16px 40px rgba(0,0,0,.12);scrollbar-width:none}' +
+      '.shop-acct.is-mobile::-webkit-scrollbar{width:0;height:0;display:none}.shop-acct.is-mobile::-webkit-scrollbar-button{display:none;width:0;height:0}' +
+      '.shop-acct.is-mobile .shop-acct-top{margin-bottom:14px}' +
+      '.shop-acct.is-mobile .shop-acct-body{display:block}' +
+      '.shop-acct.is-mobile nav{display:flex;gap:16px;overflow:auto;margin:0 0 16px;padding-bottom:8px;border-bottom:1px solid #eee;font-size:14px;white-space:nowrap}' +
+      '.shop-acct.is-mobile .ap-narrow{max-width:none}' +
+      '.shop-acct.is-mobile .as-list-top{flex-direction:row;align-items:flex-start;gap:10px;margin-bottom:4px}.shop-acct.is-mobile .as-list-photo{width:64px;height:64px;padding:0}' +
+      '.shop-acct.is-mobile .ap-card{padding:12px}.shop-acct.is-mobile .ap-meta{grid-template-columns:1fr;gap:8px;padding-top:6px}.shop-acct.is-mobile .as-date{align-items:center}.shop-acct.is-mobile .as-date span{line-height:1.35}' +
+      '.shop-acct.is-mobile .ap-card-actions{flex-wrap:wrap}.shop-acct.is-mobile .ap-card-actions .ap-primary{flex:1;min-width:140px}' +
+      '.shop-acct.is-mobile .ap-head{flex-direction:column;align-items:stretch;gap:8px}.shop-acct.is-mobile .ap-head-actions,.shop-acct.is-mobile .ap-tabs,.shop-acct.is-mobile .as-cycle-actions{flex-wrap:wrap;justify-content:flex-start}' +
+      '.shop-acct.is-mobile .as-cycle-top,.shop-acct.is-mobile .as-prod-top{flex-direction:column;align-items:stretch}.shop-acct.is-mobile .as-prices{text-align:left}.shop-acct.is-mobile .ap-page h2{font-size:20px}' +
+      '.ap-page h2{margin:0 0 14px;font-size:22px}.ap-page>p{margin:4px 0 14px;color:#6d7175}' +
+      '.ap-grid{display:grid;grid-template-columns:1fr;gap:16px;align-items:start}' +
+      '.ap-card,.ap-order,.ap-side-card{position:relative;background:#fff;border:1px solid #e3e3e3;border-radius:12px;padding:14px;box-shadow:0 1px 0 rgba(0,0,0,.02)}' +
+      '.ap-order{margin-bottom:12px}.ap-badge{position:absolute;top:12px;right:12px;z-index:3;border-radius:99px;padding:3px 8px;font-size:12px;font-weight:650}' +
+      '.ap-badge.ok{background:#e8f7ee;color:#0c7a43}.ap-badge.wait{background:#fff4d6;color:#8a6116}' +
+      '.ap-order .ap-badge,.ap-up .ap-badge{position:static}.ap-shot{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover;border-radius:10px}.ap-card>.ap-shot{margin-bottom:10px}' +
+      '.ap-line .ap-shot,.ap-mini .ap-shot,.ap-shot.is-thumb{width:48px;height:48px;aspect-ratio:1/1;border-radius:8px;flex:none}' +
+      '.ap-mini>div,.ap-line>div:nth-child(2){flex:1;min-width:0}' +
+      '.ap-kicker{font-size:12px;color:#6d7175;margin-bottom:2px}.ap-up{background:#fff;border:1px solid #e3e3e3;border-radius:12px;padding:16px;margin-bottom:12px}' +
+      '.ap-up-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}.ap-up-date{font-size:15px;font-weight:650}' +
+      '.ap-up-actions{display:flex;gap:8px;align-items:center;margin-top:4px}.ap-up-actions .ap-primary{min-width:180px}' +
+      '.ap-text{height:36px;border:0;background:transparent;color:#2c6ecb;padding:0 8px}' +
+      '.ap-id{color:#6d7175;font-size:12px;margin-top:2px}.ap-card h3,.ap-line b{margin:2px 0 8px;font-size:15px}' +
+      '.ap-meta,.ap-money{display:grid;gap:6px;padding:10px 0;border-top:1px solid #eee;font-size:12px}.ap-totals{display:grid;gap:6px;padding:11px 0;border-top:1px solid #eee;font-size:12px}.as-cycle .ap-totals{margin-bottom:-14px;padding:14px 0;border-top:0}.as-cycle:has(+ .ap-pager){margin-bottom:0}.ap-pager{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:28px}.ap-page-gap{min-width:16px;text-align:center;color:#8c9196}.ap-page-btn{min-width:32px;height:32px;padding:0 8px;border:1px solid #c9cccf;border-radius:8px;background:#fff;color:#202223;font-size:13px;font-weight:650;line-height:30px}.ap-page-btn.on{border-color:#2c6ecb;color:#2c6ecb}.ap-page-btn.is-off{color:#8c9196}.ap-meta{grid-template-columns:1fr 1fr}' +
+      '.ap-meta em,.ap-money span,.ap-totals span,.ap-kv span{display:block;color:#6d7175;font-style:normal}.ap-money div,.ap-totals div{display:flex;justify-content:space-between}' +
+      '.ap-card-actions{display:flex;gap:8px;align-items:center}.ap-card-actions .ap-primary{flex:1}' +
+      '.ap button{font:inherit;cursor:pointer}.ap-primary{height:36px;border:0;border-radius:8px;background:#2c6ecb;color:#fff;padding:0 12px}.ap-primary:hover{background:#1f5bb5}.ap-primary:active{background:#184a96}' +
+      '.ap-primary.sm,.ap-outline.sm{height:30px;padding:0 10px}.ap-primary.block,.ap-outline.block{width:100%;margin-top:8px}' +
+      '.ap-outline,.ap-ghost{height:36px;border:1px solid #c9cccf;border-radius:8px;background:#fff;padding:0 12px}' +
+      '.ap-outline:hover,.ap-ghost:hover{background:#f1f2f3}.ap-outline:active,.ap-ghost:active,.ap-ghost.on{background:#e8eaed}' +
+      '.ap-ghost{background:#f6f6f7}.ap-more{position:relative}.ap-menu{position:absolute;right:0;top:40px;z-index:6;width:188px;background:#fff;border:1px solid #e3e3e3;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);padding:4px}' +
+      '.ap-menu button{display:block;width:100%;text-align:left;border:0;background:transparent;padding:8px 10px;border-radius:6px;cursor:pointer}.ap-menu button:hover{background:#f6f6f7}.ap-menu .danger{color:#d72c0d}' +
+      '.ap-head,.ap-block-h,.ap-order-top,.ap-mini,.ap-line{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.ap-head-title{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}' +
+      '.ap-subhead{display:flex;flex-direction:column;gap:12px;margin:0 0 16px}.ap-head{align-items:center;min-height:32px;flex-wrap:nowrap}' +
+      '.ap-back{border:0;background:transparent;padding:0;font-size:16px;font-weight:700;text-align:left;line-height:32px}.ap-back:hover{opacity:.7}' +
+      '.ap-head-actions,.ap-tabs{display:flex;align-items:center;margin:0}.ap-head-actions{gap:8px}.ap-head-actions.is-idle{visibility:hidden;pointer-events:none}' +
+      '.ap-head-actions .ap-outline{height:32px;box-sizing:border-box;padding:0 12px;border:1px solid #c9cccf;border-radius:8px;background:#fff;font-size:13px;font-weight:650;line-height:30px;color:#2c6ecb;white-space:nowrap}' +
+      '.ap-head-actions .ap-outline:hover,.ap-head-actions .ap-outline:active{background:#f4f8fd;color:#1f5bb5}' +
+      '.ap-tabs{gap:20px;border-bottom:1px solid #e3e3e3}' +
+      '.ap-tabs button{height:36px;margin:0 0 -1px;padding:0;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;font-size:13px;font-weight:650;line-height:34px;color:#6d7175;white-space:nowrap}' +
+      '.ap-tabs button:hover{background:transparent;color:#202223}' +
+      '.ap-tabs .on,.ap-tabs .on:hover{background:transparent;color:#202223;border-bottom-color:#202223}' +
+      '.as-list-top{display:flex;gap:14px;align-items:flex-start;margin-bottom:12px}.as-list-photo{width:72px;height:72px;flex:none;box-sizing:border-box;padding:0;border:0;border-radius:8px;background:transparent;overflow:hidden}.as-list-photo .ap-shot{width:100%;height:100%;aspect-ratio:1/1;border-radius:8px}.as-list-main{flex:1;min-width:0}.as-list-title{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}.as-list-title h3{margin:0}.as-list .ap-meta{border-top:0;padding-top:8px}.as-date{display:flex;align-items:flex-start;gap:4px;font-weight:650}.as-cal{width:14px;height:14px;flex:none;margin-top:1px;color:#6d7175}' +
+      '.as-status{display:inline-flex;align-items:center;gap:4px;flex:none;background:#fff;border:1px solid #e3e3e3;border-radius:99px;padding:2px 8px;font-size:12px;font-weight:650}.as-status i{width:8px;height:8px;border-radius:50%;background:#108043}.as-status.wait{color:#8a6116}.as-status.wait i{background:#b98900}.as-status.off{color:#6d7175}.as-status.off i{background:#8c9196}.as-status.is-idle{visibility:hidden}' +
+      '.as-sub .ap-back{font-size:16px}.as-panel{border:1px solid #e3e3e3;border-radius:12px;padding:14px 14px 0;background:#fff}.as-h{margin:8px 0 12px;font-size:20px}' +
+      '.as-prod{display:flex;gap:10px;padding:0 0 8px;border-top:0}.as-prod-main{flex:1;min-width:0}.as-prod-top{display:flex;justify-content:space-between;gap:12px}.as-prices{text-align:right}.as-prices s{display:block;color:#8c9196;font-weight:500}.as-var{color:#6d7175;font-size:12px;margin-top:2px}' +
+      '.as-thumb{position:relative;width:48px;height:48px;aspect-ratio:1/1;flex:none}.as-thumb .ap-shot{width:48px;height:48px;aspect-ratio:1/1}.as-thumb>span{position:absolute;top:-6px;left:-6px;width:16px;height:16px;border-radius:50%;background:#202223;color:#fff;font-size:10px;display:grid;place-items:center}' +
+      '.as-chip{display:inline-block;margin-top:6px;background:#6d7175;color:#fff;border-radius:6px;padding:2px 8px;font-size:12px}' +
+      '.as-link{border:0;background:transparent;color:#2c6ecb;padding:0;font:inherit;font-size:13px;cursor:default}.as-link.is-idle{visibility:hidden}.ap-links .danger{color:#d72c0d}' +
+      '.as-when b{display:block}.as-when div,.as-subline{color:#6d7175;font-size:12px;margin-top:8px}.as-sub .ap-block-h{margin-bottom:8px}.as-kv{display:flex;gap:16px;margin-top:4px}.as-kv span{width:72px;color:#6d7175}' +
+      '.as-cycle{border:1px solid #e3e3e3;border-radius:12px;padding:14px;margin-bottom:12px;background:#fff}.as-cycle-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.as-cycle-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}' +
+      '.as-queued{background:#f1f2f3;color:#6d7175;border-radius:8px;padding:2px 8px;font-size:12px}.as-box{margin-top:10px;border:1px solid #e3e3e3;border-radius:10px;padding:8px 12px}.as-item{display:flex;gap:10px;padding:8px 0}.as-item+.as-item{border-top:1px solid #f1f1f1}.as-item b{display:block}.as-item div div{color:#6d7175;font-size:12px}' +
+      '.as-loyalty{margin-top:8px}.as-oid{color:#6d7175;font-size:13px}.as-total{margin-top:10px;font-weight:700}.as-dim{color:#8c9196}' +
+      '.ap-split{display:grid;grid-template-columns:1fr;gap:14px;align-items:start}' +
+      '.ap-card-actions,.as-cycle-top,.as-prod-top{flex-wrap:wrap}.ap-tabs{flex-wrap:wrap}' +
+      '.ap-line{background:#fff;border:1px solid #eee;border-radius:10px;padding:10px;margin-bottom:8px}.ap-line-price{text-align:right;min-width:72px;font-weight:700}.ap-line-price span{display:block;margin-top:4px;color:#6d7175;font-weight:500}' +
+      '.ap-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.ap-links button,.ap-icon{border:0;background:transparent;color:#2c6ecb;padding:0;font:inherit;font-size:12px}' +
+      '.ap-note{margin-top:6px;background:#f1f2f3;border-radius:6px;padding:4px 8px;font-size:12px;color:#6d7175}' +
+      '.ap-side-card{margin-bottom:10px}.ap-muted{color:#6d7175;line-height:1.45}.ap-kv{margin-top:10px;padding-top:10px;border-top:1px solid #eee}' +
+      '.ap-field{margin:8px 0;border:1px solid #c9cccf;border-radius:8px;padding:8px;color:#8c9196}.ap-totals.slim{border-top:1px solid #eee;margin-top:8px}' +
+      '@media(max-width:960px){.cp-layout{grid-template-columns:1fr}}'
+    );
+    const shell = root.querySelector('[data-portal-shell]');
+    if (shell) {
+      const scroller = portalScroller();
+      const y = scroller ? scroller.scrollTop : 0;
+      shell.setAttribute('data-page', PORTAL.page);
+      root.querySelectorAll('[data-portal-page]').forEach(function (button) {
+        button.classList.toggle('on', button.getAttribute('data-portal-page') === PORTAL.page);
+      });
+      shell.querySelectorAll('[data-portal-device]').forEach(function (button) {
+        button.classList.toggle('on', button.getAttribute('data-portal-device') === PORTAL.device);
+      });
+      const side = shell.querySelector('.cp-side');
+      if (side) {
+        side.innerHTML = '<h2 class="card-title">Customer actions</h2>' + flags;
+        side.querySelectorAll('[data-portal-flag]').forEach(function (input) {
+          input.onchange = function () { PORTAL[input.getAttribute('data-portal-flag')] = input.checked; renderCustomerPortal(); };
+        });
+      }
+      const slot = shell.querySelector('[data-portal-preview]');
+      if (slot) slot.innerHTML = portalPreview();
+      bindPortalPreview(slot && slot.querySelector('.ap'));
+      if (window.UI && window.UI.setUnsavedBar) window.UI.setUnsavedBar(root, portalDirty());
+      if (scroller) scroller.scrollTop = y;
+      return;
+    }
+    const scroller = portalScroller();
+    const y = scroller ? scroller.scrollTop : 0;
+    root.innerHTML = (window.UI && window.UI.unsavedBar ? window.UI.unsavedBar({ show: false }) : '') +
+      '<div class="flex items-center justify-between mb-4" style="gap:12px"><div><h1 class="page-title">Customer portal</h1>' +
+      '<div class="muted" style="font-size:13px;margin-top:3px;line-height:1.5;max-width:720px">Customers manage these subscriptions inside their Shopify customer account.</div></div>' +
+      '<div class="cp-tabs">' + tabs + '</div></div>' +
+      '<div class="cp-layout" data-portal-shell data-page="' + PORTAL.page + '"><div><div class="cp-device i18n-skip">' +
+      '<button type="button" data-portal-device="desktop"' + (PORTAL.device === 'desktop' ? ' class="on"' : '') + '>' + ((window.I18N && window.I18N.lang === 'zh') ? '桌面' : 'Desktop') + '</button>' +
+      '<button type="button" data-portal-device="mobile"' + (PORTAL.device === 'mobile' ? ' class="on"' : '') + '>' + ((window.I18N && window.I18N.lang === 'zh') ? '手机' : 'Mobile') + '</button>' +
+      '</div><div data-portal-preview>' + portalPreview() + '</div></div><aside class="cp-side"><h2 class="card-title">Customer actions</h2>' + flags + '</aside></div>';
+    root.querySelectorAll('[data-portal-page]').forEach(function (button) {
+      button.onclick = function () { PORTAL.page = button.getAttribute('data-portal-page'); renderCustomerPortal(); };
+    });
+    root.querySelectorAll('[data-portal-device]').forEach(function (button) {
+      button.onclick = function () { PORTAL.device = button.getAttribute('data-portal-device'); renderCustomerPortal(); };
+    });
+    bindPortalPreview(root.querySelector('.ap'));
+    root.querySelectorAll('[data-portal-flag]').forEach(function (input) {
+      input.onchange = function () { PORTAL[input.getAttribute('data-portal-flag')] = input.checked; renderCustomerPortal(); };
+    });
+    const saveBar = root.querySelector('[data-act="save-bar"]');
+    if (saveBar) saveBar.onclick = function () { PORTAL_ORIGIN = portalSnapshot(); toast('Saved'); renderCustomerPortal(); };
+    const discard = root.querySelector('[data-act="discard"]');
+    if (discard) discard.onclick = function () {
+      const saved = JSON.parse(PORTAL_ORIGIN);
+      Object.keys(saved).forEach(function (key) { PORTAL[key] = saved[key]; });
+      renderCustomerPortal();
+    };
+    if (window.UI && window.UI.setUnsavedBar) window.UI.setUnsavedBar(root, portalDirty());
+    if (scroller) scroller.scrollTop = y;
+  }
+
   function renderSubscriptions() {
     const parts = subscriptionRouteParts();
+    if (parts[0] === 'portal') return renderCustomerPortal();
     if (parts[0] === 'contracts') {
       if (parts[1]) return renderContractDetail(parts[1]);
       return renderContractList();
@@ -3938,6 +4607,19 @@
     };
   }
 
+  function roundingDecimalPlaces(raw) {
+    let text = String(raw == null ? '' : raw).trim();
+    if (text.charAt(0) === '+') text = text.slice(1);
+    if (!/^\d+(\.\d+)?$/.test(text)) {
+      const n = Number(text);
+      if (!(n > 0) || !Number.isFinite(n)) return null;
+      text = String(n);
+    }
+    const dot = text.indexOf('.');
+    if (dot < 0) return 0;
+    return text.slice(dot + 1).replace(/0+$/, '').length;
+  }
+
   function openCurrencyEdit(id) {
     const r = D.currency.list.find((x) => x.id === id);
     if (!r) return;
@@ -3997,6 +4679,14 @@
         const decimalEl = m.querySelector('[data-decimal].on');
         if (manual && !(Number(rate) > 0)) { toast('Enter an exchange rate.'); return; }
         if (roundOn && !(Number(roundTo) > 0)) { toast('Enter a rounding amount.'); return; }
+        if (roundOn) {
+          const places = roundingDecimalPlaces(roundTo);
+          const priceDecimal = decimalEl ? Number(decimalEl.getAttribute('data-decimal')) : 0;
+          if (places == null || places > priceDecimal) {
+            toast("The rounding amount can't have more decimal places than Price decimal.");
+            return;
+          }
+        }
         r.exchange_rate_type = manual ? 1 : 0;
         if (manual) r.exchange_rate = rate;
         r.exchange_rate_round_type = roundOn ? 1 : 0;
@@ -7886,11 +8576,6 @@
     D.klaviyo.deliveries = D.klaviyo.deliveries || [];
     return D.klaviyo;
   }
-  function maskKlaviyoEmail(email) {
-    const parts = String(email || '').split('@');
-    if (parts.length !== 2 || !parts[0]) return email;
-    return parts[0].slice(0, 1) + '***@' + parts[1];
-  }
   function klaviyoWhen(at) {
     try {
       return new Date(at).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
@@ -7965,7 +8650,7 @@
     const logSlice = logAll.slice((KLAVIYO_LOG_PAGE.page - 1) * KLAVIYO_LOG_PAGE.size, KLAVIYO_LOG_PAGE.page * KLAVIYO_LOG_PAGE.size);
     const logRows = logSlice.length
       ? logSlice.map((row) =>
-          '<tr><td>' + esc(klaviyoWhen(row.at)) + '</td><td class="i18n-skip">' + esc(row.metric) + '</td><td class="i18n-skip">' + esc(maskKlaviyoEmail(row.email)) + '</td><td><span class="pill pill-green"><span class="dot"></span>Event accepted</span></td></tr>'
+          '<tr><td>' + esc(klaviyoWhen(row.at)) + '</td><td class="i18n-skip">' + esc(row.metric) + '</td><td class="i18n-skip">' + esc(row.email) + '</td><td><span class="pill pill-green"><span class="dot"></span>Event accepted</span></td></tr>'
         ).join('')
       : '<tr><td colspan="4" class="kv-empty">No events sent in this session.</td></tr>';
     const logPagerItem = (label, page, opts) => {
