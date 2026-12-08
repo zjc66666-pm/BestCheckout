@@ -1942,12 +1942,18 @@
     return contract.id === '20471' ? 25 : 22;
   }
   function portalCycleSkipped(contract, index) {
-    if (contract.skipState) return !!contract.skipState[index];
-    return index === 1;
+    return !!(contract.skipState && contract.skipState[index]);
   }
   function portalSetSkipped(contract, index, skipped) {
-    if (!contract.skipState) contract.skipState = { 1: true };
-    contract.skipState[index] = skipped;
+    if (!contract.skipState) contract.skipState = {};
+    contract.skipState[index] = !!skipped;
+  }
+  function portalLastSkippedIndex(contract, before) {
+    let found = -1;
+    for (let i = 0; i < before; i++) {
+      if (!portalCycleShipped(contract, i) && portalCycleSkipped(contract, i)) found = i;
+    }
+    return found;
   }
   function portalShipCycle(contract, index) {
     if (!contract.shipped) contract.shipped = {};
@@ -2285,6 +2291,10 @@
     const contract = portalContract();
     const focus = portalNextOpenCycle(contract);
     const focusDate = focus ? portalCycleDate(contract, focus.index) : portalNextLabel(contract, false);
+    const skippedIndex = (!contract.cancelled && !contract.paused && focus) ? portalLastSkippedIndex(contract, focus.index) : -1;
+    const skippedRow = skippedIndex < 0 ? '' : '<div class="as-skipped-row"><div class="as-when"><b>' + portalCycleDate(contract, skippedIndex) + '</b></div>' +
+      (portalOn('skipDetail') ? '<button type="button" class="ap-outline" data-portal-do="unskip" data-portal-cycle="' + skippedIndex + '">Unskip Order</button>' : '<span class="as-queued wait">Skipped</span>') +
+      '</div>';
     const focusActions = !focus ? '' : (focus.skipped
       ? (portalOn('skipDetail') ? '<div class="ap-side-actions"><button type="button" class="ap-outline" data-portal-do="unskip" data-portal-cycle="' + focus.index + '">Unskip Order</button></div>' : '')
       : ((portalOn('orderNowDetail') || portalOn('skipDetail'))
@@ -2301,7 +2311,7 @@
         ? '<section class="ap-side-card"><div class="ap-block-h"><b>Upcoming Order</b></div><div class="ap-muted">This subscription is cancelled. There are no upcoming orders.</div></section>'
         : contract.paused
           ? '<section class="ap-side-card"><div class="ap-block-h"><b>Upcoming Order</b></div><div class="as-when"><b>' + portalNextLabel(contract, false) + '</b></div><div class="ap-muted">This subscription is paused. Upcoming orders will not be placed until it is resumed.</div></section>'
-          : '<section class="ap-side-card"><div class="ap-block-h"><b>Upcoming Order</b></div><div class="as-when"><b>' + focusDate + '</b></div>' + focusActions + '</section>') +
+          : '<section class="ap-side-card"><div class="ap-block-h"><b>Upcoming Order</b></div>' + skippedRow + '<div class="as-when"><b>' + focusDate + '</b></div>' + focusActions + '</section>') +
       '<section class="ap-side-card"><div class="ap-block-h"><b>Order frequency</b>' + (!contract.cancelled && portalOn('reschedule') ? freqPencil : '') + '</div><div>' + contract.every + '</div></section>' +
       '<section class="ap-side-card"><div class="ap-block-h"><b>Shipping Address</b>' + (!contract.cancelled && portalOn('address') ? addrPencil : '') + '</div><div>' + portalAddressHtml() + '</div></section>' +
       '</aside></div></div>';
@@ -2502,7 +2512,11 @@
           renderCustomerPortal();
           return;
         }
-        const cycle = Number(buyerAct.getAttribute('data-portal-cycle'));
+        let cycle = Number(buyerAct.getAttribute('data-portal-cycle'));
+        if ((kind === 'skip' || kind === 'unskip' || kind === 'ship') && !Number.isInteger(cycle)) {
+          const open = portalNextOpenCycle(contract);
+          cycle = open ? open.index : 0;
+        }
         if (kind === 'resume') contract.paused = false;
         else if (kind === 'skip') portalSetSkipped(contract, cycle, true);
         else if (kind === 'unskip') portalSetSkipped(contract, cycle, false);
@@ -2633,7 +2647,7 @@
       '.as-thumb{position:relative;width:48px;height:48px;aspect-ratio:1/1;flex:none}.as-thumb .ap-shot{width:48px;height:48px;aspect-ratio:1/1}.as-thumb>span{position:absolute;top:-6px;left:-6px;width:16px;height:16px;border-radius:50%;background:#202223;color:#fff;font-size:10px;display:grid;place-items:center}' +
       '.as-chip{display:inline-block;margin-top:6px;background:#6d7175;color:#fff;border-radius:6px;padding:2px 8px;font-size:12px}' +
       '.as-link{border:0;background:transparent;color:#005bd3;padding:0;font:inherit;font-size:14px;font-weight:550;cursor:default}.as-link.is-idle{visibility:hidden}.ap-links .danger{color:#8e1f0b}' +
-      '.as-when b{display:block}.as-when div,.as-subline{color:#6d7175;font-size:12px;margin-top:8px}.as-sub .ap-block-h{margin-bottom:8px}.as-kv{display:flex;gap:16px;margin-top:4px}.as-kv span{width:72px;color:#6d7175}' +
+      '.as-when b{display:block}.as-skipped-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:0 0 12px;border-bottom:1px solid #eee}.as-skipped-row .as-when{min-width:0}.as-skipped-row .ap-outline{height:32px;padding:0 12px}.shop-acct.is-mobile .as-skipped-row{justify-content:flex-start;flex-wrap:wrap}.as-when div,.as-subline{color:#6d7175;font-size:12px;margin-top:8px}.as-sub .ap-block-h{margin-bottom:8px}.as-kv{display:flex;gap:16px;margin-top:4px}.as-kv span{width:72px;color:#6d7175}' +
       '.as-cycle{border:1px solid #e3e3e3;border-radius:12px;padding:14px;margin-bottom:12px;background:#fff}.as-cycle-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.as-cycle-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}.as-cycle-links{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;margin-top:4px}.as-cycle:has(.as-cycle-links) .ap-totals{margin-bottom:0}' +
       '.as-box{margin-top:10px;border:1px solid #e3e3e3;border-radius:12px;padding:8px 12px;background:#fff}.as-item{display:flex;gap:10px;padding:8px 0}.as-item+.as-item{border-top:1px solid #f1f1f1}.as-item b{display:block}.as-item div div{color:#6d7175;font-size:12px}' +
       '.as-loyalty{margin-top:8px}.as-oid{color:#6d7175;font-size:13px}.as-history-date{display:flex;align-items:center;justify-content:space-between;gap:12px}.as-history-date b{min-width:0}.as-total{margin-top:10px;font-weight:400}.as-total + .as-cycle-links{margin-top:10px}.as-dim{color:#8c9196}' +
