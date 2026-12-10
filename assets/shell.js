@@ -439,7 +439,7 @@
     chain = chain.then(function () {
       if ((id === 'customers' || id === 'abandoned-checkouts') && !window.DATA_ORDERS) return loadScript('orders/js/data.js?v=20261124-ccy-orders1');
     });
-    var moduleV = id === 'settings' ? '20261201-portal140'
+    var moduleV = id === 'settings' ? '20261210-portal159'
       : id === 'refer' ? '20261117-refer8'
       : id === 'online-store' ? '20261016-hide-pdp'
       : id === 'bestcheckout' ? '20261208-share3'

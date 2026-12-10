@@ -2551,12 +2551,57 @@
   function portalUi(en, zh) {
     return (window.I18N && window.I18N.lang === 'zh') ? zh : en;
   }
+  function portalEditorUrl() {
+    const store = typeof currentStore === 'function' ? currentStore() : null;
+    const host = String((store && store.url) || 'lavender-labs.myshopify.com').replace(/^https?:\/\//i, '').replace(/\/$/, '');
+    return 'https://' + host + '/admin/settings/checkout/editor?page=profile&context=apps';
+  }
   function portalSurfaceHtml() {
     const on = PORTAL.shopifyAccount !== false;
+    const hint = portalUi('Customers will not see subscriptions in their account until you add this page and click Save.', '买家在个人中心看到订阅之前，需要先在 Shopify 里加上这个页面，并点击 Save。');
+    const step = on && !PORTAL.pageAdded
+      ? '<div class="cp-add"><p>' + hint + '</p><button type="button" class="cp-add-btn" data-portal-add-page>' + portalUi('Add page in Shopify', '在 Shopify 中添加页面') + '</button></div>'
+      : '';
     return '<section class="cp-place i18n-skip"><h2>' + portalUi('Where customers manage subscriptions', '顾客在哪里管理订阅') + '</h2><div class="cp-modes">' +
       '<label class="cp-mode' + (on ? ' on' : '') + '" data-portal-mode="shopify"><input type="checkbox" data-portal-surface="shopify"' + (on ? ' checked' : '') + '><span><b>' + portalUi('Shopify customer account', 'Shopify 个人中心') + '</b><em>' + portalUi('Customers manage these subscriptions inside their Shopify customer account.', '顾客在 Shopify 个人中心里管理这些订阅。') + '</em></span></label>' +
       '<div class="cp-mode is-later" aria-disabled="true"><input type="checkbox" disabled><span><b>' + portalUi('Custom page', '自定义页面') + '<i class="cp-later">' + portalUi('Later', '稍后推出') + '</i></b><em>' + portalUi('A page on your online store. Available in a later update.', '放在网店里的独立页面，后续版本再配置。') + '</em></span></div>' +
-      '</div></section>';
+      '</div>' + step + '</section>';
+  }
+  function portalAddGuideHtml() {
+    if (!PORTAL.addGuide) return '';
+    return '<div class="cp-guide" data-portal-add-guide><button type="button" class="cp-guide-mask" data-portal-guide="close" aria-label="Close"></button><div class="cp-guide-card" role="dialog" aria-modal="true"><h3>' + portalUi('Add the Subscriptions page', '在 Shopify 中添加页面') + '</h3><p>' + portalUi('Click + next to Subscriptions, choose Add page to Accounts, then click Save in the top right.', '点 Subscriptions 旁边的 +，选择 Add page to Accounts，再点右上角的 Save。') + '</p><img class="cp-guide-shot" src="assets/portal/add-page-accounts-feishu.png?v=20261210-portal159" alt="' + portalUi('Add page to Accounts in the Shopify editor', '在 Shopify 编辑器里选择 Add page to Accounts') + '"><div class="cp-guide-actions"><button type="button" class="cp-guide-cancel" data-portal-guide="close">' + portalUi('Close', '关闭') + '</button><a class="cp-add-btn" data-portal-guide="open" href="' + portalEditorUrl() + '" target="_blank" rel="noopener">' + portalUi('Open Shopify editor', '打开 Shopify 编辑器') + '</a></div></div></div>';
+  }
+  function bindPortalGuide(scope) {
+    let node = scope.querySelector('[data-portal-add-guide]');
+    const html = portalAddGuideHtml();
+    if (!html) {
+      if (node) node.remove();
+      return;
+    }
+    if (node) node.outerHTML = html;
+    else scope.insertAdjacentHTML('beforeend', html);
+    node = scope.querySelector('[data-portal-add-guide]');
+    if (!node) return;
+    node.querySelectorAll('[data-portal-guide="close"]').forEach(function (el) {
+      el.onclick = function (event) {
+        event.preventDefault();
+        PORTAL.addGuide = false;
+        renderCustomerPortal();
+      };
+    });
+    const open = node.querySelector('[data-portal-guide="open"]');
+    if (open) open.onclick = function () {
+      PORTAL.pageAdded = true;
+      PORTAL.addGuide = false;
+      renderCustomerPortal();
+    };
+  }
+  function bindPortalSurface(scope) {
+    const surface = scope.querySelector('[data-portal-surface="shopify"]');
+    if (surface) surface.onchange = function () { PORTAL.shopifyAccount = surface.checked; renderCustomerPortal(); };
+    const add = scope.querySelector('[data-portal-add-page]');
+    if (add) add.onclick = function () { PORTAL.addGuide = true; renderCustomerPortal(); };
+    bindPortalGuide(scope);
   }
   function renderCustomerPortal() {
     const portalZh = {
@@ -2590,8 +2635,7 @@
       '.cp-mode b{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:650}' +
       '.cp-mode em{display:block;margin-top:4px;font-style:normal;font-size:12px;line-height:1.45;color:#6d7175}' +
       '.cp-mode.on{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}' +
-      '.cp-mode.is-later{cursor:default;background:#fafafa}' +
-      '.cp-later{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:999px;background:#f1f1f1;color:#616161;font-size:11px;font-weight:650;font-style:normal}' +
+      '.cp-mode.is-later{cursor:default;background:#fafafa}.cp-add{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:8px;padding:12px;border:1px solid var(--hair);border-radius:10px;background:#fafafa}.cp-add p{margin:0;flex:1;min-width:0;font-size:12px;line-height:1.45;color:#6d7175}.cp-add-btn{display:inline-flex;align-items:center;flex:none;height:32px;padding:0 12px;border:0;border-radius:8px;background:#005bd3;color:#fff;font:inherit;font-size:13px;font-weight:550;text-decoration:none;white-space:nowrap;cursor:pointer}.cp-add-btn:hover{background:#004eb8}.cp-guide{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:24px}.cp-guide-mask{position:absolute;inset:0;border:0;background:rgba(26,26,26,.45);padding:0;cursor:pointer}.cp-guide-card{position:relative;z-index:1;width:min(1000px,calc(100vw - 48px));max-height:100%;overflow:auto;background:#fff;border-radius:12px;padding:20px;box-shadow:0 16px 40px rgba(0,0,0,.18)}.cp-guide-card h3{margin:0;font-size:16px}.cp-guide-card>p{margin:6px 0 12px;color:#6d7175;font-size:13px;line-height:1.45}.cp-guide-shot{display:block;width:100%;height:auto;border:1px solid #e3e3e3;border-radius:10px}.cp-guide-steps{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);gap:8px;align-items:stretch}.cp-guide-step>b{display:flex;align-items:center;gap:8px;font-size:13px}.cp-guide-step>b>i{width:20px;height:20px;border-radius:50%;background:#005bd3;color:#fff;display:inline-grid;place-items:center;font-style:normal;font-size:12px;font-weight:700}.cp-guide-step>em{display:block;margin:4px 0 8px;font-style:normal;color:#6d7175;font-size:12px;line-height:1.45}.cp-guide-arrow{display:flex;align-items:center;justify-content:center;color:#8c9196;font-size:22px}.cp-mock{border:1px solid #e3e3e3;border-radius:10px;overflow:hidden;background:#fff}.cp-mock-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border-bottom:1px solid #e3e3e3;font-size:11px;color:#6d7175}.cp-mock-save{height:22px;padding:0 8px;border-radius:6px;background:#005bd3;color:#fff;font-size:11px;font-weight:700;line-height:22px}.cp-mock-save.is-idle{background:#e3e3e3;color:#8c9196}.cp-mock-main b.on{color:#005bd3}.cp-mock-apps{padding:12px;background:#fff}.cp-app-row{display:flex;align-items:center;justify-content:space-between;height:32px;padding:0 8px;border:1px solid #e3e3e3;border-radius:8px;font-size:12px}.cp-app-row i{width:18px;height:18px;border-radius:50%;background:#eef4ff;color:#005bd3;display:grid;place-items:center;font-style:normal;font-weight:700}.cp-popover{width:148px;margin:8px 0 0 12px;padding:8px;border:1px solid #e3e3e3;border-radius:8px;background:#fff;box-shadow:0 8px 20px rgba(0,0,0,.08)}.cp-popover b{display:block;margin-bottom:6px;font-size:11px;color:#6d7175}.cp-popover span{display:flex;align-items:center;height:28px;padding:0 8px;border-radius:6px;background:#eef4ff;color:#005bd3;font-size:12px;font-weight:650;box-shadow:inset 0 0 0 1px #005bd3}.cp-mock-body{display:grid;grid-template-columns:132px minmax(0,1fr);min-height:96px}.cp-mock-side{padding:8px;border-right:1px solid #eee;font-size:11px}.cp-mock-side i{display:block;margin-bottom:4px;padding:4px 6px;border-radius:6px;font-style:normal}.cp-mock-side i.on{background:#eef4ff;color:#005bd3;font-weight:650}.cp-mock-main{padding:10px;font-size:12px}.cp-mock-main div{margin-top:4px;color:#6d7175}.cp-mock-list{display:grid;gap:6px;padding:12px}.cp-mock-list span{display:flex;align-items:center;height:28px;padding:0 8px;border-radius:6px;background:#f6f6f7;font-size:12px}.cp-mock-list span.on{background:#eef4ff;color:#005bd3;font-weight:650;box-shadow:inset 0 0 0 1px #005bd3}.cp-guide-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.cp-guide-cancel{height:32px;padding:0 12px;border:1px solid #d9d9d9;border-radius:8px;background:#fff;font:inherit;font-size:13px;cursor:pointer}.cp-later{display:inline-flex;align-items:center;height:18px;padding:0 6px;border-radius:999px;background:#f1f1f1;color:#616161;font-size:11px;font-weight:650;font-style:normal}' +
       '.ap{color:#1a1a1a;font-size:14px}.shop-acct{position:relative;background:#fff;border:1px solid var(--hair);border-radius:12px;padding:22px 24px 28px}' +
       '.shop-acct-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}.shop-acct-top b{font-size:15px}.shop-acct-top i{width:32px;height:32px;border-radius:50%;background:#efe8fb;color:#5c4d86;display:grid;place-items:center;font-style:normal;font-weight:700}' +
       '.shop-acct.is-desktop .shop-acct-body{display:grid;grid-template-columns:168px minmax(0,1fr);gap:36px;align-items:start}' +
@@ -2658,7 +2702,7 @@
       '.ap-note{margin-top:6px;background:#f1f2f3;border-radius:6px;padding:4px 8px;font-size:12px;color:#6d7175}' +
       '.ap-side-card{margin-bottom:10px}.ap-muted{color:#6d7175;line-height:1.45}.ap-kv{margin-top:10px;padding-top:10px;border-top:1px solid #eee}' +
       '.ap-field{margin:8px 0;border:1px solid #c9cccf;border-radius:8px;padding:8px;color:#8c9196}.ap-dialog-card .ap-field{margin-top:12px;border:0;border-radius:0;padding:0;color:inherit}.ap-totals.slim{border-top:1px solid #eee;margin-top:8px}' +
-      '@media(max-width:960px){.cp-layout{grid-template-columns:1fr}}'
+      '@media(max-width:960px){.cp-layout{grid-template-columns:1fr}.cp-guide-steps{grid-template-columns:1fr}.cp-guide-arrow{height:24px;transform:rotate(90deg)}}'
     );
     const shell = root.querySelector('[data-portal-shell]');
     if (shell) {
@@ -2679,8 +2723,11 @@
         });
       }
       shell.classList.remove('is-off');
-      const mode = root.querySelector('[data-portal-mode="shopify"]');
-      if (mode) mode.classList.toggle('on', PORTAL.shopifyAccount !== false);
+      const place = root.querySelector('.cp-place');
+      if (place) {
+        place.outerHTML = portalSurfaceHtml();
+        bindPortalSurface(root);
+      }
       const tabs = root.querySelector('.cp-tabs');
       if (tabs) tabs.hidden = false;
       const slot = shell.querySelector('[data-portal-preview]');
@@ -2710,8 +2757,7 @@
     root.querySelectorAll('[data-portal-flag]').forEach(function (input) {
       input.onchange = function () { PORTAL[input.getAttribute('data-portal-flag')] = input.checked; renderCustomerPortal(); };
     });
-    const surface = root.querySelector('[data-portal-surface="shopify"]');
-    if (surface) surface.onchange = function () { PORTAL.shopifyAccount = surface.checked; renderCustomerPortal(); };
+    bindPortalSurface(root);
     const saveBar = root.querySelector('[data-act="save-bar"]');
     if (saveBar) saveBar.onclick = function () { PORTAL_ORIGIN = portalSnapshot(); toast('Saved'); renderCustomerPortal(); };
     const discard = root.querySelector('[data-act="discard"]');
