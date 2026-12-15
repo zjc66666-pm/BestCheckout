@@ -5741,7 +5741,7 @@
     { title: 'Bundles', children: ['Bundle list', 'Create bundle', 'Edit bundle'] },
     { title: 'Subscriptions', children: ['Subscription list', 'Create subscription', 'Edit subscription', 'Contract list', 'Contract detail', 'Cancel contract', 'Retry payment'] },
     { title: 'Orders', children: ['Order list', 'Order detail', 'Refund', 'Note'] },
-    { title: 'Settings', children: ['Shopify connection', 'Checkout domain', 'Payment services', 'Ad data', 'Klaviyo', 'Email notifications', 'Roles', 'Staff'] },
+    { title: 'Settings', children: ['Shopify connection', 'Checkout domain', 'Payment services', 'Ad data', 'Klaviyo', 'Email notifications', 'Languages', 'Roles', 'Staff'] },
   ];
   const ALL_LEAVES = PERM_TREE.reduce((a, p) => a.concat(p.children), []);
   let rolesData = [
@@ -9215,6 +9215,461 @@
     });
   }
 
+  // ===========================================================================
+  // LANGUAGES — merchant-managed language list and phrase translations.
+  // Phrases are the buyer-facing sentences. Where a sentence appears is owned by
+  // the field that still uses it, not by a type the merchant picks.
+  // ===========================================================================
+  let langSub = null;
+  const settingsPageHooks = { onDiscard: null, onUpdate: null };
+  const LANG_LIST_KW = [
+    { value: 'name', label: 'Language name' },
+    { value: 'code', label: 'Language code' },
+  ];
+  const PHRASE_KW = [
+    { value: 'source', label: 'English' },
+    { value: 'translation', label: 'Translation' },
+  ];
+  const langListQuery = { kwType: 'name', kw: '', kwApplied: '' };
+  const langPhraseFilter = { lang: '', kwType: 'source', kw: '', kwApplied: '' };
+  const langListPager = { page: 1, size: 20 };
+  const langPhrasePager = { page: 1, size: 20 };
+  const LANG_STYLES = `
+  .lang-badge { margin-left: 8px; vertical-align: 1px; }
+  .lang-actions { display: flex; justify-content: flex-end; gap: 12px; white-space: nowrap; }
+  .lang-eye { display: inline-grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 7px; background: transparent; color: var(--ink-muted); cursor: pointer; }
+  .lang-eye:hover { background: var(--panel); color: var(--ink); }
+  .lang-actions .danger { color: var(--err); }
+  .lang-empty { padding: 48px 16px; text-align: center; color: var(--ink-muted); font-size: 13px; }
+  .lang-modal-field { margin-bottom: 14px; }
+  .lang-modal-field label { display: block; margin-bottom: 6px; font-size: 13.5px; font-weight: 600; }
+  .lang-modal-field .input, .lang-modal-field textarea, .lang-modal-field select { width: 100%; box-sizing: border-box; }
+  .lang-modal-field textarea { min-height: 64px; padding: 8px 12px; border: 1px solid var(--ctl); border-radius: 8px; font: inherit; color: var(--ink); resize: vertical; }
+  .lang-modal-field textarea:focus, .lang-modal-field .input:focus, .lang-modal-field select:focus { outline: none; border-color: var(--brand); }
+  .lang-modal-field .err, .lang-modal-field textarea.err { border-color: var(--err); }
+  .lang-modal-err { margin-top: 6px; color: var(--err); font-size: 12.5px; line-height: 1.4; }
+  .lang-modal-err:empty { display: none; }
+  .lang-modal-hint { margin-top: 6px; color: var(--ink-muted); font-size: 12.5px; line-height: 1.45; }
+  .lang-en-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; margin-bottom: 6px; }
+  .lang-en-row label { margin: 0; }
+  .lang-auto-tr { height: 32px; padding: 0 12px; white-space: nowrap; }
+  .lang-auto-tr[hidden] { display: none !important; }
+  .lang-tr-scroll { max-height: min(46vh, 460px); overflow: auto; padding-right: 2px; }
+  .lang-check { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 500; }
+  .lang-phrase-wrap { overflow: hidden; }
+  .lang-phrase-tbl { width: 100%; table-layout: fixed; }
+  .lang-phrase-tbl th:nth-child(3), .lang-phrase-tbl td:nth-child(3) { width: 88px; }
+  .lang-phrase-tbl.tbl thead th:nth-child(3) { text-align: center; }
+  .lang-phrase-tbl .lang-actions { justify-content: center; }
+  .lang-list-tbl.tbl thead th:nth-child(4) { text-align: center; }
+  .lang-list-tbl .lang-actions { justify-content: center; }
+  .lang-phrase-tbl.tbl tbody td { white-space: normal; overflow-wrap: anywhere; line-height: 1.45; vertical-align: top; }
+  .lang-phrase-tbl.tbl tbody td:nth-child(3) { white-space: nowrap; vertical-align: middle; }
+  .lang-head-action { flex: none; white-space: nowrap; align-self: flex-start; }
+  .ccy-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .ccy-meta-k { font-size: 12px; color: var(--ink-muted); }
+  .ccy-meta-v { margin-top: 4px; font-size: 14px; font-weight: 600; color: var(--ink); }
+  `;
+
+  function langList() { return (D.languages && D.languages.list) || []; }
+  function langPhrases() { return (D.languages && D.languages.phrases) || []; }
+  function langByCode(code) { return langList().find((item) => item.code === code) || null; }
+  function langDefault() { return langList().find((item) => item.default) || langList()[0] || null; }
+  function langNextPhraseId() { return 'ph-' + Date.now().toString(36); }
+  const LANG_VOLC = {
+    es: 'es', fr: 'fr', de: 'de', 'pt-BR': 'pt', 'pt-PT': 'pt', it: 'it', nl: 'nl', pl: 'pl', cs: 'cs',
+    sv: 'sv', da: 'da', nb: 'nb', fi: 'fi', ro: 'ro', hu: 'hu', el: 'el', tr: 'tr', ru: 'ru', uk: 'uk',
+    ar: 'ar', he: 'he', 'zh-CN': 'zh', 'zh-TW': 'zh-Hant-tw', ja: 'ja', ko: 'ko', vi: 'vi', th: 'th',
+    id: 'id', ms: 'ms', hi: 'hi',
+  };
+  function langShieldVars(text) {
+    const kept = [];
+    const shielded = text.replace(/\{\{[^{}]+\}\}|\{[^{}]+\}/g, (token) => {
+      const mark = '{{' + kept.length + '}}';
+      kept.push(token);
+      return mark;
+    });
+    return { shielded, kept };
+  }
+  function langUnshieldVars(text, kept) {
+    return String(text || '').replace(/\{\{(\d+)\}\}/g, (token, index) => kept[Number(index)] || token);
+  }
+  async function langVolcTranslate(text, target) {
+    const res = await fetch('https://translate.volcengineapi.com/?Action=TranslateText&Version=2020-06-01', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ SourceLanguage: 'en', TargetLanguage: target, TextList: [text] }),
+    });
+    const data = await res.json();
+    const translated = data && data.TranslationList && data.TranslationList[0] && data.TranslationList[0].Translation;
+    if (!res.ok || !translated) throw new Error('translate failed');
+    return translated;
+  }
+  function langSyncAutoButton(m) {
+    const source = (m.querySelector('#lang-phrase-source').value || '').trim();
+    const btn = m.querySelector('#lang-auto-tr');
+    if (btn && !btn.disabled) btn.hidden = !source;
+  }
+  async function langFillTranslations(m) {
+    const btn = m.querySelector('#lang-auto-tr');
+    const source = (m.querySelector('#lang-phrase-source').value || '').trim();
+    if (!source || !btn || btn.disabled) return;
+    btn.disabled = true;
+    btn.textContent = 'Translating...';
+    if (window.I18N && window.I18N.apply) window.I18N.apply(btn);
+    const shielded = langShieldVars(source);
+    const queue = Array.from(m.querySelectorAll('[data-phrase-tr]'));
+    let ok = 0;
+    let failed = 0;
+    async function worker() {
+      while (queue.length) {
+        const input = queue.shift();
+        const target = LANG_VOLC[input.getAttribute('data-phrase-tr')];
+        if (!target) { failed += 1; continue; }
+        try {
+          const translated = await langVolcTranslate(shielded.shielded, target);
+          input.value = langUnshieldVars(translated, shielded.kept).trim();
+          ok += 1;
+        } catch (err) {
+          failed += 1;
+        }
+      }
+    }
+    await Promise.all([worker(), worker(), worker(), worker(), worker()]);
+    btn.disabled = false;
+    btn.textContent = 'Auto-translate';
+    if (window.I18N && window.I18N.apply) window.I18N.apply(btn);
+    langSyncAutoButton(m);
+    if (!ok) toast('Couldn\'t translate this phrase. Try again.', 'error');
+    else if (failed) toast('Some translations could not be filled. Try again.', 'warning');
+    else toast('Translations added');
+  }
+  const LANG_RULE = 'BestCheckout uses English by default. If a buyer chooses another language and it matches a language here, BestCheckout shows that translation automatically. An empty translation stays in English.';
+  function langPageHead(actionHtml) {
+    return '<div class="orders-page-head"><div class="flex items-start justify-between" style="gap:16px"><div class="min-w-0 flex-1">' +
+      '<h1 class="page-title">Languages</h1>' +
+      '<p class="orders-page-subtitle">' + LANG_RULE + '</p></div>' +
+      actionHtml + '</div></div>';
+  }
+  function langPanelTabs(active) {
+    const tab = (key, label, count) =>
+      '<div class="tab' + (active === key ? ' active' : '') + '" data-lang-tab="' + key + '">' + label +
+      '<span class="count-badge">' + count + '</span></div>';
+    return '<div class="tabs" style="padding:0 8px" id="lang-tabs">' +
+      tab('languages', 'Languages', langList().length) +
+      tab('phrases', 'Phrases', langPhrases().length) +
+    '</div>';
+  }
+  function langKeywordBar(fields, state, extraHtml) {
+    const opts = fields.map((o) => '<option value="' + o.value + '"' + (o.value === state.kwType ? ' selected' : '') + '>' + o.label + '</option>').join('');
+    const label = (fields.find((o) => o.value === state.kwType) || fields[0]).label;
+    const tags = state.kwApplied
+      ? '<div class="flex gap-2 mt-3" id="filter-tags"><span class="field-pill" data-lang-clear-kw><span>' + label + '</span>: <span class="i18n-skip">' + esc(state.kwApplied) + '</span> <span class="x"></span></span></div>'
+      : '';
+    return '<div class="card-pad" style="padding-bottom:8px"><div class="filter-bar">' +
+      '<div class="flex items-center" style="min-width:428px">' +
+        '<select class="filter-select" id="kw-type" style="width:160px;border-top-right-radius:0;border-bottom-right-radius:0">' + opts + '</select>' +
+        '<div style="position:relative;flex:1">' +
+          '<input class="filter-input" id="kw-input" placeholder="Search" value="' + esc(state.kw) + '" style="width:100%;padding-left:12px;padding-right:52px;border-top-left-radius:0;border-bottom-left-radius:0;margin-left:-1px" />' +
+          '<span class="kw-clear" data-lang-kw-clear title="Clear">&times;</span>' +
+          '<span class="filter-ico">' + svg('<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>', 14) + '</span>' +
+        '</div></div>' +
+      (extraHtml || '') +
+    '</div>' + tags + '</div>';
+  }
+  function wireLangSearch(state, resetAndRender) {
+    const stop = (e) => e.stopPropagation();
+    const kwType = root.querySelector('#kw-type');
+    const kwInput = root.querySelector('#kw-input');
+    if (kwType) kwType.onchange = (e) => {
+      stop(e);
+      state.kwType = kwType.value;
+      if (state.kwApplied) resetAndRender();
+    };
+    if (kwInput) {
+      kwInput.oninput = (e) => { stop(e); state.kw = kwInput.value; };
+      const commit = () => {
+        const next = (kwInput.value || '').trim();
+        state.kw = kwInput.value;
+        if (next === state.kwApplied) return;
+        state.kwApplied = next;
+        resetAndRender();
+      };
+      kwInput.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); stop(e); commit(); } };
+      kwInput.onblur = (e) => { stop(e); commit(); };
+    }
+    const clear = root.querySelector('[data-lang-kw-clear]');
+    if (clear) {
+      clear.onmousedown = (e) => e.preventDefault();
+      clear.onclick = (e) => { stop(e); state.kw = ''; state.kwApplied = ''; resetAndRender(); };
+    }
+    const pill = root.querySelector('[data-lang-clear-kw]');
+    if (pill) pill.onclick = (e) => { stop(e); state.kw = ''; state.kwApplied = ''; resetAndRender(); };
+  }
+  function wireLangTabs() {
+    root.querySelectorAll('#lang-tabs .tab').forEach((tab) => tab.onclick = () => {
+      const key = tab.getAttribute('data-lang-tab');
+      location.hash = key === 'phrases' ? '#/settings/languages/phrases' : '#/settings/languages';
+    });
+  }
+  function langSwitch(on, code, locked) {
+    return '<label class="set-switch' + (on ? ' on' : '') + '"' + (locked ? ' style="opacity:.55;cursor:default"' : '') +
+      ' data-lang-switch="' + esc(code) + '" aria-label="Status"><span class="set-knob"></span></label>';
+  }
+  function renderLanguages() {
+    if (langSub === 'phrases' || langByCode(langSub)) return renderPhraseList(langSub && langSub !== 'phrases' ? langSub : '');
+    return renderLanguageList();
+  }
+  function langPagerBar(total, state, attr) {
+    const pages = Math.max(1, Math.ceil(total / state.size) || 1);
+    if (state.page > pages) state.page = pages;
+    if (state.page < 1) state.page = 1;
+    const item = (label, page, opts) => {
+      opts = opts || {};
+      return '<span class="pg-item' + (opts.active ? ' active' : '') + (opts.disabled ? ' disabled' : '') + '"' +
+        (opts.disabled ? '' : ' data-' + attr + '="' + page + '"') + '>' + label + '</span>';
+    };
+    let nums = '';
+    for (let p = 1; p <= pages; p++) nums += item(String(p), p, { active: p === state.page });
+    const sizes = [20, 50, 100].map((s) => '<option value="' + s + '"' + (s === state.size ? ' selected' : '') + '>' + s + ' / page</option>').join('');
+    return {
+      start: (state.page - 1) * state.size,
+      html: '<div class="flex items-center justify-between card-pad"><span class="muted" style="font-size:13px">Total ' + total + ' records</span>' +
+        '<div class="pg">' + item('‹', state.page - 1, { disabled: state.page <= 1 }) + nums +
+        item('›', state.page + 1, { disabled: state.page >= pages }) +
+        '<select class="pg-size" data-' + attr + '-size>' + sizes + '</select></div></div>',
+    };
+  }
+  function visibleLanguages() {
+    const q = langListQuery.kwApplied.trim().toLowerCase();
+    return langList().filter((loc) => {
+      if (!q) return true;
+      if (langListQuery.kwType === 'code') return loc.code.toLowerCase().indexOf(q) !== -1;
+      return loc.name.toLowerCase().indexOf(q) !== -1;
+    });
+  }
+  function renderLanguageList() {
+    if (window.SettingsChrome) window.SettingsChrome.setDirty(false);
+    const all = visibleLanguages();
+    const bar = langPagerBar(all.length, langListPager, 'lang-page');
+    const rows = all.slice(bar.start, bar.start + langListPager.size).map((loc) => {
+      return '<tr>' +
+        '<td><span class="lang-name i18n-skip">' + esc(loc.name) + '</span>' +
+          (loc.default ? '<span class="pill pill-gray lang-badge"><span class="dot"></span>Default</span>' : '') + '</td>' +
+        '<td class="i18n-skip">' + esc(loc.code) + '</td>' +
+        '<td>' + langSwitch(loc.enabled, loc.code, loc.default) + '</td>' +
+        '<td><div class="lang-actions">' +
+          '<button type="button" class="lang-eye" data-lang-open="' + esc(loc.code) + '" title="View" aria-label="View">' + I.eye + '</button>' +
+        '</div></td></tr>';
+    }).join('');
+    paint(
+      '<style>' + LANG_STYLES + '</style>' +
+      langPageHead('') +
+      '<div class="panel">' +
+        langPanelTabs('languages') +
+        langKeywordBar(LANG_LIST_KW, langListQuery, '') +
+        '<div style="overflow-x:auto"><table class="tbl lang-list-tbl"><thead><tr>' +
+        '<th>Language</th><th>Language code</th><th>Status</th><th>Actions</th>' +
+        '</tr></thead><tbody>' + (rows || '<tr><td colspan="4" class="lang-empty">' + (langListQuery.kwApplied ? 'No languages match these filters.' : 'No languages yet') + '</td></tr>') +
+        '</tbody></table></div>' + bar.html + '</div>'
+    );
+    wireLangTabs();
+    wireLangSearch(langListQuery, () => { langListPager.page = 1; renderLanguageList(); });
+    root.querySelectorAll('[data-lang-open]').forEach((btn) => {
+      btn.onclick = () => {
+        const code = btn.getAttribute('data-lang-open');
+        const loc = langByCode(code);
+        if (loc && loc.default) langOpenLanguageNote(code);
+        else location.hash = '#/settings/languages/' + encodeURIComponent(code);
+      };
+    });
+    root.querySelectorAll('[data-lang-switch]').forEach((el) => {
+      el.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const loc = langByCode(el.getAttribute('data-lang-switch'));
+        if (!loc) return;
+        if (loc.default) return toast('The default language stays on');
+        loc.enabled = !loc.enabled;
+        renderLanguageList();
+      };
+    });
+    root.querySelectorAll('[data-lang-page]').forEach((el) => el.onclick = (e) => {
+      e.stopPropagation();
+      langListPager.page = Number(el.getAttribute('data-lang-page'));
+      renderLanguageList();
+    });
+    const langSize = root.querySelector('[data-lang-page-size]');
+    if (langSize) langSize.onchange = (e) => {
+      e.stopPropagation();
+      langListPager.size = Number(langSize.value) || 20;
+      langListPager.page = 1;
+      renderLanguageList();
+    };
+  }
+  function langOpenLanguageNote(code) {
+    const loc = langByCode(code);
+    if (!loc) return;
+    const note = loc.default
+      ? 'BestCheckout uses English as the default language. If a buyer chooses another language and it matches a language here, BestCheckout shows that translation automatically. An empty translation stays in English.'
+      : 'When a buyer chooses this language and it matches, BestCheckout shows its translation automatically. If a translation is empty, the buyer sees English.' +
+        (loc.enabled ? '' : ' This language is turned off, so buyers are not matched to it.');
+    const ref = modal({
+      title: loc.name,
+      width: 560,
+      okText: 'Close',
+      hideCancel: true,
+      body: '<style>' + LANG_STYLES + '</style>' +
+        block('<div class="ccy-meta"><div><div class="ccy-meta-k">Language name</div><div class="ccy-meta-v i18n-skip">' + esc(loc.name) + '</div></div>' +
+          '<div><div class="ccy-meta-k">Language code</div><div class="ccy-meta-v i18n-skip">' + esc(loc.code) + '</div></div></div>') +
+        '<p class="muted" style="font-size:13px;line-height:1.6;margin:14px 0 0">' + note + '</p>',
+      onOk: (_m, close) => close(),
+    });
+    if (window.I18N && window.I18N.apply) window.I18N.apply(ref.m);
+  }
+  function renderPhraseList(presetLang) {
+    if (window.SettingsChrome) window.SettingsChrome.setDirty(false);
+    const targets = langList().filter((loc) => !loc.default);
+    const preset = presetLang && langByCode(presetLang);
+    if (preset && !preset.default) {
+      if (langPhraseFilter.lang !== preset.code) langPhrasePager.page = 1;
+      langPhraseFilter.lang = preset.code;
+    }
+    if (langPhraseFilter.lang && !targets.some((loc) => loc.code === langPhraseFilter.lang)) langPhraseFilter.lang = '';
+    const q = langPhraseFilter.kwApplied.trim().toLowerCase();
+    const matched = langPhrases().filter((phrase) => {
+      if (!q) return true;
+      if (langPhraseFilter.kwType === 'translation') {
+        if (!langPhraseFilter.lang) return false;
+        return String((phrase.text && phrase.text[langPhraseFilter.lang]) || '').toLowerCase().indexOf(q) !== -1;
+      }
+      return phrase.source.toLowerCase().indexOf(q) !== -1;
+    });
+    const bar = langPagerBar(matched.length, langPhrasePager, 'phrase-page');
+    const rows = matched.slice(bar.start, bar.start + langPhrasePager.size);
+    const selected = langByCode(langPhraseFilter.lang);
+    const body = rows.map((phrase) => {
+      const translated = selected ? String((phrase.text && phrase.text[selected.code]) || '').trim() : '';
+      const translationCell = !selected
+        ? '<span class="muted">—</span>'
+        : (translated
+          ? '<span class="i18n-skip">' + esc(translated) + '</span>'
+          : '<span class="muted">Using English</span>');
+      return '<tr><td class="i18n-skip">' + esc(phrase.source) + '</td><td>' + translationCell + '</td>' +
+        '<td><div class="lang-actions">' +
+          '<button type="button" class="lnk" data-phrase-edit="' + esc(phrase.id) + '">Edit</button>' +
+        '</div></td></tr>';
+    }).join('');
+    const langOptions = '<option value="">Select a language</option>' + targets.map((loc) =>
+      '<option value="' + esc(loc.code) + '"' + (langPhraseFilter.lang === loc.code ? ' selected' : '') + '>' + esc(loc.name) + '</option>').join('');
+    const extraFilters =
+      '<select class="filter-select i18n-skip" id="lang-filter-lang" data-ui-fit data-ui-match-width aria-label="Language">' + langOptions + '</select>';
+    paint(
+      '<style>' + LANG_STYLES + '</style>' +
+      langPageHead(
+        '<button class="btn btn-primary lang-head-action" type="button" data-phrase-add>Add phrase</button>') +
+      '<div class="panel">' +
+        langPanelTabs('phrases') +
+        langKeywordBar(PHRASE_KW, langPhraseFilter, extraFilters) +
+        '<div class="lang-phrase-wrap"><table class="tbl lang-phrase-tbl"><thead><tr><th>English</th><th>Translation</th><th>Actions</th></tr></thead><tbody>' +
+        (body || '<tr><td colspan="3" class="lang-empty">No matching phrases</td></tr>') +
+      '</tbody></table></div>' + bar.html + '</div>'
+    );
+    wireLangTabs();
+    wireLangSearch(langPhraseFilter, () => { langPhrasePager.page = 1; renderPhraseList(''); });
+    const stop = (e) => e.stopPropagation();
+    const langSel = root.querySelector('#lang-filter-lang');
+    if (langSel) langSel.onchange = (e) => { stop(e); langPhraseFilter.lang = langSel.value; if (langSub && langSub !== 'phrases') location.hash = '#/settings/languages/' + encodeURIComponent(langSel.value); else renderPhraseList(''); };
+    const add = root.querySelector('[data-phrase-add]');
+    if (add) add.onclick = () => langOpenPhraseModal(null);
+    root.querySelectorAll('[data-phrase-edit]').forEach((btn) => { btn.onclick = () => langOpenPhraseModal(btn.getAttribute('data-phrase-edit')); });
+    root.querySelectorAll('[data-phrase-page]').forEach((el) => el.onclick = (e) => {
+      e.stopPropagation();
+      langPhrasePager.page = Number(el.getAttribute('data-phrase-page'));
+      renderPhraseList('');
+    });
+    const phraseSize = root.querySelector('[data-phrase-page-size]');
+    if (phraseSize) phraseSize.onchange = (e) => {
+      e.stopPropagation();
+      langPhrasePager.size = Number(phraseSize.value) || 20;
+      langPhrasePager.page = 1;
+      renderPhraseList('');
+    };
+  }
+  function langOpenPhraseModal(id) {
+    const phrase = id ? langPhrases().find((item) => item.id === id) : null;
+    const others = langList().filter((loc) => !loc.default);
+    const translations = others.map((loc) => {
+      const value = phrase && phrase.text ? (phrase.text[loc.code] || '') : '';
+      const rtl = loc.code === 'ar' || loc.code === 'he' ? ' dir="rtl"' : '';
+      return '<div class="lang-modal-field"><label class="i18n-skip">' + esc(loc.name) + ' · ' + esc(loc.code) + (loc.enabled ? '' : ' · Off') + '</label>' +
+        '<input class="input" data-phrase-tr="' + esc(loc.code) + '"' + rtl + ' placeholder="Leave empty to use English" value="' + esc(value) + '" /></div>';
+    }).join('');
+    const ref = modal({
+      title: phrase ? 'Edit phrase' : 'Add phrase',
+      width: 560,
+      body: '<style>' + LANG_STYLES + '</style>' +
+        '<div class="lang-modal-field"><div class="lang-en-row"><label class="i18n-skip">English</label>' +
+          '<button type="button" class="btn btn-default lang-auto-tr" id="lang-auto-tr" hidden>Auto-translate</button></div>' +
+          '<input class="input" id="lang-phrase-source" placeholder="Enter the English phrase" value="' + esc(phrase ? phrase.source : '') + '" />' +
+          '<div class="lang-modal-hint">This is the English source. A matched language uses its own translation. An empty translation shows this English text. Keep variables such as {amount} and {{customer_name}}.</div>' +
+          '<div class="lang-modal-err" data-err="lang-phrase-source"></div></div>' +
+        '<div class="lang-tr-scroll">' + translations + '</div>',
+      okText: phrase ? 'Save' : 'Add',
+      extraLeft: phrase ? '<button class="btn" style="background:var(--err);color:#fff" data-disc>Delete</button>' : '',
+      onExtra: phrase ? (m, close) => langDeletePhrase(phrase.id, close) : undefined,
+      onOk: (m, close) => {
+        const source = (m.querySelector('#lang-phrase-source').value || '').trim();
+        const err = m.querySelector('[data-err="lang-phrase-source"]');
+        const input = m.querySelector('#lang-phrase-source');
+        if (!source) {
+          if (err) err.textContent = 'Enter the English phrase';
+          if (input) input.classList.add('err');
+          return;
+        }
+        const text = {};
+        m.querySelectorAll('[data-phrase-tr]').forEach((el) => {
+          const value = (el.value || '').trim();
+          if (value) text[el.getAttribute('data-phrase-tr')] = value;
+        });
+        if (phrase) {
+          phrase.source = source;
+          phrase.text = text;
+          toast('Phrase saved');
+        } else {
+          langPhrases().unshift({ id: langNextPhraseId(), source: source, text: text });
+          langPhrasePager.page = 1;
+          toast('Phrase added');
+        }
+        close();
+        renderPhraseList('');
+      },
+    });
+    const phraseModal = ref.m;
+    const sourceInput = phraseModal.querySelector('#lang-phrase-source');
+    if (sourceInput) sourceInput.oninput = () => langSyncAutoButton(phraseModal);
+    const autoBtn = phraseModal.querySelector('#lang-auto-tr');
+    if (autoBtn) autoBtn.onclick = (e) => { e.preventDefault(); e.stopPropagation(); langFillTranslations(phraseModal); };
+    langSyncAutoButton(phraseModal);
+    if (window.I18N && window.I18N.apply) window.I18N.apply(phraseModal);
+  }
+  function langDeletePhrase(id, closeEditor) {
+    const phrase = langPhrases().find((item) => item.id === id);
+    if (!phrase) return;
+    confirm({
+      title: 'Delete this phrase?',
+      okText: 'Delete',
+      danger: true,
+      content: 'This removes the original phrase and every translation.',
+      onOk: () => {
+        D.languages.phrases = langPhrases().filter((item) => item.id !== id);
+        if (closeEditor) closeEditor();
+        toast('Phrase deleted');
+        renderPhraseList('');
+      },
+    });
+  }
+
   const ROUTES = {
     notifications: renderNotifications,
     base: renderShopifyStore,
@@ -9233,6 +9688,7 @@
     staff: renderStaff,
     'ai-mcp': renderAiMcp,
     klaviyo: renderKlaviyo,
+    languages: renderLanguages,
   };
 
   let curRest = '';
@@ -9243,8 +9699,16 @@
     const onEdit = () => {
       if (!window.SettingsChrome) return;
       window.SettingsChrome.setDirty(true, {
-        onDiscard: () => { show(curRest); if (window.SettingsChrome) window.SettingsChrome.setDirty(false); },
-        onUpdate: () => { toast('Updated successfully'); if (window.SettingsChrome) window.SettingsChrome.setDirty(false); },
+        onDiscard: () => {
+          if (settingsPageHooks.onDiscard) settingsPageHooks.onDiscard();
+          show(curRest);
+          if (window.SettingsChrome) window.SettingsChrome.setDirty(false);
+        },
+        onUpdate: () => {
+          if (settingsPageHooks.onUpdate) settingsPageHooks.onUpdate();
+          toast('Updated successfully');
+          if (window.SettingsChrome) window.SettingsChrome.setDirty(false);
+        },
       });
     };
     root.addEventListener('input', onEdit);
@@ -9252,6 +9716,8 @@
   }
   function show(rest) {
     removeDnsProviderOverlay();
+    settingsPageHooks.onDiscard = null;
+    settingsPageHooks.onUpdate = null;
     curRest = rest || '';
     const parts = String(rest || '').split('/').filter(Boolean);
     const key = ROUTES[parts[0]] ? parts[0] : 'base';
@@ -9266,6 +9732,7 @@
     if (nfBaseline && nextNotif !== nfBaseline.code) nfRevertBaseline();
     notifSub = nextNotif;
     notifEditorMode = key === 'notifications' && notifSub && parts[2] === 'edit' ? 'code' : 'preview';
+    langSub = (key === 'languages' && sub) ? decodeURIComponent(sub) : null;
     ROUTES[key]();
     if (key !== 'subscriptions') wireDirty();
     if (root && root.parentElement) root.parentElement.scrollTop = 0;
