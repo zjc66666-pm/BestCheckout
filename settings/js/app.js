@@ -9279,7 +9279,7 @@
   const LANG_VOLC = {
     es: 'es', fr: 'fr', de: 'de', 'pt-BR': 'pt', 'pt-PT': 'pt', it: 'it', nl: 'nl', pl: 'pl', cs: 'cs',
     sv: 'sv', da: 'da', nb: 'nb', fi: 'fi', ro: 'ro', hu: 'hu', el: 'el', tr: 'tr', ru: 'ru', uk: 'uk',
-    ar: 'ar', he: 'he', 'zh-CN': 'zh', 'zh-TW': 'zh-Hant-tw', ja: 'ja', ko: 'ko', vi: 'vi', th: 'th',
+    'zh-CN': 'zh', 'zh-TW': 'zh-Hant-tw', ja: 'ja', ko: 'ko', vi: 'vi', th: 'th',
     id: 'id', ms: 'ms', hi: 'hi',
   };
   function langShieldVars(text) {
@@ -9617,9 +9617,8 @@
     const others = langList().filter((loc) => !loc.default);
     const translations = others.map((loc) => {
       const value = phrase && phrase.text ? (phrase.text[loc.code] || '') : '';
-      const rtl = loc.code === 'ar' || loc.code === 'he' ? ' dir="rtl"' : '';
       return '<div class="lang-modal-field"><label class="i18n-skip">' + esc(loc.name) + ' · ' + esc(loc.code) + (loc.enabled ? '' : ' · Off') + '</label>' +
-        '<input class="input" data-phrase-tr="' + esc(loc.code) + '"' + rtl + ' placeholder="Leave empty to use English" value="' + esc(value) + '" /></div>';
+        '<input class="input" data-phrase-tr="' + esc(loc.code) + '" placeholder="Leave empty to use English" value="' + esc(value) + '" /></div>';
     }).join('');
     const ref = modal({
       title: phrase ? 'Edit phrase' : 'Add phrase',
