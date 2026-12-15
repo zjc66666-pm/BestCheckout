@@ -552,6 +552,7 @@ window.I18N.extend({
   "Language code": "语言代码",
   "Actions": "操作",
   "No languages yet": "还没有语言",
+  "All status": "全部状态",
   "No languages match these filters.": "没有匹配的语言",
   "The default language stays on": "默认语言保持开启",
   "Edit language": "编辑语言",

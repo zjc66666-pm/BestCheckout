@@ -9230,7 +9230,7 @@
     { value: 'source', label: 'English' },
     { value: 'translation', label: 'Translation' },
   ];
-  const langListQuery = { kwType: 'name', kw: '', kwApplied: '' };
+  const langListQuery = { kwType: 'name', kw: '', kwApplied: '', status: '' };
   const langPhraseFilter = { lang: '', kwType: 'source', kw: '', kwApplied: '' };
   const langListPager = { page: 1, size: 20 };
   const langPhrasePager = { page: 1, size: 20 };
@@ -9443,6 +9443,8 @@
   function visibleLanguages() {
     const q = langListQuery.kwApplied.trim().toLowerCase();
     return langList().filter((loc) => {
+      if (langListQuery.status === 'on' && !loc.enabled) return false;
+      if (langListQuery.status === 'off' && loc.enabled) return false;
       if (!q) return true;
       if (langListQuery.kwType === 'code') return loc.code.toLowerCase().indexOf(q) !== -1;
       return loc.name.toLowerCase().indexOf(q) !== -1;
@@ -9452,6 +9454,13 @@
     if (window.SettingsChrome) window.SettingsChrome.setDirty(false);
     const all = visibleLanguages();
     const bar = langPagerBar(all.length, langListPager, 'lang-page');
+    const statusOpts = [
+      ['', 'All status'],
+      ['on', 'Turned on'],
+      ['off', 'Turned off'],
+    ].map(([value, label]) => '<option value="' + value + '"' + (langListQuery.status === value ? ' selected' : '') + '>' + label + '</option>').join('');
+    const statusFilter = '<select class="filter-select" id="lang-filter-status" data-ui-fit data-ui-match-width aria-label="Status">' + statusOpts + '</select>';
+    const filtered = !!(langListQuery.kwApplied || langListQuery.status);
     const rows = all.slice(bar.start, bar.start + langListPager.size).map((loc) => {
       return '<tr>' +
         '<td><span class="lang-name i18n-skip">' + esc(loc.name) + '</span>' +
@@ -9467,14 +9476,21 @@
       langPageHead('') +
       '<div class="panel">' +
         langPanelTabs('languages') +
-        langKeywordBar(LANG_LIST_KW, langListQuery, '') +
+        langKeywordBar(LANG_LIST_KW, langListQuery, statusFilter) +
         '<div style="overflow-x:auto"><table class="tbl lang-list-tbl"><thead><tr>' +
         '<th>Language</th><th>Language code</th><th>Status</th><th>Actions</th>' +
-        '</tr></thead><tbody>' + (rows || '<tr><td colspan="4" class="lang-empty">' + (langListQuery.kwApplied ? 'No languages match these filters.' : 'No languages yet') + '</td></tr>') +
+        '</tr></thead><tbody>' + (rows || '<tr><td colspan="4" class="lang-empty">' + (filtered ? 'No languages match these filters.' : 'No languages yet') + '</td></tr>') +
         '</tbody></table></div>' + bar.html + '</div>'
     );
     wireLangTabs();
     wireLangSearch(langListQuery, () => { langListPager.page = 1; renderLanguageList(); });
+    const statusSel = root.querySelector('#lang-filter-status');
+    if (statusSel) statusSel.onchange = (e) => {
+      e.stopPropagation();
+      langListQuery.status = statusSel.value;
+      langListPager.page = 1;
+      renderLanguageList();
+    };
     root.querySelectorAll('[data-lang-open]').forEach((btn) => {
       btn.onclick = () => {
         const code = btn.getAttribute('data-lang-open');
