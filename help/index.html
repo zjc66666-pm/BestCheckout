@@ -61,6 +61,12 @@
     .guide-config code{font-size:12.5px}
     .guide-resource-list a{font-size:13.5px}
     .guide-resource-list a::after{font-size:11.5px}
+    .guide-video{margin:28px 0 0}
+    .guide-video video{display:block;width:100%;height:auto;border:1px solid var(--hair);border-radius:12px;background:#10141c}
+    .guide-watch{margin:18px 0 0}
+    .guide-watch a{color:var(--brand);font-size:14.5px;font-weight:650;text-decoration:none}
+    .guide-watch a:hover{text-decoration:underline}
+    .article-toc[hidden]{display:none}
     @media(max-width:760px){
       body{font-size:14px}
       .tree-toggle{font-size:13.5px}
@@ -546,10 +552,9 @@
       <section class="tree-group" data-tree-group>
         <button class="tree-toggle" type="button" data-tree-toggle aria-expanded="true"><svg class="tree-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Getting started</button>
         <div class="tree-children">
+          <button class="tree-link" type="button" data-guide="product-overview">Product overview</button>
           <button class="tree-link" type="button" data-guide="feature-list">Feature list</button>
           <button class="tree-link active" type="button" data-guide="connect-shopify">Connect your Shopify store</button>
-          <button class="tree-link" type="button" data-guide="payment-services">Set up payment services</button>
-          <button class="tree-link" type="button" data-guide="checkout-domain">Set your checkout domain</button>
           <button class="tree-link" type="button" data-guide="first-flow">Publish your first purchase flow</button>
         </div>
       </section>
@@ -572,6 +577,20 @@
         </div>
       </section>
       <section class="tree-group" data-tree-group>
+        <button class="tree-toggle" type="button" data-tree-toggle aria-expanded="false"><svg class="tree-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Bundles</button>
+        <div class="tree-children" hidden>
+          <button class="tree-link" type="button" data-guide="bundles">Bundles</button>
+        </div>
+      </section>
+      <section class="tree-group" data-tree-group>
+        <button class="tree-toggle" type="button" data-tree-toggle aria-expanded="false"><svg class="tree-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Subscriptions</button>
+        <div class="tree-children" hidden>
+          <button class="tree-link" type="button" data-guide="subscriptions">Create a subscription</button>
+          <button class="tree-link" type="button" data-guide="subscription-contracts">Contracts</button>
+          <button class="tree-link" type="button" data-guide="subscription-portal">Customer portal</button>
+        </div>
+      </section>
+      <section class="tree-group" data-tree-group>
         <button class="tree-toggle" type="button" data-tree-toggle aria-expanded="false"><svg class="tree-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Orders and Shopify sync</button>
         <div class="tree-children" hidden>
           <button class="tree-link" type="button" data-guide="orders">BestCheckout orders</button>
@@ -583,6 +602,9 @@
         <button class="tree-toggle" type="button" data-tree-toggle aria-expanded="false"><svg class="tree-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Settings and team</button>
         <div class="tree-children" hidden>
           <button class="tree-link" type="button" data-guide="connection-sync">Shopify connection and data sync</button>
+          <button class="tree-link" type="button" data-guide="checkout-domain">Checkout domain</button>
+          <button class="tree-link" type="button" data-guide="payment-services">Payment services</button>
+          <button class="tree-link" type="button" data-guide="currencies">Currencies</button>
           <button class="tree-link" type="button" data-guide="email-notifications">Email notifications</button>
           <button class="tree-link" type="button" data-guide="roles">Roles and permissions</button>
           <button class="tree-link" type="button" data-guide="staff">Staff management</button>
@@ -608,12 +630,11 @@
     </main>
     <aside class="article-toc" aria-label="On this page"><strong>On this page</strong><nav data-article-toc></nav></aside>
   </div>
-  <footer class="help-footer"><span>BestCheckout Help Center</span> &nbsp;·&nbsp; <a href="../?rev=20260824webpnav1#/landing">BestCheckout website</a> &nbsp;·&nbsp; <a href="../app/#/home">Merchant account</a></footer>
 
-  <script src="zh.js?v=20261105-paycaps38"></script>
-  <script src="nl.js?v=20261105-paycaps38"></script>
-  <script src="fr.js?v=20261105-paycaps38"></script>
-  <script src="vi.js?v=20261105-paycaps38"></script>
+  <script src="zh.js?v=20261216-bundles1"></script>
+  <script src="nl.js?v=20261216-bundles1"></script>
+  <script src="fr.js?v=20261216-bundles1"></script>
+  <script src="vi.js?v=20261216-bundles1"></script>
   <script>
     (function () {
       'use strict';
@@ -662,6 +683,14 @@
         });
       }
       var guides = {
+        'product-overview': {
+          group:'Getting started', title:'Product overview',
+          summary:'See BestCheckout in five minutes: branded checkout, Upsell, Downsell, and the paid order written back to Shopify.',
+          video:'assets/product-overview.mp4?v=20261216-desktop1',
+          poster:'assets/product-overview-poster.jpg?v=20261216-desktop1',
+          sections:[],
+          related:['feature-list','connect-shopify','first-flow']
+        },
         'feature-list': {
           group:'Getting started', title:'Feature list',
           summary:'What BestCheckout includes for a connected Shopify store. Your storefront, catalog, and fulfillment stay in Shopify.',
@@ -792,6 +821,7 @@
               ['Rotate token','Rotating stops the old token immediately. Update it in Claude Code, Codex, Cursor, Gemini CLI, or similar tools if they still use it.']
             ]]
           ],
+          watch:'product-overview',
           related:['connect-shopify','payment-services','first-flow','checkout-pages','orders','overview']
         },
         'connect-shopify': {
@@ -805,7 +835,7 @@
           ], image:false, related:['payment-services','checkout-domain','first-flow']
         },
         'payment-services': {
-          group:'Getting started', title:'Set up payment services', action:'Open payment services', href:'../#/settings/payments',
+          group:'Settings and team', title:'Payment services', action:'Open payment services', href:'../#/settings/payments',
           summary:'Connect the company that charges the buyer. One card processor is active at a time. PayPal and a direct Klarna account can stay on beside it.',
           callout:['Checkout charges the account you connect','BestCheckout does not copy Shopify payment credentials. Shoppers pay the company you connect here.'],
           sections:[
@@ -825,7 +855,7 @@
           ],
           related:['connect-shopify','first-flow']
         },
-        'checkout-domain': {group:'Getting started',title:'Set your checkout domain',action:'Open checkout domain',href:'../#/settings/domains',summary:'Use a branded, secure address for Checkout, Upsell, Downsell and Thank you pages while your Shopify storefront keeps its existing domain.',sections:[
+        'checkout-domain': {group:'Settings and team',title:'Checkout domain',action:'Open checkout domain',href:'../#/settings/domains',summary:'Use a branded, secure address for Checkout, Upsell, Downsell and Thank you pages while your Shopify storefront keeps its existing domain.',sections:[
           ['Choose the checkout address','Enter the subdomain customers should see after leaving your Shopify storefront.',['Your Shopify storefront URL does not change.','One checkout domain is used throughout the full purchase flow.'],{kind:'domain-choose',caption:'The window for choosing the checkout address.'}],
           ['Add the DNS record','Copy the CNAME record to the provider that manages your domain. BestCheckout detects the record and handles SSL.',['DNS updates can take a few minutes.','Do not send live traffic until the domain shows as connected.'],{kind:'domain-dns',caption:'The CNAME record to add at your domain provider.'}]
         ],related:['connect-shopify','publish-preview']},
@@ -868,12 +898,33 @@
           ['sub','Features'],
           ['Confirm the purchase','Confirm the order, show order details, and offer continue shopping or contact.'],
           ['sub','Components']
-        ].concat(thankYouContentComponents)]],related:['checkout-pages','orders']},
+        ].concat(thankYouContentComponents)]        ],related:['checkout-pages','orders']},
+        'bundles': {group:'Bundles',title:'Bundles',action:'Open bundles',href:'../#/bundles',summary:'Quantity breaks on one Shopify product. An active Bundle replaces that product page purchase area.',sections:[
+          ['What an active Bundle does','A product has a single Bundle. It is activated or deactivated.',['An active Bundle replaces that product page purchase area.','Preview the purchase area on the product page before the Bundle is activated.']],
+          ['Set each tier','Each tier has its own quantity, title, price, and compare-at price. Quantities cannot repeat.',['Mark a tier with a badge such as Most Popular or Best Value, plus a savings tag.','Attach a gift product to a tier and set the name shoppers see.','Add the offer heading shown above the tiers.']]
+        ],related:['subscriptions','checkout-pages']},
+        'subscriptions': {group:'Subscriptions',title:'Create a subscription',action:'Open subscriptions',href:'../#/subscriptions',summary:'Subscribe & Save plans created in BestCheckout. Plans from Shopify or another subscription app are not imported.',sections:[
+          ['Create the plan','Add a subscription for one Shopify product.',['Bill every number of weeks, months, or years. Checkout shows the interval, such as Delivery every 1 month.','Percentage off or a fixed amount. The recurring price is the one-time price minus that discount. With an active Bundle, the one-time price is the selected tier.','Set how many charges must complete before the customer can cancel. 0 means they can cancel anytime.']],
+          ['Where shoppers see it','With an active Bundle, shoppers choose One-time or Subscribe & Save on the product page.',['Install a subscription style on the product page. When the product has an active Bundle, shoppers choose One-time or Subscribe & Save. Five styles are supported: Radio list, Buttons, Bordered, Pills, and Subscribe CTA.','Optionally use the plan at checkout even if the shopper did not choose Subscribe on the product page.','Without an active Bundle, BestCheckout does not change the product page. Checkout uses this plan only while it is activated.','One product can have only one activated plan. Activating another plan deactivates the current one. Deactivated plans can be kept.']]
+        ],related:['bundles','subscription-contracts','subscription-portal']},
+        'subscription-contracts': {group:'Subscriptions',title:'Contracts',action:'Open contracts',href:'../#/subscriptions/contracts',summary:'Each subscription created after a BestCheckout payment is listed as Active, Past due, or Cancelled.',sections:[
+          ['Find a contract','Open Contracts under Subscriptions. Filter by Active, Past due, or Cancelled.',['Search by customer, email, subscription, or contract ID.']],
+          ['Act on a contract','Retry the payment or update the payment method. Cancel a contract from BestCheckout.',['Past due contracts can retry the payment or update the payment method.','On an active contract, edit the shipping address.','Cancel stops further charges.']]
+        ],related:['subscriptions','orders']},
+        'subscription-portal': {group:'Subscriptions',title:'Customer portal',action:'Open customer portal',href:'../#/subscriptions/portal',summary:'Customers manage these subscriptions inside their Shopify customer account.',sections:[
+          ['Add the page in Shopify','Customers will not see subscriptions in their account until you add this page and click Save.',['Open Customer portal and keep Shopify customer account selected.','Select Add page in Shopify. In the Shopify editor, click + next to Subscriptions, choose Add page to Accounts, then click Save.']],
+          ['Choose what customers can do','Preview the subscription list, subscription detail, upcoming orders, and order history.',['Turn on skip, pause, cancel, order now, reschedule, and address edit only for the actions you want customers to use.']]
+        ],related:['subscriptions','subscription-contracts']},
         'orders': {group:'Orders and Shopify sync',title:'BestCheckout orders',action:'Open orders',href:'../#/orders',summary:'The Orders list shows paid orders captured through BestCheckout. Unpaid Hosted Checkout orders appear under Abandoned checkouts. Native Shopify abandoned checkouts remain in Shopify.',sections:[['Understand what appears here','A BestCheckout order appears after payment succeeds. It is then sent to Shopify so your usual fulfillment process can continue.',['Use the order detail page for the payment and sync context.','Use Abandoned checkouts for unpaid Hosted Checkout sessions.','Use the Shopify order for fulfillment and refunds.']],['Filter the order list','Filter paid BestCheckout orders by key fields, date and total range to find the record you need.',['Open the order detail from the row or the eye action.','Check Shopify sync status before taking action.']]],related:['abandoned-checkouts','sync-status','fulfillment']},
         'abandoned-checkouts': {group:'Orders and Shopify sync',title:'Abandoned checkouts',action:'Open abandoned checkouts',href:'../#/abandoned-checkouts',summary:'Abandoned checkouts are unpaid Hosted Checkout orders that already have an email or phone number. They are not written to Shopify until the buyer pays.',sections:[['What appears here','A checkout becomes abandoned only after the buyer leaves an email or phone number, then stays unpaid for the idle delay.',['Checkouts with no contact never appear here.','Phone-only checkouts can be recovered with a link, but cannot receive a reminder.','Shopify native abandoned checkouts stay in Shopify Admin.']],['Recover a checkout','Copy the recovery link or send one reminder to a subscribed buyer with an email.',['The link reopens the same unpaid Hosted Checkout.','Payment success moves the record to Orders and starts Shopify write-back.']]],related:['orders','fulfillment']},
         'sync-status': {group:'Orders and Shopify sync',title:'Shopify sync status',action:'Open orders',href:'../#/orders',summary:'Shopify sync status explains whether a paid BestCheckout order is ready for your Shopify fulfillment workflow.',sections:[['In Shopify','The order was created successfully in Shopify and can follow your normal fulfillment process.',['Use View in Shopify when you need the Shopify record.']],['Needs attention','BestCheckout could not create the Shopify order yet. Review the order and Shopify connection before retrying.',['Do not treat this as a payment failure.']]],related:['orders','connection-sync']},
         'fulfillment': {group:'Orders and Shopify sync',title:'Fulfillment in Shopify',action:'Open orders',href:'../#/orders',summary:'BestCheckout captures payment and writes the paid order back to Shopify. Shopify remains the fulfillment workspace for your team.',sections:[['Wait for the Shopify order','Complete fulfillment only after the order sync shows In Shopify or Created in Shopify.',['Inventory and fulfillment apps continue to use Shopify as the source of truth.']],['Handle post-purchase work in Shopify','Ship, refund and communicate with the customer from Shopify after the order is created.',['BestCheckout keeps the checkout and sync context visible in its order detail.']]],related:['orders','sync-status']},
         'connection-sync': {group:'Settings and team',title:'Shopify connection and data sync',action:'Open Shopify connection',href:'../#/settings/base',summary:'Review the connected store and the catalog, discount, shipping and customer data that BestCheckout uses for checkout.',sections:[['Check connection health','The Shopify connection page shows the store, domain and data sync status.',['Sync products and variants before configuring offers.','Sync discounts and shipping options before publishing checkout traffic.']],['Review before changing access','Use Manage connection only when you need to refresh access, replace the custom app or intentionally disconnect the store.',['Disconnecting stops routing, sync and order write-back.']]],related:['connect-shopify','sync-status']},
+        'currencies': {group:'Settings and team',title:'Currencies',action:'Open currencies',href:'../#/settings/currencies',summary:'Turn on the currencies buyers can pay with in BestCheckout. The store default is not converted. A currency you leave off sends that buyer to Shopify Checkout.',sections:[
+          ['Match the currency the buyer selected','BestCheckout compares that currency with the store default on the Currencies page.',['If it is the store default, checkout amounts are not converted.','If you have not turned that currency on, the buyer continues to Shopify Checkout.','If you have turned it on, BestCheckout calculates amounts with the exchange rate on this page.']],
+          ['Turn a currency on or off','The store default stays on. Its rate and rounding cannot be changed.',['Use the status switch on any other currency.','Search by name, code, or symbol. Filter by turned on, turned off, automatic, or manual.']],
+          ['Set the rate and rounding','Select Edit on a currency that is not the store default.',['Automatic uses the rate shown for 1 unit of the store default currency.','Manual sets your own rate. Manual rates do not add a conversion fee.','Round up to the amount you enter, or leave prices unrounded.','Price decimal is 0, 1, or 2. The rounding amount cannot have more decimal places than that.']]
+        ],related:['connection-sync','payment-services','first-flow']},
         'email-notifications': {group:'Settings and team',title:'Email notifications',action:'Open email notifications',href:'../#/settings/notifications',summary:'BestCheckout sends the abandoned checkout email and the refund email. The order confirmation email follows Shopify.',sections:[
           ['Abandoned checkout email','Sent once after a Hosted Checkout becomes abandoned. The buyer needs an email address. A phone-only checkout can be recovered with a link, but does not receive this email.',['The checkout is marked abandoned about 10 minutes after an email is left.','The email links back to the same unpaid checkout.'],{kind:'email',variant:'abandoned',caption:'The abandoned checkout email. It lists the items and links back to checkout.'}],
           ['Refund email','Sent when a refund is issued in BestCheckout, up to the amount captured on that order.',['The email states the refunded amount.','It can take up to 10 days to appear on the buyer’s account.'],{kind:'email',variant:'refund',caption:'The refund email. It shows the order and the amount refunded.'}],
@@ -1227,10 +1278,16 @@
         var guide = guides[key] || guides['connect-shopify'];
         activeKey = guides[key] ? key : 'connect-shopify';
         breadcrumbs.innerHTML = '<span class="breadcrumb-label">' + t('Help center') + '</span><span class="breadcrumb-separator" aria-hidden="true">›</span><span class="breadcrumb-label">' + t(guide.group) + '</span><span class="breadcrumb-separator" aria-hidden="true">›</span><b>' + t(guide.title) + '</b>';
+        var video = guide.video ? '<figure class="guide-video"><video controls preload="metadata" playsinline src="' + guide.video + '"' + (guide.poster ? ' poster="' + guide.poster + '"' : '') + '></video></figure>' : '';
+        var watch = guide.watch ? '<p class="guide-watch"><a href="#guide=' + guide.watch + '" data-related-guide="' + guide.watch + '">' + t('Watch the 5-minute overview') + '</a></p>' : '';
         article.innerHTML = '<header class="article-head"><div class="article-kicker">' + t(guide.group) + '</div><h1>' + t(guide.title) + '</h1><p class="article-summary">' + t(guide.summary) + '</p></header>' +
+          video +
           (guide.callout ? '<div class="guide-callout"><i>i</i><div><strong>' + t(guide.callout[0]) + '</strong>' + t(guide.callout[1]) + '</div></div>' : '') +
+          watch +
           guide.sections.map(function (section, index) { return guide.catalog ? catalogSectionHtml(section, index) : richSectionHtml(section, index, guide.image); }).join('') + relatedHtml(guide.related);
         toc.innerHTML = guide.sections.map(function (section, index) { return '<a href="#section-' + (index + 1) + '"' + (index === 0 ? ' class="active"' : '') + '>' + t(section[0]) + '</a>'; }).join('');
+        var tocAside = toc.closest('.article-toc');
+        if (tocAside) tocAside.hidden = !guide.sections.length;
         document.querySelectorAll('[data-guide]').forEach(function (button) { var on = button.getAttribute('data-guide') === activeKey; button.classList.toggle('active', on); if (on) { var branch = button.closest('.tree-children'); var group = button.closest('[data-tree-group]').querySelector('[data-tree-toggle]'); branch.hidden = false; group.setAttribute('aria-expanded', 'true'); } });
         document.querySelectorAll('[data-related-guide]').forEach(function (link) { link.onclick = function (event) { event.preventDefault(); renderGuide(link.getAttribute('data-related-guide'), true); }; });
         if (updateHash) history.replaceState(null, '', '#guide=' + activeKey);
@@ -1267,7 +1324,6 @@
       translateStatic(mobileToggle);
       translateStatic(sidebar);
       translateStatic(document.querySelector('.article-toc > strong'));
-      translateStatic(document.querySelector('.help-footer'));
       var localeToggle = document.querySelector('[data-help-locale]');
       if (localeToggle) {
         var activeLocale = localeToggle.querySelector('[data-locale="' + locale + '"]');
