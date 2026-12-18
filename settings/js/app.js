@@ -67,13 +67,6 @@
     return stores.filter((store) => store.name === name)[0] || stores[0] || { name: name, url: 'lavender-labs.myshopify.com' };
   }
 
-  // Shop Pay 是否出现只看当前店铺的 Shopify Payments，不看卡处理方。
-  function shopPayShopifyPaymentsOn() {
-    const store = currentShopifyStore();
-    if (store && typeof store.shopifyPayments === 'boolean') return store.shopifyPayments;
-    return !!(D.payments.shopPay && D.payments.shopPay.shopifyPayments);
-  }
-
   function shopifyStoreHandle(store) {
     return String((store && store.url) || '').replace(/\.myshopify\.com$/i, '') || 'lavender-labs';
   }
@@ -769,7 +762,7 @@
   }
 
   // ---- toast — use the same top-centred notification pattern as Purchase flows ----
-  const toast = (msg, type) => {
+  const toast = (msg, type, ms) => {
     const level = type || (/failed|error|失败/i.test(String(msg)) ? 'error' : 'success');
     const tone = level === 'error' ? '#ff4d4f' : level === 'warning' ? '#faad14' : '#52c41a';
     const glyph = level === 'error' ? '×' : level === 'warning' ? '!' : '✓';
@@ -780,7 +773,7 @@
     t.innerHTML = '<span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:' + tone + ';color:#fff;font-size:12px;font-weight:700;line-height:1;flex:none">' + glyph + '</span><span></span>';
     t.lastElementChild.textContent = msg;
     document.body.appendChild(t);
-    setTimeout(() => t.remove(), 2000);
+    setTimeout(() => t.remove(), ms || 2000);
   };
 
   // ---- confirm dialog (mirrors Ant Modal.confirm) ----
@@ -3990,6 +3983,7 @@
     cards: payImg('visa.svg', 20) + payImg('mastercard.svg', 20) + payImg('amex.svg', 20) + payImg('unionpay.svg', 20),
     applepay: payImg('applepay.svg'), googlepay: payImg('googlepay.svg'), link: payImg('link.svg'),
     amazonpay: payImg('amazonpay.svg?v=20260723amazonpayicon1', 18, 'amazon-pay-icon'), klarna: payImg('klarna.svg'), paypal: payImg('paypal-logo.svg', 16),
+    sezzle: payImg('sezzle.svg', 18),
   };
   // 各处理方「我们采用的集成方式」下 Express 块实际能出的方式（均已查官方文档核实 2026-06，见 PRD §5.2）。
   // PayPal 的 Cards、Apple Pay、Google Pay 共用同一个收款账户；具体钱包仍由资格条件决定。
@@ -4000,12 +3994,14 @@
     stripe: ['applepay', 'googlepay', 'link', 'klarna', 'amazonpay'], airwallex: ['applepay', 'googlepay'],
     paypal_cards: ['applepay', 'googlepay'], adyen: ['applepay', 'googlepay'], checkout: ['applepay', 'googlepay'], mollie: ['applepay'], nmi: [], braintree: ['applepay', 'googlepay'],
     worldpay: [], nuvei: ['applepay', 'googlepay'], antom: [], useepay: ['applepay'], oceanpay: [],
-    tazapay: [], square: ['applepay', 'googlepay'], poynt: ['applepay', 'googlepay'],
+    tazapay: [], square: ['applepay', 'googlepay'], poynt: ['applepay', 'googlepay'], whop: [],
   };
   // 显示在银行卡下方、不进 Express Checkout 的钱包。
+  // Whop：测试环境写的是「Apple Pay 和 Google Pay 由 Whop 渲染」，按其嵌入式支付表单理解为跟在银行卡一起，待研发确认。
   const PAY_UNDER_CARD = {
     nmi: ['applepay', 'googlepay'],
     oceanpay: ['googlepay'],
+    whop: ['applepay', 'googlepay'],
   };
   // Official merchant dashboards. Stripe has a public payment-methods URL; others
   // land on login / dashboard home because payment-method pages need an account context.
@@ -4027,6 +4023,7 @@
     square: 'https://app.squareup.com/dashboard/',
     tazapay: 'https://dashboard.tazapay.com/signin',
     poynt: 'https://poynt.godaddy.com/settings/business/contact',
+    whop: 'https://whop.com/dashboard',
   };
   function pDashLink(key, label) {
     const href = PAY_DASH[key];
@@ -4035,7 +4032,8 @@
   }
   // 连接弹窗字段规格（Stripe / Airwallex 字段、文案、Learn more 链接对齐线上 StripeAccount / AirwallexAccount）
   const PAY_FORMS = {
-    stripe: { desc: 'Allows users to pay with Card, Apple Pay, Google Pay, Link, Amazon Pay, and Klarna (where available).',
+    // Stripe 没有 Mode：测试环境按密钥前缀（pk_test_ / pk_live_）区分。
+    stripe: { desc: 'Allows users to pay with Card, Apple Pay, Google Pay, Link, Amazon Pay, and Klarna (where available).', noMode: true,
       fields: [
         { k: 'pub', label: 'Publishable Key', msg: 'Please enter Publishable Key' },
         { k: 'sec', label: 'Secret Key', msg: 'Please enter Secret Key' },
@@ -4065,11 +4063,11 @@
       afterFile: [
         { k: 'oauthid', label: 'OAuth client ID', optional: true },
         { k: 'oauthsec', label: 'OAuth client secret', optional: true },
-      ] },
+      ], currencies: 'Checkout.com' },
     mollie: { fields: [
       { k: 'api', label: 'API key', msg: 'Please enter API key' },
       { k: 'pid', label: 'Profile ID', msg: 'Please enter Profile ID' },
-    ], file: { label: 'Mollie domain verification file', button: 'Upload file', accept: '', marginBottom: 16 } },
+    ], file: { label: 'Mollie domain verification file', button: 'Upload file', accept: '', marginBottom: 16 }, currencies: 'Mollie' },
     nmi: { desc: 'Allows users to pay with Visa, Mastercard, American Express, Discover, Diners Club, and JCB. Apple Pay and Google Pay appear under Cards. Those wallets do not support subscriptions or additional charges.',
       fields: [
         { k: 'sk', label: 'Security key', msg: 'Please enter Security key' },
@@ -4077,14 +4075,19 @@
         { k: 'hook', label: 'Webhook secret', optional: true },
         { k: 'v4', label: 'Merchant V4 API key', optional: true, hint: 'Create a Merchant V4 key under Options > Security Keys in the NMI Merchant Portal. Used to register your checkout domain for Apple Pay.' },
       ],
-      file: { label: 'NMI domain verification file', button: 'Upload file', accept: '' } },
+      file: { label: 'NMI domain verification file', button: 'Upload file', accept: '' }, currencies: 'NMI' },
     braintree: { fields: [
+      { k: 'mid', label: 'Merchant ID', msg: 'Please enter Merchant ID' },
       { k: 'pub', label: 'Public key', msg: 'Please enter Public key' },
       { k: 'priv', label: 'Private key', msg: 'Please enter Private key' },
-      { k: 'mid', label: 'Merchant ID', msg: 'Please enter Merchant ID' },
       { k: 'gpay', label: 'Google merchant ID', optional: true },
     ], file: { label: 'Braintree domain verification file', button: 'Upload file', accept: '', marginBottom: 16 } },
-    klarna_direct: { fields: [{ k: 'uid', label: 'API username (UID)' }, { k: 'pwd', label: 'API password' }, { k: 'region', label: 'Region（EU / NA / OC）' }] },
+    // Klarna 直连：对齐测试环境（Region 单选、Username、Password、supported currencies、Mode）。
+    klarna_direct: { fields: [
+      { k: 'region', label: 'Region', type: 'radio', store: 'region', options: [{ v: 'eu', label: 'Europe' }, { v: 'na', label: 'North America' }, { v: 'oc', label: 'Oceania' }] },
+      { k: 'uid', label: 'Username', msg: 'Please enter Username' },
+      { k: 'pwd', label: 'Password', msg: 'Please enter Password' },
+    ], currencies: 'Klarna' },
     worldpay: { desc: 'Allows users to pay with card. Apple Pay and Google Pay are not available with this connection.',
       fields: [
         { k: 'user', label: 'Username', msg: 'Please enter Username' },
@@ -4120,7 +4123,7 @@
         { k: 'gterm', label: 'Google Pay terminal', optional: true },
         { k: 'gsec', label: 'Google Pay secure code', optional: true },
         { k: 'gpub', label: 'Google Pay public key', optional: true },
-      ] },
+      ], currencies: 'Oceanpayment' },
     tazapay: { desc: 'Allows users to pay with Visa, Mastercard and local QR methods such as PayNow, PromptPay, QRIS and QR Ph. Tazapay is hidden on subscription checkouts and does not support post-purchase one-click charges.',
       fields: [
         { k: 'key', label: 'API key', msg: 'Please enter API key' },
@@ -4146,15 +4149,49 @@
         { k: 'sig', label: 'Webhook signature key', optional: true, hint: 'Filled in automatically after saving. Only paste a key here if you created the webhook yourself.' },
       ],
       file: { label: 'Square domain verification file', button: 'Upload file', hint: 'Upload the domain verification file provided by Square.', accept: '' } },
-    poynt: { desc: 'Allows users to pay with Visa, Mastercard, American Express, Discover, Apple Pay and Google Pay through GoDaddy Payments in your store currency (USD or CAD). Apple Pay and Google Pay are hidden on subscription checkouts and don\'t support post-purchase one-click charges.',
+    poynt: { desc: 'Allows users to pay with Visa, Mastercard, American Express, Discover, Apple Pay and Google Pay through GoDaddy Payments in the merchant currency saved with this account. Apple Pay and Google Pay are hidden on subscription checkouts and don\'t support post-purchase one-click charges.',
       fields: [
         { k: 'app', label: 'Application ID', msg: 'Please enter Application ID', hint: 'Paste the full APPLICATION ID value from GoDaddy Payments > Business Settings > Poynt Collect API Settings (businessId=urn:aid:...).' },
-        { k: 'priv', label: 'Private key', msg: 'Please enter Private key', type: 'textarea', hint: 'The private key generated together with the application ID. Checkout is charged in your store currency (USD or CAD).' },
+        { k: 'priv', label: 'Private key', msg: 'Please enter Private key', type: 'textarea', hint: 'The private key generated together with the application ID. Checkout is charged in the merchant currency saved with this account.' },
       ],
       file: { label: 'Poynt domain verification file', button: 'Upload file', hint: 'Optional. Leave it empty and the Apple Pay file is fetched from GoDaddy Payments when you save, then shown here; upload one only to override it.', accept: '' },
       modeHint: 'Choose Live for credentials from GoDaddy Payments, including test merchants (their transactions are never charged). Choose Sandbox only for credentials issued in GoDaddy\'s separate OTE environment.',
       modeHintZh: '使用 GoDaddy Payments 的凭证请选正式，包括测试商户（这些交易不会实际扣款）。只有 GoDaddy 单独的 OTE 环境签发的凭证才选沙盒。' },
+    // 以下对齐测试环境 2026-12-18 的弹窗：Whop（卡处理方）、Amazon Pay / Sezzle / Shop Pay（独立方式）。
+    whop: { desc: 'Allows users to pay with Visa, Mastercard, American Express and other major cards through Whop. Apple Pay and Google Pay are rendered by Whop when the buyer’s device supports them. Subscriptions and post-purchase charges use the saved payment method.',
+      fields: [
+        { k: 'acct', label: 'Account ID', msg: 'Please enter Account ID', hint: 'Your Whop account ID (biz_...).' },
+        { k: 'api', label: 'API key', msg: 'Please enter API key' },
+      ], currencies: 'Whop' },
+    amazonpay: { desc: 'Amazon Pay with your own merchant account. Runs alongside the card processor: Buy Now in Express checkout (hidden for subscriptions) and Amazon Pay under the card option, which also supports subscriptions and post-purchase one-click charges.',
+      fields: [
+        { k: 'region', label: 'Region', type: 'radio', store: 'region',
+          options: [{ v: 'na', label: 'United States' }, { v: 'eu', label: 'Europe' }, { v: 'uk', label: 'United Kingdom' }, { v: 'jp', label: 'Japan' }],
+          hint: 'Region of your Amazon Pay merchant account. By default Amazon Pay charges only in the ledger currency (US: USD, EU: EUR, UK: GBP, JP: JPY). EU and UK accounts can also charge AUD, CHF, DKK, EUR, GBP, HKD, JPY, NOK, NZD, SEK, USD or ZAR via multi-currency in the payment list (the express Buy Now button stays in the ledger currency); for these currencies buyers can pay only with Visa or Mastercard. Amazon Pay is hidden when the account cannot charge in the order currency.' },
+        { k: 'mid', label: 'Merchant ID', msg: 'Please enter Merchant ID', hint: 'Seller Central > Integration > Integration Central.' },
+        { k: 'store', label: 'Store ID', msg: 'Please enter Store ID', hint: 'Integration Central > Client ID/Store ID (amzn1.application-oa2-client...).' },
+        { k: 'pkid', label: 'Public key ID', msg: 'Please enter Public key ID', hint: 'Integration Central > API keys. Must match the Mode below when it starts with SANDBOX- or LIVE-.' },
+        { k: 'priv', label: 'Private key', msg: 'Please enter Private key', type: 'textarea', hint: 'The private key file downloaded when the API key was created (PEM).' },
+      ] },
+    sezzle: { desc: 'Buy now, pay later on the merchant’s own Sezzle account. The Sezzle button appears in Express checkout for USD and CAD orders. Subscriptions and post-purchase charges use pay in full after the buyer tokenizes.',
+      fields: [
+        { k: 'pub', label: 'Public key', msg: 'Please enter Public key', hint: 'Sezzle Merchant Dashboard → Settings → API Keys.' },
+        { k: 'priv', label: 'Private key', msg: 'Please enter Private key' },
+      ] },
+    // Shop Pay 没有 Mode。
+    shoppay: { desc: 'Shop Pay wallet via a dedicated Shopify Wallet store. Runs alongside the card processor and is hidden on subscription checkouts.', noMode: true,
+      fields: [
+        { k: 'domain', label: 'Wallet store domain', msg: 'Please enter Wallet store domain' },
+        { k: 'cid', label: 'Shop Pay client ID', msg: 'Please enter Shop Pay client ID' },
+        { k: 'sf', label: 'Storefront API', msg: 'Please enter Storefront API' },
+        { k: 'admin', label: 'Admin API', msg: 'Please enter Admin API' },
+      ] },
   };
+  // Amazon Pay 账本币种与 EU / UK 账户在支付列表里可收的多币种（来自测试环境 Region 说明）。
+  const AMAZON_LEDGER = { na: 'USD', eu: 'EUR', uk: 'GBP', jp: 'JPY' };
+  const AMAZON_MULTI = ['AUD', 'CHF', 'DKK', 'EUR', 'GBP', 'HKD', 'JPY', 'NOK', 'NZD', 'SEK', 'USD', 'ZAR'];
+  const AMAZON_REGION = { na: ['United States', '美国'], eu: ['Europe', '欧洲'], uk: ['United Kingdom', '英国'], jp: ['Japan', '日本'] };
+  const SEZZLE_CCY = ['USD', 'CAD'];
 
   const ppCapKey = (id) => ({ applepay: 'applePay', googlepay: 'googlePay' }[id] || id);
   function ppCap(id) { return (D.payments.paypal.capabilities || {})[ppCapKey(id)] || 'unavailable'; }
@@ -4171,47 +4208,310 @@
   }
   // PayPal reuses the connected PayPal account for Card Fields and eligible Express wallets.
   // Chip order follows live admin. Keys not in this list (Worldpay, Nuvei, Antom, UseePay)
-  // sort after Poynt, which is the last chip on the live row.
-  const PAY_CHIP_ORDER = ['airwallex', 'stripe', 'paypal_cards', 'adyen', 'checkout', 'nmi', 'braintree', 'mollie', 'oceanpay', 'tazapay', 'square', 'poynt'];
-  const pProcsVis = () => {
-    const pp = D.payments.paypal;
-    const paypalCards = pp.connected && pp.capabilities.cards === 'enabled'
-      ? [{ key: 'paypal_cards', name: 'PayPal', logo: 'paypal-logo.svg', connected: true, accountKey: 'paypal' }]
-      : [];
-    const rank = (key) => { const i = PAY_CHIP_ORDER.indexOf(key); return i < 0 ? PAY_CHIP_ORDER.length : i; };
-    return D.payments.processors.concat(paypalCards).slice().sort((a, b) => rank(a.key) - rank(b.key));
-  };
-  const pConnected = () => pProcsVis().filter((p) => p.connected);
-  function pActive() { let a = pProcsVis().find((p) => p.key === D.payments.cardProcessor && p.connected); if (!a) a = pConnected()[0] || null; return a; }
+  // sort after Whop, which is the last chip on the live row.
+  const PAY_CHIP_ORDER = ['airwallex', 'stripe', 'paypal_cards', 'adyen', 'checkout', 'nmi', 'braintree', 'mollie', 'oceanpay', 'tazapay', 'square', 'poynt', 'whop'];
+  function pL(en, zh) { return (window.I18N && window.I18N.lang === 'zh') ? zh : en; }
+  function pModeLocale(en, zh) { return pL(en, zh); }
+  // Copy that is already chosen by language at render time. i18n-skip keeps the dictionary off it.
+  const T = (en, zh) => '<span class="i18n-skip">' + esc(pL(en, zh)) + '</span>';
+  const pRank = (key) => { const i = PAY_CHIP_ORDER.indexOf(key); return i < 0 ? PAY_CHIP_ORDER.length : i; };
+  const pInst = (key) => D.payments.processors.find((p) => p.key === key) || null;
+  const pMoney = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
+  // Institutions whose logo is a square mark, not a wordmark: the chip adds the account name.
+  const PAY_MARK = { tazapay: 'tazapay-mark.png' };
   const pLogo = (p, hh) => p.logo
     ? payImg(p.logo, hh || 20)
-    : '<span class="pm-mono i18n-skip">' + esc(p.name) + '</span>';
+    : (PAY_MARK[p.key] ? payImg(PAY_MARK[p.key], hh || 20) : '<span class="pm-mono i18n-skip">' + esc(p.name) + '</span>');
   function pMethPill(connected) {
     if (!connected) return '<span class="pill pill-gray"><span class="dot"></span>Not connected</span>';
     return '<span class="pill pill-green"><span class="dot"></span>Connected</span>';
   }
-  function pTazapayQrLabels(account) {
-    const names = { paynow: 'PayNow (SGD)', promptpay: 'PromptPay (THB)', qris: 'QRIS (IDR)', qrph: 'QR Ph (PHP)', pix: 'PIX (BRL)', upi: 'UPI (INR)' };
-    return ((account && account.qrMethods) || []).map((k) => names[k]).filter(Boolean);
-  }
-  // ① 卡 + Express 单处理方槽位（picker 内连接/切换/管理）
-  function pSlot() {
-    const a = pActive();
-    const picker = '<div class="proc-pick"><span class="lab">Card processor</span>' +
-      pProcsVis().map((p) => {
-        if (p.connected) {
-          const on = a && p.key === a.key;
-          // ⚙ on every connected provider → edit credentials anytime; click a non-active name = switch
-          const cog = '<button class="pchip-cog" data-cfg="' + (p.accountKey || p.key) + '" title="Manage credentials">⚙</button>';
-          if (on) return '<span class="pchip on"><span class="pchip-name">' + pLogo(p, 15) + '</span>' + cog + '</span>';
-          return '<span class="pchip"><button class="pchip-name" data-setproc="' + p.key + '" title="Set as processor">' + pLogo(p, 15) + '</button>' + cog + '</span>';
-        }
-        return '<button class="add" data-cfg="' + p.key + '">+ ' + esc(p.name) + '</button>';
-      }).join('') + '</div>';
-    if (!a) {
-      return '<div class="panel card-pad"><div class="slot-head"><span class="slot-title">Cards &amp; Express processor</span>' + picker + '</div>' +
-        '<div class="muted" style="padding:14px 0 4px;font-size:13px">No processor connected yet. Click “+ …” above to connect one and start accepting cards and Apple/Google Pay.</div></div>';
+
+  // ---------------------------------------------------------------------------
+  // Card accounts
+  //   An institution (Stripe, Airwallex …) can hold several accounts, for example
+  //   Stripe US and Stripe EU. Each account has its own credentials and caps.
+  //   A cap belongs to the account, not to a payment method: once a daily or
+  //   monthly cap is reached, the account stops taking new checkouts for every
+  //   method it provides. Upsells on an approved order and renewals stay on it.
+  // ---------------------------------------------------------------------------
+  function pEnsurePayData() {
+    const P = D.payments;
+    if (!P.accounts) {
+      P.accounts = P.processors.filter((p) => p.connected).map((p) => ({
+        id: 'acc_' + p.key, key: p.key, name: p.name, mode: p.mode || 'live',
+        qrMethods: (p.qrMethods || []).slice(), domainFile: p.domainFile,
+        dailyCap: null, cap: null, todayVolume: 0, monthVolume: 0,
+      }));
     }
+    P.accounts.forEach((a) => { const inst = pInst(a.key); a.logo = inst ? inst.logo : a.logo; });
+    if (!P.routing) {
+      const first = P.cardProcessor === 'paypal_cards' ? 'paypal_cards' : ((P.accounts.find((a) => a.key === P.cardProcessor) || {}).id);
+      P.routing = { previewCountry: 'United States', default: { mode: 'priority', members: first ? [{ accountId: first, weight: 100 }] : [] }, overrides: [] };
+    }
+    if (!P.localQr) P.localQr = {};
+    if (!P.shopPay || typeof P.shopPay.connected !== 'boolean') P.shopPay = { connected: false };
+    if (!P.amazonPay) P.amazonPay = { connected: false, region: 'na', mode: 'live' };
+    if (!P.sezzle) P.sezzle = { connected: false, mode: 'live' };
+    pPruneRoutes();
+  }
+  function pPaypalCards() {
+    const pp = D.payments.paypal;
+    if (!pp.connected || (pp.capabilities || {}).cards !== 'enabled') return null;
+    return {
+      id: 'paypal_cards', key: 'paypal_cards', name: 'PayPal', logo: 'paypal-logo.svg', accountKey: 'paypal',
+      mode: pp.mode || 'live', dailyCap: pp.dailyCap, cap: pp.cap, todayVolume: pp.todayVolume, monthVolume: pp.monthVolume,
+    };
+  }
+  // Stable sort keeps the order accounts were added within one institution.
+  function pCardAccts() {
+    const list = (D.payments.accounts || []).slice();
+    const pc = pPaypalCards();
+    if (pc) list.push(pc);
+    return list.map((a, i) => ({ a, i })).sort((x, y) => (pRank(x.a.key) - pRank(y.a.key)) || (x.i - y.i)).map((x) => x.a);
+  }
+  function pAcct(id) { return pCardAccts().find((a) => a.id === id) || null; }
+  function pInstCount(key) { return (D.payments.accounts || []).filter((x) => x.key === key).length; }
+  function pAcctChip(a, hh) {
+    const inst = pInst(a.key);
+    const showName = !!PAY_MARK[a.key] || (inst && a.name !== inst.name) || pInstCount(a.key) > 1;
+    return pLogo(a, hh || 15) + (showName && (a.logo || PAY_MARK[a.key]) ? '<span class="acct-nm i18n-skip">' + esc(a.name) + '</span>' : '');
+  }
+
+  // '' when the account can take a new checkout. Sandbox accounts never take live checkouts.
+  function pCapWhy(a) {
+    if (!a) return 'missing';
+    if (a.mode === 'sandbox') return 'sandbox';
+    if (a.dailyCap != null && (Number(a.todayVolume) || 0) >= a.dailyCap) return 'daily';
+    if (a.cap != null && (Number(a.monthVolume) || 0) >= a.cap) return 'monthly';
+    return '';
+  }
+  // compact: only "cap reached", "near cap" or "sandbox", for one-line route summaries.
+  function pStateTag(a, compact) {
+    const why = pCapWhy(a);
+    if (why === 'daily') return '<span class="rt-tag red i18n-skip">' + esc(pL('Daily cap reached', '日额度已满')) + '</span>';
+    if (why === 'monthly') return '<span class="rt-tag red i18n-skip">' + esc(pL('Monthly cap reached', '月额度已满')) + '</span>';
+    if (why === 'sandbox') return '<span class="rt-tag gray i18n-skip">' + esc(pL('Sandbox', '沙盒')) + '</span>';
+    if (compact) {
+      const near = (a.dailyCap != null && (Number(a.todayVolume) || 0) >= a.dailyCap * 0.8) || (a.cap != null && (Number(a.monthVolume) || 0) >= a.cap * 0.8);
+      return near ? '<span class="rt-tag orange i18n-skip" title="' + esc(pStateText(a)) + '">' + esc(pL('Near cap', '接近额度')) + '</span>' : '';
+    }
+    const bits = [];
+    let hot = false;
+    if (a.dailyCap != null) {
+      const left = a.dailyCap - (Number(a.todayVolume) || 0);
+      bits.push(pL(pMoney(left) + ' left today', '今日剩余 ' + pMoney(left)));
+      if ((Number(a.todayVolume) || 0) >= a.dailyCap * 0.8) hot = true;
+    }
+    if (a.cap != null) {
+      const left = a.cap - (Number(a.monthVolume) || 0);
+      bits.push(pL(pMoney(left) + ' left this month', '本月剩余 ' + pMoney(left)));
+      if ((Number(a.monthVolume) || 0) >= a.cap * 0.8) hot = true;
+    }
+    if (!bits.length) return '';
+    return '<span class="rt-tag ' + (hot ? 'orange' : 'soft') + ' i18n-skip">' + esc(bits.join(' · ')) + '</span>';
+  }
+  function pStateText(a) {
+    const bits = [];
+    if (a.dailyCap != null) bits.push(pL(pMoney(a.dailyCap - (Number(a.todayVolume) || 0)) + ' left today', '今日剩余 ' + pMoney(a.dailyCap - (Number(a.todayVolume) || 0))));
+    if (a.cap != null) bits.push(pL(pMoney(a.cap - (Number(a.monthVolume) || 0)) + ' left this month', '本月剩余 ' + pMoney(a.cap - (Number(a.monthVolume) || 0))));
+    return bits.join(' · ');
+  }
+  function pWhySentence(a) {
+    const why = pCapWhy(a);
+    if (why === 'daily') return pL(a.name + ' reached its daily cap.', a.name + ' 的日额度已满。');
+    if (why === 'monthly') return pL(a.name + ' reached its monthly cap.', a.name + ' 的月额度已满。');
+    if (why === 'sandbox') return pL(a.name + ' is in sandbox, so live checkouts skip it.', a.name + ' 是沙盒账户，正式结账会跳过它。');
+    return '';
+  }
+
+  // ---------------------------------------------------------------------------
+  // Card routing
+  //   Only cards need routing: one account renders card fields for a buyer.
+  //   Default covers every buyer. A country override sends buyers in its
+  //   countries to other accounts. A country sits in at most one override, so
+  //   overrides never need ordering.
+  //   Each route is { mode: 'priority' | 'percent', members: [{ accountId, weight }] }.
+  //   Priority uses members in array order: the first account that can still
+  //   take a new checkout wins. Percent splits new checkouts by weight; an
+  //   unavailable account's share goes to the others. When nothing in an
+  //   override can take the checkout, the buyer falls back to Default.
+  // ---------------------------------------------------------------------------
+  function pRouting() { return D.payments.routing; }
+  function pRouteMembers(route) { return ((route && route.members) || []).filter((m) => pAcct(m.accountId)); }
+  function pRouteMode(route) { return route && route.mode === 'percent' && pRouteMembers(route).length > 1 ? 'percent' : 'priority'; }
+  function pPrimary() {
+    const ms = pRouteMembers(pRouting().default);
+    return ms.length ? pAcct(ms[0].accountId) : (pCardAccts()[0] || null);
+  }
+  function pNormalize(route) {
+    if (pRouteMode(route) !== 'percent') return;
+    const total = route.members.reduce((s, m) => s + (Number(m.weight) || 0), 0);
+    if (!total || total === 100) return;
+    let used = 0;
+    route.members.forEach((m, i) => {
+      if (i === route.members.length - 1) { m.weight = 100 - used; return; }
+      m.weight = Math.round((Number(m.weight) || 0) / total * 100);
+      used += m.weight;
+    });
+  }
+  // Drops members whose account is gone. Returns overrides removed because nothing was left.
+  function pPruneRoutes() {
+    const R = pRouting();
+    const ok = (m) => !!pAcct(m.accountId);
+    R.default.members = (R.default.members || []).filter(ok);
+    const removed = [];
+    R.overrides = (R.overrides || []).filter((o) => {
+      o.members = (o.members || []).filter(ok);
+      if (!o.members.length) { removed.push(o); return false; }
+      return true;
+    });
+    // With one card account left, an override can't differ from the default.
+    if (pCardAccts().length <= 1 && R.overrides.length) { removed.push(...R.overrides); R.overrides = []; }
+    if (!R.default.members.length) {
+      const first = pCardAccts()[0];
+      R.default = { mode: 'priority', members: first ? [{ accountId: first.id, weight: 100 }] : [] };
+    }
+    [R.default].concat(R.overrides).forEach((route) => {
+      if (route.mode === 'percent' && route.members.length < 2) route.mode = 'priority';
+      pNormalize(route);
+    });
+    return removed;
+  }
+  // An account that lists supported currencies can't take an order in any other currency.
+  // An empty list means the merchant did not limit it.
+  function pCcyWhy(a, ccy) {
+    return ccy && a && Array.isArray(a.currencies) && a.currencies.length && a.currencies.indexOf(ccy) < 0 ? 'currency' : '';
+  }
+  function pPick(route, ccy) {
+    const members = pRouteMembers(route);
+    const rows = members.map((m) => { const a = pAcct(m.accountId); return { a, m, why: pCapWhy(a) || pCcyWhy(a, ccy) }; });
+    const ok = rows.filter((r) => !r.why);
+    const mode = pRouteMode(route);
+    if (!ok.length) return { acct: null, skipped: rows, mode };
+    if (mode === 'priority') {
+      const at = rows.indexOf(ok[0]);
+      return { acct: ok[0].a, skipped: rows.slice(0, at), mode };
+    }
+    const total = ok.reduce((s, r) => s + (Number(r.m.weight) || 0), 0) || 1;
+    let best = ok[0];
+    ok.forEach((r) => { if ((Number(r.m.weight) || 0) > (Number(best.m.weight) || 0)) best = r; });
+    const share = (r) => Math.round((Number(r.m.weight) || 0) / total * 100);
+    return {
+      acct: best.a, mode, share: share(best),
+      skipped: rows.filter((r) => r.why),
+      others: ok.filter((r) => r !== best).map((r) => ({ a: r.a, share: share(r) })),
+    };
+  }
+  function pOverrideFor(country) { return pRouting().overrides.find((o) => o.countries.indexOf(country) >= 0) || null; }
+  function pResolveCard(country) {
+    const ov = pOverrideFor(country);
+    const ccy = pOrderCcy(country);
+    let pick = pPick(ov || pRouting().default, ccy);
+    let fell = null;
+    if (!pick.acct && ov) { fell = pick; pick = pPick(pRouting().default, ccy); }
+    return { override: ov, pick, fell, ccy };
+  }
+  // Why a route member was skipped for this order: cap, sandbox, or currency.
+  function pSkipSentence(row, ccy) {
+    if (row.why === 'currency') return pL(row.a.name + ' doesn\'t charge in ' + ccy + '.', row.a.name + ' 不收 ' + ccy + '。');
+    return pWhySentence(row.a);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Countries, Klarna coverage, Tazapay local QR
+  // ---------------------------------------------------------------------------
+  const PAY_COUNTRIES = [
+    ['United States', '美国'], ['Canada', '加拿大'], ['United Kingdom', '英国'], ['Ireland', '爱尔兰'], ['Germany', '德国'], ['France', '法国'],
+    ['Netherlands', '荷兰'], ['Australia', '澳大利亚'], ['Mexico', '墨西哥'], ['Brazil', '巴西'], ['Argentina', '阿根廷'], ['Chile', '智利'],
+    ['Colombia', '哥伦比亚'], ['Peru', '秘鲁'], ['Belgium', '比利时'], ['Luxembourg', '卢森堡'], ['Austria', '奥地利'], ['Switzerland', '瑞士'],
+    ['Italy', '意大利'], ['Spain', '西班牙'], ['Portugal', '葡萄牙'], ['Sweden', '瑞典'], ['Norway', '挪威'], ['Denmark', '丹麦'],
+    ['Finland', '芬兰'], ['Iceland', '冰岛'], ['Poland', '波兰'], ['Czech Republic', '捷克'], ['Slovakia', '斯洛伐克'], ['Hungary', '匈牙利'],
+    ['Romania', '罗马尼亚'], ['Bulgaria', '保加利亚'], ['Greece', '希腊'], ['Croatia', '克罗地亚'], ['Slovenia', '斯洛文尼亚'], ['Estonia', '爱沙尼亚'],
+    ['Latvia', '拉脱维亚'], ['Lithuania', '立陶宛'], ['Malta', '马耳他'], ['Cyprus', '塞浦路斯'], ['Turkey', '土耳其'], ['United Arab Emirates', '阿联酋'],
+    ['Saudi Arabia', '沙特阿拉伯'], ['Qatar', '卡塔尔'], ['Kuwait', '科威特'], ['Israel', '以色列'], ['South Africa', '南非'], ['Egypt', '埃及'],
+    ['Nigeria', '尼日利亚'], ['Kenya', '肯尼亚'], ['Hong Kong', '中国香港'], ['Taiwan', '中国台湾'], ['Japan', '日本'], ['South Korea', '韩国'],
+    ['Singapore', '新加坡'], ['Malaysia', '马来西亚'], ['Thailand', '泰国'], ['Indonesia', '印度尼西亚'], ['Philippines', '菲律宾'], ['Vietnam', '越南'],
+    ['India', '印度'], ['Pakistan', '巴基斯坦'], ['Bangladesh', '孟加拉国'], ['New Zealand', '新西兰'],
+  ];
+  const pCountry = (en) => { const row = PAY_COUNTRIES.find((c) => c[0] === en); return row ? pL(row[0], row[1]) : en; };
+  function pCountriesText(list, max) {
+    const lim = max || 4;
+    const names = list.slice(0, lim).map(pCountry).join(pL(', ', '、'));
+    return list.length > lim ? names + pL(' +' + (list.length - lim) + ' more', ' 等 ' + list.length + ' 国') : names;
+  }
+  // Order currency for the preview: the buyer's local currency when the store has it on
+  // (Settings → Currencies), otherwise the store currency. Bulgaria uses EUR from 2026-01-01.
+  const PAY_LOCAL_CCY = {
+    'United States': 'USD', 'Canada': 'CAD', 'United Kingdom': 'GBP', 'Australia': 'AUD', 'Mexico': 'MXN', 'Brazil': 'BRL',
+    'Argentina': 'ARS', 'Chile': 'CLP', 'Colombia': 'COP', 'Peru': 'PEN', 'Switzerland': 'CHF', 'Sweden': 'SEK', 'Norway': 'NOK',
+    'Denmark': 'DKK', 'Iceland': 'ISK', 'Poland': 'PLN', 'Czech Republic': 'CZK', 'Hungary': 'HUF', 'Romania': 'RON', 'Turkey': 'TRY',
+    'United Arab Emirates': 'AED', 'Saudi Arabia': 'SAR', 'Qatar': 'QAR', 'Kuwait': 'KWD', 'Israel': 'ILS', 'South Africa': 'ZAR',
+    'Egypt': 'EGP', 'Nigeria': 'NGN', 'Kenya': 'KES', 'Hong Kong': 'HKD', 'Taiwan': 'TWD', 'Japan': 'JPY', 'South Korea': 'KRW',
+    'Singapore': 'SGD', 'Malaysia': 'MYR', 'Thailand': 'THB', 'Indonesia': 'IDR', 'Philippines': 'PHP', 'Vietnam': 'VND', 'India': 'INR',
+    'Pakistan': 'PKR', 'Bangladesh': 'BDT', 'New Zealand': 'NZD',
+  };
+  ['Ireland', 'Germany', 'France', 'Netherlands', 'Belgium', 'Luxembourg', 'Austria', 'Italy', 'Spain', 'Portugal', 'Finland', 'Slovakia',
+    'Greece', 'Croatia', 'Slovenia', 'Estonia', 'Latvia', 'Lithuania', 'Malta', 'Cyprus', 'Bulgaria'].forEach((c) => { PAY_LOCAL_CCY[c] = 'EUR'; });
+  function pOrderCcy(country) {
+    const base = (D.currency && D.currency.defaultCode) || 'USD';
+    const local = PAY_LOCAL_CCY[country];
+    if (!local || local === base) return base;
+    const row = ((D.currency && D.currency.list) || []).find((r) => r.code === local);
+    return row && row.currency_status === 1 ? local : base;
+  }
+  const KLARNA_COUNTRIES = ['Australia', 'Austria', 'Belgium', 'Canada', 'Czech Republic', 'Denmark', 'Finland', 'France', 'Germany', 'Greece', 'Hungary', 'Ireland', 'Italy', 'Mexico', 'Netherlands', 'New Zealand', 'Norway', 'Poland', 'Portugal', 'Romania', 'Slovakia', 'Spain', 'Sweden', 'Switzerland', 'United Kingdom', 'United States'];
+  const PAY_QR = {
+    paynow: { label: 'PayNow (SGD)', country: 'Singapore', badge: 'paynow-badge.png' },
+    promptpay: { label: 'PromptPay (THB)', country: 'Thailand', badge: 'promptpay-badge.png' },
+    qris: { label: 'QRIS (IDR)', country: 'Indonesia', badge: 'qris-badge.png' },
+    qrph: { label: 'QR Ph (PHP)', country: 'Philippines', badge: 'qrph-badge.png' },
+    pix: { label: 'PIX (BRL)', country: 'Brazil', badge: 'pix-badge.png' },
+    upi: { label: 'UPI (INR)', country: 'India', badge: 'upi-badge.png' },
+  };
+  function pTazapayQrLabels(account) {
+    return ((account && account.qrMethods) || []).map((k) => PAY_QR[k] && PAY_QR[k].label).filter(Boolean);
+  }
+  function pQrAccounts() { return (D.payments.accounts || []).filter((a) => a.key === 'tazapay'); }
+  function pQrAccount() {
+    const list = pQrAccounts();
+    return list.find((a) => a.id === D.payments.localQr.accountId) || list[0] || null;
+  }
+  function pQrFor(country) {
+    const a = pQrAccount();
+    if (!a) return null;
+    const k = (a.qrMethods || []).find((x) => PAY_QR[x] && PAY_QR[x].country === country);
+    return k ? { acct: a, key: k, label: PAY_QR[k].label, badge: PAY_QR[k].badge, why: pCapWhy(a) } : null;
+  }
+
+  // ---------------------------------------------------------------------------
+  // ① Cards & Express checkout
+  // ---------------------------------------------------------------------------
+  function pIntro(a) {
+    const antom = a.key === 'antom';
+    const express = pExpressFor(a);
+    const fixedAddress = pUnderCard(a).length > 0;
+    const cardOnly = !express.length && !antom && !fixedAddress;
+    return antom
+      ? 'Card fields use this Antom account. Wallets from the same account appear by buyer country.'
+      : (a.key === 'oceanpay'
+        ? 'Card input shows at checkout. Google Pay appears under Cards and supports subscriptions and additional charges. Apple Pay is not integrated.'
+        : (a.key === 'tazapay'
+          ? pL('Tazapay is hidden on subscription checkouts and does not support post-purchase one-click charges.', 'Tazapay 不在订阅结账中出现，也不支持购后一键追加扣款。')
+          : (a.key === 'square' || a.key === 'poynt'
+            ? 'Card input and Express Checkout both show at checkout. Apple Pay and Google Pay are hidden on subscription checkouts and don\'t support post-purchase one-click charges.'
+            : (a.key === 'nmi'
+              ? 'Card input shows at checkout. Apple Pay and Google Pay appear under Cards. Those wallets do not support subscriptions or additional charges.'
+              : a.key === 'whop'
+                ? 'Card input shows at checkout. Whop renders Apple Pay and Google Pay with its card form when the buyer\'s device supports them. Subscriptions and post-purchase charges use the saved payment method.'
+                : (fixedAddress
+                ? 'Card input shows at checkout. Apple Pay and Google Pay appear under Cards.'
+                : (cardOnly
+                  ? 'Once a processor is connected, card input shows at checkout. This processor does not provide Apple Pay or Google Pay.'
+                  : 'Once a processor is connected, card input and Express both show at checkout automatically; the specific wallets are auto-detected by buyer device/environment.'))))));
+  }
+  // The detail rows main always showed for the processor: Cards, Under Cards, Express, Antom wallets.
+  function pDetailRows(a) {
     const paypalCards = a.key === 'paypal_cards';
     const antom = a.key === 'antom';
     const express = pExpressFor(a);
@@ -4219,49 +4519,39 @@
     const expIcos = express.map((id) => PAY_ICON[id]).join(' ');
     const fixedAddress = under.length > 0;
     const cardOnly = !express.length && !antom && !fixedAddress;
-    const intro = antom
-      ? 'Card fields use this Antom account. Wallets from the same account appear by buyer country.'
-      : (a.key === 'oceanpay'
-        ? 'Card input shows at checkout. Google Pay appears under Cards and supports subscriptions and additional charges. Apple Pay is not integrated.'
-        : (a.key === 'tazapay'
-          ? 'Tazapay is hidden on subscription checkouts and does not support post-purchase one-click charges. Selected QR methods appear for buyers in the matching country.'
-          : (a.key === 'square' || a.key === 'poynt'
-            ? 'Card input and Express Checkout both show at checkout. Apple Pay and Google Pay are hidden on subscription checkouts and don\'t support post-purchase one-click charges.'
-            : (a.key === 'nmi'
-              ? 'Card input shows at checkout. Apple Pay and Google Pay appear under Cards. Those wallets do not support subscriptions or additional charges.'
-              : (fixedAddress
-              ? 'Card input shows at checkout. Apple Pay and Google Pay appear under Cards.'
-              : (cardOnly
-                ? 'Once a processor is connected, card input shows at checkout. This processor does not provide Apple Pay or Google Pay.'
-                : 'Once a processor is connected, card input and Express both show at checkout automatically; the specific wallets are auto-detected by buyer device/environment.'))))));
     const cardMeta = (paypalCards ? 'PayPal Card Fields · Visa / Mastercard / Amex …' : 'Visa / Mastercard / Amex / UnionPay …') + ' · ' + pDashLink(a.key, 'Manage in dashboard ↗');
     const underMeta = a.key === 'nmi'
       ? 'Apple Pay and Google Pay appear under Cards. They do not support subscriptions or additional charges.'
       : (a.key === 'oceanpay'
         ? 'Google Pay appears under Cards and supports subscriptions and additional charges. Apple Pay is not integrated.'
-        : 'Apple Pay and Google Pay appear under Cards. They use a fixed shipping address, so buyers cannot change the shipping method.');
-    const tazapayQr = a.key === 'tazapay' ? pTazapayQrLabels(a) : [];
-    const expressMeta = a.key === 'tazapay'
+        : (a.key === 'whop'
+          ? 'Rendered by Whop when the buyer\'s device supports them. Subscriptions and post-purchase charges use the saved payment method.'
+          : 'Apple Pay and Google Pay appear under Cards. They use a fixed shipping address, so buyers cannot change the shipping method.'));
+    // PayPal's Google Pay takes one-time payments only (see the capabilities table), unlike its Apple Pay.
+    const expressMeta = paypalCards && express.indexOf('googlepay') >= 0
+      ? esc(pL('Auto-rendered by buyer environment. Google Pay is hidden automatically when the checkout includes a subscription product, and doesn\'t support post-purchase one-click charges.',
+        '按买家设备自动展示。结账含订阅商品时自动隐藏 Google Pay，它也不支持购后一键追加扣款。'))
+      : a.key === 'tazapay'
       ? 'Apple Pay and Google Pay are not available.'
       : (a.key === 'square' || a.key === 'poynt'
         ? 'Apple Pay and Google Pay appear in Express Checkout. They are hidden on subscription checkouts and don\'t support post-purchase one-click charges.'
         : (a.key === 'oceanpay'
-      ? 'Google Pay is not shown in Express Checkout. It appears under Cards and supports subscriptions and additional charges. Apple Pay is not integrated.'
-      : (a.key === 'nmi'
-        ? 'Apple Pay and Google Pay are not shown in Express Checkout. They appear under Cards and do not support subscriptions or additional charges.'
-        : (fixedAddress
-        ? 'Apple Pay and Google Pay are not shown in Express Checkout. They appear under Cards.'
-      : (a.key === 'worldpay'
-        ? 'Worldpay card checkout supports cards only. Apple Pay and Google Pay are not available.'
-        : (a.key === 'useepay'
-          ? 'Apple Pay appears when the UseePay account, checkout domain, and buyer device are eligible. Google Pay is not available.'
-          : (a.key === 'nuvei'
-            ? 'Apple Pay and Google Pay. Local methods such as iDEAL are not offered.'
-            : (antom
-              ? 'Apple Pay and Google Pay are not part of this connection.'
-              : (cardOnly
-                ? 'This processor supports card payments only. Apple Pay and Google Pay are not available.'
-                : 'Auto-rendered by buyer environment')))))))));
+          ? 'Google Pay is not shown in Express Checkout. It appears under Cards and supports subscriptions and additional charges. Apple Pay is not integrated.'
+          : (a.key === 'nmi'
+            ? 'Apple Pay and Google Pay are not shown in Express Checkout. They appear under Cards and do not support subscriptions or additional charges.'
+            : (fixedAddress
+              ? 'Apple Pay and Google Pay are not shown in Express Checkout. They appear under Cards.'
+              : (a.key === 'worldpay'
+                ? 'Worldpay card checkout supports cards only. Apple Pay and Google Pay are not available.'
+                : (a.key === 'useepay'
+                  ? 'Apple Pay appears when the UseePay account, checkout domain, and buyer device are eligible. Google Pay is not available.'
+                  : (a.key === 'nuvei'
+                    ? 'Apple Pay and Google Pay. Local methods such as iDEAL are not offered.'
+                    : (antom
+                      ? 'Apple Pay and Google Pay are not part of this connection.'
+                      : (cardOnly
+                        ? 'This processor supports card payments only. Apple Pay and Google Pay are not available.'
+                        : 'Auto-rendered by buyer environment')))))))));
     const underRow = fixedAddress
       ? '<div class="slot-row"><span class="ic">' + under.map((id) => PAY_ICON[id]).join(' ') + '</span><div class="bd"><span class="lbl">Under Cards</span><span class="meta">' + underMeta + '</span></div></div>'
       : '';
@@ -4270,25 +4560,108 @@
     const antomWallets = antom
       ? '<div class="slot-row"><span class="ic"><span class="pm-mono">Alipay</span></span><div class="bd"><span class="lbl">Wallets from this account</span><span class="meta">Alipay, AlipayHK, Kakao Pay, GCash, Touch \'n Go, and DANA appear by buyer country. They use this Antom account and are not connected separately.</span></div></div>'
       : '';
-    const qrRow = a.key === 'tazapay'
-      ? '<div class="slot-row"><span class="ic"><span class="pm-mono">QR</span></span><div class="bd"><span class="lbl">Local QR payments</span><span class="meta"' + (tazapayQr.length ? ' style="white-space:nowrap"' : '') + '>' +
-        (tazapayQr.length
-          ? '<span class="i18n-skip">' + esc(tazapayQr.join(', ')) + '</span><span> · </span>Shown only to buyers in the matching country.'
-          : 'No Local QR payments selected. Choose them when you manage this connection.') +
-        '</span></div></div>'
+    return '<div class="slot-row"><span class="ic">' + PAY_ICON.cards + '</span><div class="bd"><span class="lbl">Cards</span><span class="meta">' + cardMeta + '</span></div></div>' +
+      underRow + expressRow + antomWallets;
+  }
+  function pMethodsLine(a) {
+    const ids = pExpressFor(a).concat(pUnderCard(a));
+    return '<span class="rt-ico">' + PAY_ICON.cards + ids.map((id) => PAY_ICON[id]).join('') + '</span>';
+  }
+  function pRouteSummary(route) {
+    const ms = pRouteMembers(route);
+    if (pRouteMode(route) === 'percent') {
+      return '<span class="rt-flow"><span class="rt-tag gray i18n-skip">' + esc(pL('Split', '按比例')) + '</span>' + ms.map((m) => {
+        const a = pAcct(m.accountId);
+        return '<span class="rt-acct">' + pAcctChip(a, 14) + '<b class="i18n-skip">' + esc(String(m.weight)) + '%</b>' + pStateTag(a, true) + '</span>';
+      }).join('<span class="rt-sep i18n-skip">·</span>') + '</span>';
+    }
+    return '<span class="rt-flow">' + ms.map((m) => {
+      const a = pAcct(m.accountId);
+      return '<span class="rt-acct">' + pAcctChip(a, 14) + pStateTag(a, true) + '</span>';
+    }).join('<span class="rt-sep i18n-skip">→</span>') + '</span>';
+  }
+  function pSlot() {
+    const accts = pCardAccts();
+    const a = pPrimary();
+    const R = pRouting();
+    const defMode = pRouteMode(R.default);
+    const routed = accts.length > 1 || R.overrides.length > 0;
+    const left = D.payments.processors.filter((p) => !pInstCount(p.key));
+    const picker = '<div class="proc-pick"><span class="lab">' + (routed ? T('Card accounts', '银行卡账户') : 'Card processor') + '</span>' +
+      accts.map((p) => {
+        const on = defMode === 'priority' && a && p.id === a.id;
+        const cfg = p.accountKey ? 'data-cfg="' + p.accountKey + '"' : 'data-cfg-acct="' + esc(p.id) + '"';
+        const cog = '<button class="pchip-cog" ' + cfg + ' title="Manage credentials">⚙</button>';
+        const why = pCapWhy(p);
+        // Say why the account is skipped right in the chip; a bare dot needed a hover to explain itself.
+        const dot = why ? '<span class="rt-tag ' + (why === 'sandbox' ? 'gray' : 'red') + ' cap-tag i18n-skip" title="' + esc(pWhySentence(p)) + '">' +
+          esc(why === 'daily' ? pL('Daily cap reached', '日额度已满') : why === 'monthly' ? pL('Monthly cap reached', '月额度已满') : pL('Sandbox', '沙盒')) + '</span>' : '';
+        if (on) return '<span class="pchip on"><span class="pchip-name">' + pAcctChip(p) + dot + '</span>' + cog + '</span>';
+        return '<span class="pchip"><button class="pchip-name" data-setproc="' + esc(p.id) + '" title="' + esc(pL('Set as default', '设为默认')) + '">' + pAcctChip(p) + dot + '</button>' + cog + '</span>';
+      }).join('') +
+      ((D.payments.accounts || []).length ? '<button class="add" data-another-acct>+ ' + T('Another account', '再连一个账户') + '</button>' : '') +
+      left.map((p) => '<button class="add" data-cfg="' + p.key + '">+ ' + esc(p.name) + '</button>').join('') + '</div>';
+    if (!a) {
+      return '<div class="panel card-pad"><div class="slot-head"><span class="slot-title">Cards &amp; Express processor</span>' + picker + '</div>' +
+        '<div class="muted" style="padding:14px 0 4px;font-size:13px">No processor connected yet. Click “+ …” above to connect one and start accepting cards and Apple/Google Pay.</div></div>';
+    }
+    let body;
+    if (defMode === 'percent') {
+      const ms = pRouteMembers(R.default);
+      body = '<div class="slot-title" style="margin:2px 0 6px">' + T('Default · split by percentage', '默认 · 按比例分配') + '</div>' +
+        '<div class="sec-sub" style="margin:0 0 6px">' + T('New checkouts are split between these accounts. Express wallets follow the account that takes the checkout.', '新结账按比例分给这些账户。快捷支付跟随接这笔结账的账户。') + '</div>' +
+        ms.map((m) => {
+          const x = pAcct(m.accountId);
+          return '<div class="slot-row"><span class="ic rt-share i18n-skip">' + esc(String(m.weight)) + '%</span><div class="bd"><span class="lbl rt-acct">' + pAcctChip(x, 16) + pStateTag(x) + '</span><span class="meta">' + pMethodsLine(x) + ' · ' + pDashLink(x.key, 'Manage in dashboard ↗') + '</span></div></div>';
+        }).join('') +
+        '<div class="rt-row"><div class="bd"><div class="rt-k">' + T('If an account can\'t take a new checkout', '某个账户接不了新结账时') + '</div><div class="rt-v">' + T('Its share goes to the other accounts in this split.', '它的比例分给其余账户。') + '</div></div><button class="set-prim" data-rt-edit="default">' + T('Edit', '编辑') + '</button></div>';
+    } else {
+      const backups = pRouteMembers(R.default).slice(1).map((m) => pAcct(m.accountId));
+      const title = routed
+        ? '<span class="rt-acct">' + T('Default · ', '默认 · ') + '<span class="i18n-skip">' + esc(a.name) + '</span>' + pStateTag(a) + '</span>'
+        : 'Processed by ' + esc(a.name);
+      body = '<div class="slot-title" style="margin:2px 0 6px">' + title + '</div>' +
+        '<div class="sec-sub" style="margin:0 0 14px">' + pIntro(a) + '</div>' +
+        pDetailRows(a);
+      if (accts.length > 1) {
+        body += '<div class="rt-row"><div class="bd"><div class="rt-k">' + T('When ' + a.name + ' can\'t take a new checkout', '当 ' + a.name + ' 接不了新结账时') + '</div><div class="rt-v">' +
+          (backups.length
+            ? pRouteSummary({ mode: 'priority', members: pRouteMembers(R.default).slice(1) })
+            : '<span class="rt-warn">' + T('No backup. Buyers can\'t pay by card until ' + a.name + ' can take new checkouts again.', '没有备用账户。' + a.name + ' 恢复收款前，买家无法用银行卡付款。') + '</span>') +
+          '</div></div><button class="set-prim" data-rt-edit="default">' + (backups.length ? T('Edit', '编辑') : T('Add backup', '添加备用账户')) + '</button></div>';
+      }
+    }
+    let overrides = '';
+    if (accts.length > 1 || R.overrides.length) {
+      overrides = '<div class="rt-block"><div class="rt-head"><div class="bd"><div class="rt-k">' + T('Country overrides', '国家例外') + '</div>' +
+        '<div class="rt-v">' + T('Buyers in these countries use other card accounts. Every other buyer uses the default.', '这些国家的买家改走其他银行卡账户，其余买家走默认。') + '</div></div>' +
+        '<button class="set-prim" data-rt-add>+ ' + T('Add country override', '添加国家例外') + '</button></div>' +
+        (R.overrides.length
+          // Countries on the first line, the route under them, like the fallback row above.
+          // The countries have their own line here, so every one is listed; one-line summaries elsewhere still shorten.
+          ? R.overrides.map((o) => '<div class="rt-ov"><div class="bd"><div class="c i18n-skip">' + esc(pCountriesText(o.countries, Infinity)) + '</div>' +
+            '<div class="v">' + pRouteSummary(o) + '</div></div>' +
+            '<button class="set-prim" data-rt-edit="' + esc(o.id) + '">' + T('Edit', '编辑') + '</button></div>').join('')
+          : '<div class="muted rt-empty">' + T('No country override yet. Every buyer uses the default.', '还没有国家例外，所有买家都走默认。') + '</div>') +
+        '</div>';
+    } else {
+      overrides = '<div class="rt-row"><div class="bd"><div class="rt-v">' + T('Connect another card account to add a backup, split new checkouts, or use a different account in some countries.', '再连接一个银行卡账户后，可以设置备用账户、按比例分配，或让部分国家走其他账户。') + '</div></div></div>';
+    }
+    const used = {};
+    [R.default].concat(R.overrides).forEach((route) => pRouteMembers(route).forEach((m) => { used[m.accountId] = true; }));
+    const idle = accts.filter((x) => !used[x.id]);
+    const idleNote = idle.length && accts.length > 1
+      ? '<div class="rt-idle i18n-skip">' + esc(pL(
+        idle.map((x) => x.name).join(', ') + (idle.length > 1 ? ' aren\'t' : ' isn\'t') + ' used for cards yet. Add ' + (idle.length > 1 ? 'them' : 'it') + ' as a backup, to a split, or to a country override.',
+        idle.map((x) => x.name).join('、') + ' 还没用来收银行卡。可以把它设为备用、加入按比例分配，或用于国家例外。')) + '</div>'
       : '';
     return '<div class="panel card-pad slot-panel">' +
-      '<div class="slot-head"><span class="slot-title">Processed by ' + esc(a.name) + '</span>' + picker + '</div>' +
-      '<div class="sec-sub" style="margin:0 0 14px">' + intro + '</div>' +
-      '<div class="slot-row"><span class="ic">' + PAY_ICON.cards + '</span><div class="bd"><span class="lbl">Cards</span><span class="meta">' + cardMeta + '</span></div></div>' +
-      underRow +
-      qrRow +
-      expressRow +
-      antomWallets +
+      '<div class="slot-head"><span class="slot-title">' + (routed ? T('Cards & Express routing', '银行卡与快捷支付分配') : 'Cards &amp; Express processor') + '</span>' + picker + '</div>' +
+      idleNote + body + overrides +
     '</div>';
   }
 
-  // ② 独立支付方式（PayPal / Klarna 自有直连）
+  // ② 独立支付方式（PayPal / Klarna 自有直连 / Tazapay 本地扫码）
   function pIndep() {
     let html = ''; const pp = D.payments.paypal;
     const venmoOn = pp.connected && (pp.capabilities || {}).venmo === 'enabled';
@@ -4297,66 +4670,246 @@
         ? '<div class="dnote">Venmo is included with this PayPal account and appears for buyers in the United States. It is not a separate connection.</div>'
         : '<div class="dnote">Venmo is not enabled on this PayPal account, so it does not appear for buyers.</div>')
       : '<div class="dnote">Venmo appears for buyers in the United States after this PayPal account is connected and Venmo is enabled. It is not a separate connection.</div>';
-    html += '<div class="panel imeth paypal-method"><div class="imeth-head"><span class="lg">' + payImg('paypal-logo.svg', 24) + '</span><div><div class="nm">PayPal Wallet</div><div class="sub">Independent wallet, self-settling · runs alongside the card processor</div></div><div class="right">' + pMethPill(pp.connected) + (pp.connected ? '<button class="set-prim" data-cfg="paypal">Manage</button>' : '<button class="btn btn-primary" data-cfg="paypal">Connect</button>') + '</div></div>' + venmoNote + '</div>';
+    html += '<div class="panel imeth paypal-method"><div class="imeth-head"><span class="lg">' + payImg('paypal-logo.svg', 24) + '</span><div><div class="nm">PayPal Wallet</div><div class="sub">Independent wallet, self-settling · runs alongside the card processor</div></div><div class="right">' + (pp.connected ? pStateTag(pp) : '') + pMethPill(pp.connected) + (pp.connected ? '<button class="set-prim" data-cfg="paypal">Manage</button>' : '<button class="btn btn-primary" data-cfg="paypal">Connect</button>') + '</div></div>' + venmoNote + '</div>';
+    // Shop Pay, Klarna, Amazon Pay and Sezzle each connect the merchant's own account (order follows live admin).
+    const row = (key, logo, name, sub, note) => {
+      const on = pWalletOn(key);
+      return '<div class="panel imeth" style="display:block"><div style="display:flex;align-items:center;gap:13px"><span class="lg">' + logo + '</span><div><div class="nm">' + name + '</div><div class="sub">' + sub + '</div></div>' +
+        '<div class="right">' + (on ? pStateTag(pWalletAcct(key)) : '') + pMethPill(on) + (on ? '<button class="set-prim" data-cfg="' + key + '">Manage</button>' : '<button class="btn btn-primary" data-cfg="' + key + '">Connect</button>') + '</div></div>' +
+        (note || '') + '</div>';
+    };
+    html += row('shoppay', SHOP_PAY_MARK, 'Shop Pay', 'Independent wallet · runs alongside the card processor · hidden for subscriptions');
+    html += row('klarna_direct', payImg('klarna.svg', 24), 'Klarna · own direct account', 'Your own Klarna direct account · rates usually better than via a PSP',
+      '<div class="dnote">💡 Klarna at checkout uses your direct account; if the active processor also has Klarna enabled, it defers to the direct account automatically to avoid showing twice to buyers.</div>');
     {
-      const k = D.payments.klarna;
-      if (k.directConnected) {
-        html += '<div class="panel imeth" style="display:block"><div style="display:flex;align-items:center;gap:13px"><span class="lg">' + payImg('klarna.svg', 24) + '</span><div><div class="nm">Klarna · own direct account</div><div class="sub">Your own Klarna direct account · rates usually better than via a PSP</div></div><div class="right">' + pMethPill(true) + '<button class="set-prim" data-cfg="klarna_direct">Manage</button></div></div><div class="dnote">💡 Klarna at checkout uses your direct account; if the active processor also has Klarna enabled, it defers to the direct account automatically to avoid showing twice to buyers.</div></div>';
+      const az = D.payments.amazonPay;
+      const region = AMAZON_REGION[az.region] || AMAZON_REGION.na;
+      const ledger = AMAZON_LEDGER[az.region] || 'USD';
+      const multi = az.region === 'eu' || az.region === 'uk';
+      const note = pWalletOn('amazonpay')
+        ? '<div class="dnote i18n-skip">💡 ' + esc(multi
+          ? pL('Region: ' + region[0] + '. Buy Now charges in ' + ledger + '. Amazon Pay under the card option also takes ' + (AMAZON_MULTI.length - 1) + ' other currencies, paid by Visa or Mastercard only.',
+            '区域：' + region[1] + '。Buy Now 只收 ' + ledger + '；卡选项下方的 Amazon Pay 还能收另外 ' + (AMAZON_MULTI.length - 1) + ' 种币种，只能用 Visa 或 Mastercard 付。')
+          : pL('Region: ' + region[0] + '. Amazon Pay shows only on ' + ledger + ' orders.', '区域：' + region[1] + '。Amazon Pay 只在 ' + ledger + ' 订单出现。')) +
+          pL(' ', '') + esc(pL('If the card account also offers Amazon Pay (Stripe), it steps aside on orders this account can charge, so buyers don\'t see it twice.',
+            '如果银行卡账户也带 Amazon Pay（Stripe），在这个账户能收的订单里会自动让位，买家不会看到两次。')) + '</div>'
+        : '';
+      html += row('amazonpay', payImg('amazonpay.svg?v=20260723amazonpayicon1', 26), 'Amazon Pay · own merchant account', 'Independent wallet · Buy Now in Express checkout and Amazon Pay under the card option', note);
+    }
+    html += row('sezzle', payImg('sezzle.svg', 20), 'Sezzle · own merchant account', 'Buy now, pay later · Sezzle button in Express checkout (USD / CAD orders)');
+    {
+      const list = pQrAccounts();
+      const q = pQrAccount();
+      const name = T('Tazapay · local QR payments', 'Tazapay · 本地扫码支付');
+      if (q) {
+        const methods = (q.qrMethods || []).filter((k) => PAY_QR[k]);
+        const pick = list.length > 1
+          ? '<label class="rt-inline">' + T('Account', '账户') + ' <select data-qr-acct class="i18n-skip">' + list.map((x) => '<option value="' + esc(x.id) + '"' + (x.id === q.id ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('') + '</select></label>'
+          : '';
+        html += '<div class="panel imeth" style="display:block"><div style="display:flex;align-items:center;gap:13px"><span class="lg">' + payImg('tazapay-mark.png', 24) + '</span><div><div class="nm">' + name + '</div><div class="sub">' + T('Runs alongside whichever account takes cards. Each method shows only to buyers in its own country.', '与银行卡账户同时出现，不跟随银行卡走哪一家。每种扫码方式只对对应国家的买家展示。') + '</div></div><div class="right">' + pStateTag(q) + pMethPill(true) + '<button class="set-prim" data-cfg-acct="' + esc(q.id) + '">Manage</button></div></div>' +
+          '<div class="rt-qr">' + (methods.length
+            ? methods.map((k) => '<span class="rt-qr-item">' + payImg(PAY_QR[k].badge, 16) + '<span class="i18n-skip">' + esc(PAY_QR[k].label) + ' · ' + esc(pCountry(PAY_QR[k].country)) + '</span></span>').join('')
+            : '<span class="muted">' + T('No local QR method is selected. Choose them in Manage.', '还没有选择扫码方式，请在管理里勾选。') + '</span>') + pick + '</div>' +
+          '<div class="dnote">' + T('Uses the caps of ' + q.name + '. When its cap is reached, these methods are hidden and cards are not affected.', '与 ' + q.name + ' 共用额度。额度用满后这些扫码方式隐藏，不影响银行卡。') + '</div></div>';
       } else {
-        html += '<div class="panel imeth"><span class="lg">' + payImg('klarna.svg', 24) + '</span><div><div class="nm">Klarna · own direct account</div><div class="sub">Have your own Klarna account? Connect it for better rates and platform routing (otherwise it is rendered by the active processor).</div></div><div class="right"><span class="pill pill-gray"><span class="dot"></span>Not connected</span><button class="btn btn-primary" data-cfg="klarna_direct">Connect</button></div></div>';
+        html += '<div class="panel imeth"><span class="lg">' + payImg('tazapay-mark.png', 24) + '</span><div><div class="nm">' + name + '</div><div class="sub">' + T('PayNow, PromptPay, QRIS, QR Ph, PIX, and UPI for buyers in those countries. Connect a Tazapay account to offer them.', 'PayNow、PromptPay、QRIS、QR Ph、PIX、UPI，只对对应国家的买家展示。连接 Tazapay 账户后即可提供。') + '</div></div><div class="right"><span class="pill pill-gray"><span class="dot"></span>Not connected</span><button class="btn btn-primary" data-cfg="tazapay">Connect</button></div></div>';
       }
     }
     return html;
   }
 
-  // 手机端结账预览（对齐实测：快捷支付按钮 → OR → 银行卡）
-  function pPreview() {
-    const a = pActive();
-    const express = a ? pExpressFor(a) : [];
-    const underCard = a ? pUnderCard(a) : [];
-    const hasPaypal = D.payments.paypal.connected;
-    const venmoOn = hasPaypal && (D.payments.paypal.capabilities || {}).venmo === 'enabled';
-    const shopPayOn = shopPayShopifyPaymentsOn();
-    const antomOn = !!(a && a.key === 'antom');
-    const klarnaDirect = D.payments.klarna.directConnected;
-    const hasCard = !!a;
-    if (!express.length && !hasPaypal && !klarnaDirect && !hasCard && !shopPayOn) return '<div class="muted" style="text-align:center;padding:24px 0;font-size:13px">No payment provider connected yet, buyers can\'t pay.</div>';
+  // ---------------------------------------------------------------------------
+  // Preview by buyer country (对齐实测：快捷支付按钮 → OR → 银行卡)
+  // ---------------------------------------------------------------------------
+  function pPreviewState(country) {
+    const P = D.payments;
+    const r = pResolveCard(country);
+    const ccy = r.ccy;
+    const a = r.pick.acct;
+    const pp = P.paypal;
+    const k = P.klarna;
+    const q = pQrFor(country);
+    const klarnaHere = KLARNA_COUNTRIES.indexOf(country) >= 0;
+    const klarnaCcyBlocked = Array.isArray(k.currencies) && k.currencies.length > 0 && k.currencies.indexOf(ccy) < 0;
+    const klarnaDirect = k.directConnected && !pCapWhy(k) && klarnaHere && !klarnaCcyBlocked;
+    // Own Amazon Pay account: Buy Now only in the ledger currency. EU and UK accounts also take
+    // the multi-currency list, but only as the Amazon Pay option under Cards.
+    const az = P.amazonPay;
+    const azReady = pWalletOn('amazonpay') && !pCapWhy(az);
+    const ledger = AMAZON_LEDGER[az.region] || 'USD';
+    const azMulti = (az.region === 'eu' || az.region === 'uk') && AMAZON_MULTI.indexOf(ccy) >= 0;
+    const amazonBuyNow = azReady && ccy === ledger;
+    const amazonOption = azReady && (ccy === ledger || azMulti);
+    const sezzleOn = pWalletOn('sezzle') && !pCapWhy(P.sezzle) && SEZZLE_CCY.indexOf(ccy) >= 0;
+    const shopPayOn = pWalletOn('shoppay') && !pCapWhy(P.shopPay);
+    // Klarna through the card account only shows inside Klarna coverage and defers to a direct Klarna account.
+    // Amazon Pay through the card account steps aside wherever the own Amazon Pay account shows.
+    const fromAcct = a ? pExpressFor(a) : [];
+    const express = fromAcct.filter((id) => (id !== 'klarna' || (klarnaHere && !k.directConnected)) && (id !== 'amazonpay' || !amazonOption));
+    return {
+      r, a, ccy, express, ledger,
+      amazonDeferred: amazonOption && fromAcct.indexOf('amazonpay') >= 0,
+      underCard: a ? pUnderCard(a) : [],
+      hasPaypal: pp.connected && !pCapWhy(pp),
+      venmoOn: pp.connected && !pCapWhy(pp) && (pp.capabilities || {}).venmo === 'enabled' && country === 'United States',
+      klarnaDirect, klarnaHere, klarnaCcyBlocked,
+      qr: q && !q.why ? q : null,
+      qrSkipped: q && q.why ? q : null,
+      shopPayOn, sezzleOn, amazonBuyNow, amazonOption,
+    };
+  }
+  // Draws what the live checkout renders (bestcheckout-frontend 2026-12-08 + theme-renderer):
+  //   Express checkout: flex row, three buttons a line, 46px; Shop Pay and Stripe's wallet group take a full line.
+  //     Order: Shop Pay, PayPal (Venmo), Amazon Pay Buy Now, Sezzle, then the card account's wallets.
+  //   OR divider.
+  //   Payment: one connected list. Order: Card, Tazapay QR, wallets under the card, PayPal, Klarna, Amazon Pay.
+  //     Only Card (brand logos, hidden for Airwallex and Checkout.com), PayPal and Klarna carry a logo;
+  //     the rest are title only. Sezzle is Express only.
+  //   Selected Card opens card fields and the billing checkbox. PayPal and Amazon Pay replace Pay now with their own button.
+  // Buyer-facing text stays English, as on the live checkout.
+  let pPvSel = '';
+  function pPreviewMethods(s) {
+    const a = s.a;
+    const m = [];
+    if (a) m.push({ id: 'card', title: 'Credit card' });
+    if (s.qr) m.push({ id: 'qr', title: s.qr.label.replace(/\s*\(.*\)$/, '') });
+    s.underCard.forEach((id) => m.push({ id: 'uc-' + id, title: { applepay: 'Apple Pay', googlepay: 'Google Pay' }[id] }));
+    if (a && a.key === 'antom') m.push({ id: 'alipay', title: 'Alipay' });
+    if (s.hasPaypal) m.push({ id: 'paypal', title: 'PayPal' });
+    if (s.klarnaDirect) m.push({ id: 'klarna', title: 'Klarna' });
+    if (s.amazonOption) m.push({ id: 'amazonpay', title: 'Amazon Pay' });
+    return m;
+  }
+  function pPreview(country) {
+    const s = pPreviewState(country);
+    const a = s.a;
     const order = { applepay: 0, googlepay: 1, link: 2, amazonpay: 3, klarna: 4 };
-    express.sort((x, y) => (order[x] ?? 9) - (order[y] ?? 9));
-    const stacked = a && a.key === 'airwallex';
-    const ppBtn = '<div style="height:46px;border-radius:9px;background:#ffc439;display:grid;place-items:center;margin-bottom:8px">' + payImg('paypal-logo.svg', 20) + '</div>';
-    const fullBox = (id) => '<div class="wallet" style="width:100%;height:46px;margin-bottom:8px">' + PAY_ICON[id] + '</div>';
-    let html = '';
-    if (shopPayOn) html += '<div style="height:46px;border-radius:9px;background:#5a31f4;color:#fff;display:grid;place-items:center;margin-bottom:8px;font-weight:700">Shop Pay</div>';
-    if (hasPaypal) html += ppBtn;
-    if (venmoOn) html += '<div style="height:46px;border-radius:9px;background:#3d95ce;color:#fff;display:grid;place-items:center;margin-bottom:8px;font-weight:700">Venmo</div>';
-    if (stacked) {
-      express.forEach((id) => html += fullBox(id));
-      if (klarnaDirect && !express.includes('klarna')) html += fullBox('klarna');
-    } else {
-      const grid = express.slice(); if (klarnaDirect && !grid.includes('klarna')) grid.push('klarna');
-      if (grid.length) html += '<div class="wallets">' + grid.map((id, i) => { const full = (grid.length % 2 === 1) && (i === grid.length - 1); return '<div class="wallet"' + (full ? ' style="grid-column:1 / -1"' : '') + '>' + PAY_ICON[id] + '</div>'; }).join('') + '</div>';
+    const wallets = s.express.slice().sort((x, y) => (order[x] ?? 9) - (order[y] ?? 9));
+    const methods = pPreviewMethods(s);
+    const tiles = [];
+    const tile = (cls, inner) => '<div class="b ' + cls + '">' + inner + '</div>';
+    const WALLET = {
+      applepay: () => tile('dark', payImg('applepay-mark-white.svg', 17)),
+      googlepay: () => tile('dark', payImg('googlepay-mark-white.svg', 17)),
+      link: () => tile('link', payImg('link-mark.svg', 17)),
+      amazonpay: () => tile('amz', payImg('amazonpay-mark.svg', 17)),
+      klarna: () => tile('kl', payImg('klarna-mark.svg', 13)),
+    };
+    if (s.shopPayOn) tiles.push(tile('shop full', payImg('shoppay-express.svg', 15)));
+    if (s.hasPaypal) tiles.push(tile('pp', payImg('paypal-logo.svg', 16)));
+    if (s.venmoOn) tiles.push(tile('venmo', '<i>venmo</i>'));
+    if (s.amazonBuyNow) tiles.push(tile('amz', payImg('amazonpay-mark.svg', 17)));
+    if (s.sezzleOn) tiles.push(tile('sz', payImg('sezzle.svg', 15)));
+    if (wallets.length) {
+      const w = wallets.map((id) => (WALLET[id] ? WALLET[id]() : '')).join('');
+      // Stripe draws its wallets in one Express Checkout Element that spans the row.
+      tiles.push(a && a.key === 'stripe' ? '<div class="grp">' + w + '</div>' : w);
     }
-    if (hasCard) {
-      const anyW = hasPaypal || venmoOn || shopPayOn || express.length || klarnaDirect || antomOn;
-      if (anyW) html += '<div style="text-align:center;font-size:11px;color:var(--ink-muted);margin:2px 0 10px">or pay with card</div>';
-      html += '<div class="ck-opt sel"><span class="ck-radio"></span><span>Cards</span><span class="ck-ico">' + PAY_ICON.cards + '</span></div>';
+    if (!tiles.length && !methods.length) return '<div class="muted" style="text-align:center;padding:24px 0;font-size:13px">' + T('No payment method for this buyer.', '这位买家没有可用的支付方式。') + '</div>';
+    const sel = methods.some((x) => x.id === pPvSel) ? pPvSel : (methods[0] ? methods[0].id : '');
+    let html = '<div class="ckx i18n-skip">';
+    if (tiles.length) html += '<div class="ckx-exh">Express checkout</div><div class="ckx-ex">' + tiles.join('') + '</div>' + (methods.length ? '<div class="ckx-or">OR</div>' : '');
+    if (methods.length) {
+      const brands = a && a.key !== 'airwallex' && a.key !== 'checkout'
+        ? '<span class="ckx-brands">' + ['visa.svg', 'mastercard.svg', 'diners.svg', 'amex.svg'].map((f) => '<span>' + payImg(f, 13) + '</span>').join('') + '</span>'
+        : '';
+      const qrApp = s.qr ? s.qr.label.replace(/\s*\(.*\)$/, '') : '';
+      const detail = (id) => {
+        if (id === 'card') {
+          return '<div class="ckx-dt"><div class="ckx-f"><label>Card number</label><div class="ckx-in">Please enter</div></div>' +
+            '<div class="ckx-2"><div class="ckx-f"><label>MM/YY</label><div class="ckx-in">Please enter</div></div><div class="ckx-f"><label>CVC</label><div class="ckx-in">Please enter</div></div></div>' +
+            '<div class="ckx-bill"><span class="ckx-chk">✓</span>Use shipping address as billing address</div></div>';
+        }
+        if (id === 'qr') return '<div class="ckx-msg">Click Pay now, then scan the QR code with your ' + esc(qrApp) + ' app.</div>';
+        if (id === 'paypal') return '<div class="ckx-msg">You\'ll be redirected to PayPal to complete your purchase</div>';
+        if (id === 'klarna') return '<div class="ckx-msg">You\'ll continue with Klarna to choose how to pay</div>';
+        if (id === 'amazonpay') return '<div class="ckx-msg">Complete your purchase using the Amazon Pay payment button.</div>';
+        if (id.indexOf('uc-') === 0) return '<div class="ckx-msg">Complete your purchase using the ' + esc(methods.find((x) => x.id === id).title) + ' payment button.</div>';
+        return '';
+      };
+      html += '<div class="ckx-h">Payment</div><div class="ckx-list">' + methods.map((x) => {
+        const on = x.id === sel;
+        const logo = x.id === 'card' ? brands : x.id === 'paypal' ? payImg('paypal-logo.svg', 12) : x.id === 'klarna' ? payImg('klarna.svg', 20) : '';
+        return '<div class="m' + (on ? ' sel' : '') + '"><div class="hd" data-pv-pick="' + esc(x.id) + '"><span class="ckx-radio"></span><strong>' + esc(x.title) + '</strong>' + logo + '</div>' + (on ? detail(x.id) : '') + '</div>';
+      }).join('') + '</div>';
+      if (sel === 'paypal') html += '<div class="ckx-pay pp">' + payImg('paypal-logo.svg', 18) + '</div>';
+      else if (sel === 'amazonpay') html += '<div class="ckx-pay amz">' + payImg('amazonpay-mark.svg', 19) + '</div>';
+      else if (sel.indexOf('uc-') === 0) html += '<div class="ckx-pay wal">' + payImg(sel.slice(3) + '-mark-white.svg', 18) + '</div>';
+      else html += '<div class="ckx-pay">Pay now</div>';
     }
-    if (underCard.length) {
-      const walletLabel = { applepay: 'Apple Pay', googlepay: 'Google Pay' };
-      underCard.forEach((id) => {
-        html += '<div class="ck-opt"><span class="ck-radio"></span><span>' + walletLabel[id] + '</span><span class="ck-ico">' + PAY_ICON[id] + '</span></div>';
-      });
+    return html + '</div>';
+  }
+  // Why this buyer sees these methods. Only the lines that apply are shown.
+  function pPreviewWhy(country) {
+    const s = pPreviewState(country);
+    const r = s.r;
+    const a = s.a;
+    const lines = [];
+    const add = (en, zh) => lines.push('<p>' + esc(pL(en, zh)) + '</p>');
+    // When the override's accounts can't take the checkout, cards come from the default; say that, not the override.
+    const where = r.fell
+      ? pL('Default · country override can\'t take it', '默认 · 国家例外接不了')
+      : r.override
+      ? pL('Country override · ' + pCountriesText(r.override.countries, 3), '国家例外 · ' + pCountriesText(r.override.countries, 3))
+      : pL('Default · no country override', '默认 · 没有命中国家例外');
+    const cardValue = a ? esc(a.name) : esc(pL('None available', '当前不可收款'));
+    const skipLine = (x) => { const t = pSkipSentence(x, r.ccy); if (t) lines.push('<p>' + esc(t) + '</p>'); };
+    if (r.fell) {
+      r.fell.skipped.forEach(skipLine);
+      add('Nothing in this override can take the checkout, so cards fall back to the default.', '这条例外里的账户都接不了，银行卡改走默认。');
     }
-    if (a && a.key === 'tazapay') {
-      pTazapayQrLabels(a).forEach((label) => {
-        html += '<div class="ck-opt"><span class="ck-radio"></span><span class="i18n-skip">' + esc(label) + '</span></div>';
-      });
+    if (r.pick.skipped && r.pick.skipped.length && (!r.fell || r.pick.acct)) {
+      r.pick.skipped.forEach(skipLine);
+      if (a && r.pick.mode === 'priority') add(a.name + ' takes cards as the next account in order.', '按顺序改由 ' + a.name + ' 接银行卡。');
+      if (a && r.pick.mode === 'percent') add('Its share goes to the other accounts in this split.', '它的比例分给这组里其余账户。');
     }
-    if (antomOn) html += '<div class="ck-opt"><span class="ck-radio"></span><span>Alipay</span></div><div class="muted" style="font-size:11px;margin:-4px 0 8px">Other Antom wallets appear by buyer country.</div>';
-    if (hasPaypal) html += '<div class="ck-opt" data-preview-wallet="paypal"><span class="ck-radio"></span><span>PayPal</span><span class="ck-ico">' + PAY_ICON.paypal + '</span></div>';
-    if (klarnaDirect) html += '<div class="ck-opt" data-preview-wallet="klarna"><span class="ck-radio"></span><span>Pay With Klarna</span><span class="ck-ico">' + PAY_ICON.klarna + '</span></div>';
-    return html + '<div class="ck-pay">Pay now</div>';
+    if (a && r.pick.mode === 'percent' && r.pick.others && r.pick.others.length) {
+      add('Split by percentage. This preview shows the largest share, ' + r.pick.share + '%. The rest goes to ' + r.pick.others.map((o) => o.a.name + ' ' + o.share + '%').join(', ') + '.',
+        '按比例分配。预览展示最大份额 ' + r.pick.share + '%，其余分给 ' + r.pick.others.map((o) => o.a.name + ' ' + o.share + '%').join('、') + '。');
+    }
+    if (!a) add('No card account can take this checkout. Buyers can\'t pay by card.', '没有银行卡账户能接这笔结账，买家无法用银行卡付款。');
+    if (a) {
+      const ex = s.express.map((id) => ({ applepay: 'Apple Pay', googlepay: 'Google Pay', link: 'Link', amazonpay: 'Amazon Pay', klarna: 'Klarna' }[id] || id));
+      if (ex.length) add(ex.join(', ') + (ex.length > 1 ? ' follow ' : ' follows ') + a.name + '.', ex.join('、') + ' 跟随 ' + a.name + '。');
+      else if (!s.underCard.length && a.key !== 'antom') add(a.name + ' has no Apple Pay or Google Pay, so buyers here don\'t see them.', a.name + ' 没有 Apple Pay 和 Google Pay，这里的买家看不到。');
+      if (a.key === 'paypal_cards' && s.express.indexOf('googlepay') >= 0) add('Google Pay from PayPal is hidden automatically when the checkout includes a subscription product.', '结账含订阅商品时，PayPal 的 Google Pay 会自动隐藏。');
+      if (s.amazonDeferred) add('Amazon Pay from ' + a.name + ' steps aside for your own Amazon Pay account.', a.name + ' 的 Amazon Pay 让位给你自己的 Amazon Pay 账户。');
+    }
+    if (s.qr) add(s.qr.label + ' uses ' + s.qr.acct.name + ', whichever account takes cards.', s.qr.label + ' 走 ' + s.qr.acct.name + '，不跟随银行卡账户。');
+    if (s.qrSkipped) add(pWhySentence(s.qrSkipped.acct) + ' ' + pL(s.qrSkipped.label + ' is hidden.', s.qrSkipped.label + ' 暂不展示。'), pWhySentence(s.qrSkipped.acct) + ' ' + pL(s.qrSkipped.label + ' is hidden.', s.qrSkipped.label + ' 暂不展示。'));
+    if (s.venmoOn) add('Venmo is included for buyers in the United States.', '美国买家同时可见 Venmo。');
+    // Independent methods that are connected but hidden for this buyer.
+    const P = D.payments;
+    const capped = (key) => pWalletOn(key) && pCapWhy(PAY_WALLET[key].holder());
+    ['paypal', 'shoppay', 'klarna_direct', 'amazonpay', 'sezzle'].forEach((key) => {
+      if (!capped(key)) return;
+      const w = pWalletAcct(key);
+      lines.push('<p>' + esc(pWhySentence(w) + ' ' + pL(w.name + ' is hidden.', w.name + ' 暂不展示。')) + '</p>');
+    });
+    if (P.klarna.directConnected && !capped('klarna_direct')) {
+      if (!s.klarnaHere) add(pCountry(country) + ' is outside Klarna coverage.', pCountry(country) + '不在 Klarna 覆盖范围。');
+      else if (s.klarnaCcyBlocked) add('Your Klarna account doesn\'t list ' + s.ccy + ', so Klarna is hidden.', '你的 Klarna 账户没有勾选 ' + s.ccy + '，Klarna 暂不展示。');
+    }
+    if (pWalletOn('sezzle') && !capped('sezzle') && !s.sezzleOn) add('Sezzle shows only on USD and CAD orders.', 'Sezzle 只在 USD 和 CAD 订单出现。');
+    if (pWalletOn('amazonpay') && !capped('amazonpay')) {
+      const region = AMAZON_REGION[P.amazonPay.region] || AMAZON_REGION.na;
+      if (!s.amazonOption) add('Your ' + region[0] + ' Amazon Pay account can\'t charge ' + s.ccy + ', so Amazon Pay is hidden.', '你的 Amazon Pay 账户（' + region[1] + '）不能收 ' + s.ccy + '，Amazon Pay 暂不展示。');
+      else if (!s.amazonBuyNow) add('Amazon Pay Buy Now stays in ' + s.ledger + ', so only Amazon Pay under Cards shows. Buyers pay with Visa or Mastercard.', 'Amazon Pay 的 Buy Now 只收 ' + s.ledger + '，这里只出现卡选项下方的 Amazon Pay，买家只能用 Visa 或 Mastercard 付。');
+    }
+    return '<div class="why"><div class="why-row"><span class="k">' + T('Cards', '银行卡') + '</span><b class="i18n-skip">' + cardValue + '</b></div>' +
+      // Which part of card routing picked the account: the default, or the country override this buyer falls in.
+      '<div class="why-row"><span class="k">' + T('Routing', '分配') + '</span><span class="i18n-skip">' + esc(where) + '</span></div>' +
+      '<div class="why-row"><span class="k">' + T('Currency', '订单币种') + '</span><span class="i18n-skip">' + esc(s.ccy) + '</span></div>' +
+      '<div class="i18n-skip">' + lines.join('') + '</div></div>';
+  }
+  function pPreviewCol() {
+    const R = pRouting();
+    const country = R.previewCountry || 'United States';
+    const options = PAY_COUNTRIES.map((c) => '<option value="' + esc(c[0]) + '"' + (c[0] === country ? ' selected' : '') + '>' + esc(pL(c[0], c[1])) + '</option>').join('');
+    return '<div class="preview-col"><label class="pv-country">' + T('Buyer country', '买家国家') + '<select data-pv-country class="i18n-skip">' + options + '</select></label>' +
+      '<div class="phone"><div class="phone-notch"></div><div class="ck-h">Checkout · methods buyers see</div>' + pPreview(country) + '</div>' +
+      '<div class="pv-note">This preview reflects configured processors, PayPal, Klarna, Shop Pay, Amazon Pay, and Sezzle.</div>' +
+      pPreviewWhy(country) + '</div>';
   }
 
   function pReco() {
@@ -4364,60 +4917,69 @@
     return '<div class="reco"><div class="star">★</div><div style="flex:1"><div style="font-weight:700;font-size:14px;color:var(--ink)">BestShopio Payments <span class="pill pill-blue" style="margin-left:6px"><span class="dot"></span>Coming soon</span></div><div class="sec-sub" style="margin:3px 0 0">Platform acquiring — one-click setup, instant settlement, smart routing + retries behind the scenes. No account of your own needed.</div></div><button class="btn btn-gray" disabled style="opacity:.6;cursor:default">Coming soon</button></div>';
   }
 
-  // Switch processor — confirm dialog (reuses SPA modal())
-  function pConfirmSwitch(key) {
-    const cur = pActive(); const p = pProcsVis().find((x) => x.key === key);
-    const paypalImpact = key === 'paypal_cards'
-      ? '<div class="dnote" style="margin-top:10px">Cards will move to PayPal. Apple Pay and Google Pay will appear only after the PayPal account, checkout domain, and buyer environment are eligible.</div>'
+  // Set the default card account — confirm dialog (reuses SPA modal()).
+  // In a percentage split there is no single default, so the routing editor opens instead.
+  const PAY_SWITCH_IMPACT = {
+    paypal_cards: 'Cards will move to PayPal. Apple Pay and Google Pay will appear only after the PayPal account, checkout domain, and buyer environment are eligible. Google Pay is hidden automatically when the checkout includes a subscription product.',
+    nmi: 'Apple Pay and Google Pay appear under Cards. They do not support subscriptions or additional charges. PayPal Wallet and Klarna are not affected.',
+    worldpay: 'Apple Pay and Google Pay will no longer appear. Buyers can still pay by card through Worldpay. PayPal Wallet and Klarna are not affected.',
+    nuvei: 'Apple Pay and Google Pay appear when the Nuvei account and the buyer\'s device are eligible. Local methods such as iDEAL are not offered.',
+    antom: 'Cards move to Antom. Alipay and other wallets from this account appear by buyer country. Apple Pay and Google Pay from the previous processor no longer appear.',
+    useepay: 'Apple Pay appears when the UseePay account, checkout domain, and buyer device are eligible. Google Pay is not available.',
+    oceanpay: 'Google Pay appears under Cards and supports subscriptions and additional charges. Apple Pay is not integrated. PayPal Wallet and Klarna are not affected.',
+    tazapay: 'Apple Pay and Google Pay will no longer appear. Tazapay is hidden on subscription checkouts and does not support post-purchase one-click charges. Local QR payments are set under Independent payment methods.',
+    square: 'Apple Pay and Google Pay appear in Express Checkout. They are hidden on subscription checkouts and don\'t support post-purchase one-click charges. PayPal Wallet and Klarna are not affected.',
+    poynt: 'Apple Pay and Google Pay appear in Express Checkout. They are hidden on subscription checkouts and don\'t support post-purchase one-click charges. PayPal Wallet and Klarna are not affected.',
+    whop: 'Whop renders Apple Pay and Google Pay with its card form when the buyer\'s device supports them. Subscriptions and post-purchase charges use the saved payment method. PayPal Wallet and Klarna are not affected.',
+  };
+  function pConfirmSwitch(id) {
+    const R = pRouting();
+    if (pRouteMode(R.default) === 'percent') { pOpenRoute('default'); return; }
+    const cur = pPrimary(); const p = pAcct(id);
+    if (!p) return;
+    const impact = PAY_SWITCH_IMPACT[p.key] ? '<div class="dnote" style="margin-top:10px">' + PAY_SWITCH_IMPACT[p.key] + '</div>' : '';
+    const backupNote = cur && pCardAccts().length > 1
+      ? '<div class="i18n-skip" style="font-size:12.5px;margin-top:10px;color:var(--ink-body)">' + esc(pL(cur.name + ' becomes the first backup. Country overrides are not affected.', cur.name + ' 变为第一个备用账户。国家例外不受影响。')) + '</div>'
       : '';
-    const nmiImpact = key === 'nmi'
-      ? '<div class="dnote" style="margin-top:10px">Apple Pay and Google Pay appear under Cards. They do not support subscriptions or additional charges. PayPal Wallet and Klarna are not affected.</div>'
-      : '';
-    const worldpayImpact = key === 'worldpay'
-      ? '<div class="dnote" style="margin-top:10px">Apple Pay and Google Pay will no longer appear. Buyers can still pay by card through Worldpay. PayPal Wallet and Klarna are not affected.</div>'
-      : '';
-    const nuveiImpact = key === 'nuvei'
-      ? '<div class="dnote" style="margin-top:10px">Apple Pay and Google Pay appear when the Nuvei account and the buyer\'s device are eligible. Local methods such as iDEAL are not offered.</div>'
-      : '';
-    const antomImpact = key === 'antom'
-      ? '<div class="dnote" style="margin-top:10px">Cards move to Antom. Alipay and other wallets from this account appear by buyer country. Apple Pay and Google Pay from the previous processor no longer appear.</div>'
-      : '';
-    const useepayImpact = key === 'useepay'
-      ? '<div class="dnote" style="margin-top:10px">Apple Pay appears when the UseePay account, checkout domain, and buyer device are eligible. Google Pay is not available.</div>'
-      : '';
-    const oceanpayImpact = key === 'oceanpay'
-      ? '<div class="dnote" style="margin-top:10px">Google Pay appears under Cards and supports subscriptions and additional charges. Apple Pay is not integrated. PayPal Wallet and Klarna are not affected.</div>'
-      : '';
-    const tazapayImpact = key === 'tazapay'
-      ? '<div class="dnote" style="margin-top:10px">Apple Pay and Google Pay will no longer appear. Selected QR methods appear for buyers in the matching country. Tazapay is hidden on subscription checkouts and does not support post-purchase one-click charges. PayPal Wallet and Klarna are not affected.</div>'
-      : '';
-    const squareImpact = (key === 'square' || key === 'poynt')
-      ? '<div class="dnote" style="margin-top:10px">Apple Pay and Google Pay appear in Express Checkout. They are hidden on subscription checkouts and don\'t support post-purchase one-click charges. PayPal Wallet and Klarna are not affected.</div>'
-      : '';
-    modal({ title: 'Switch card processor', width: 440, okText: 'Switch',
-      body: '<div style="font-size:13.5px;line-height:1.65;color:var(--ink-body)">Cards and Express Checkout at checkout will switch processor. The payment methods buyers see may change accordingly.</div><div style="font-size:13px;margin-top:8px"><b>' + esc(cur ? cur.name : '—') + '</b> → <b>' + esc(p.name) + '</b></div>' + paypalImpact + nmiImpact + worldpayImpact + nuveiImpact + antomImpact + useepayImpact + oceanpayImpact + tazapayImpact + squareImpact + '<div class="muted" style="font-size:12px;margin-top:10px">Switch during off-peak hours; in-flight transactions are unaffected.</div>',
-      onOk: (m, close) => { D.payments.cardProcessor = key; close(); renderPayments(); toast('Switched successfully'); } });
+    modal({ title: pL('Set default card account', '设为默认银行卡账户'), width: 460, okText: pL('Set as default', '设为默认'),
+      body: '<div style="font-size:13.5px;line-height:1.65;color:var(--ink-body)">Cards and Express Checkout at checkout will switch processor. The payment methods buyers see may change accordingly.</div><div class="i18n-skip" style="font-size:13px;margin-top:8px"><b>' + esc(cur ? cur.name : '—') + '</b> → <b>' + esc(p.name) + '</b></div>' + impact + backupNote + '<div class="muted" style="font-size:12px;margin-top:10px">Switch during off-peak hours; in-flight transactions are unaffected.</div>',
+      onOk: (m, close) => {
+        const ms = pRouteMembers(R.default).filter((x) => x.accountId !== id);
+        R.default = { mode: 'priority', members: [{ accountId: id, weight: 100 }].concat(ms) };
+        close(); renderPayments(); toast('Switched successfully');
+      } });
   }
 
-  function pIsConnected(key) { if (key === 'paypal') return D.payments.paypal.connected; if (key === 'paypal_cards') return D.payments.paypal.connected && D.payments.paypal.capabilities.cards === 'enabled'; if (key === 'klarna_direct') return D.payments.klarna.directConnected; const p = D.payments.processors.find((p) => p.key === key); return p && p.connected; }
-  function pEntName(key) { if (key === 'paypal' || key === 'paypal_cards') return 'PayPal'; if (key === 'klarna_direct') return 'Klarna Direct'; const p = D.payments.processors.find((p) => p.key === key); return p ? p.name : ''; }
-  function pAccountMode(key) {
-    if (key === 'paypal' || key === 'paypal_cards') return (D.payments.paypal && D.payments.paypal.mode) || 'live';
-    if (key === 'klarna_direct') return (D.payments.klarna && D.payments.klarna.mode) || 'live';
-    const p = D.payments.processors.find((x) => x.key === key);
-    return (p && p.mode) || 'live';
-  }
-  function pSetAccountMode(key, mode) {
-    const next = mode === 'sandbox' ? 'sandbox' : 'live';
-    if (key === 'paypal' || key === 'paypal_cards') D.payments.paypal.mode = next;
-    else if (key === 'klarna_direct') D.payments.klarna.mode = next;
-    else { const p = D.payments.processors.find((x) => x.key === key); if (p) p.mode = next; }
-  }
-  function pModeLocale(en, zh) {
-    return (window.I18N && window.I18N.lang === 'zh') ? zh : en;
-  }
+  // Independent methods: one connection each, outside card routing. Each keeps its own caps.
+  const PAY_WALLET = {
+    paypal: { name: 'PayPal', holder: () => D.payments.paypal },
+    shoppay: { name: 'Shop Pay', holder: () => D.payments.shopPay },
+    klarna_direct: { name: 'Klarna', holder: () => D.payments.klarna, flag: 'directConnected' },
+    amazonpay: { name: 'Amazon Pay', holder: () => D.payments.amazonPay },
+    sezzle: { name: 'Sezzle', holder: () => D.payments.sezzle },
+  };
+  function pWalletOn(key) { const w = PAY_WALLET[key]; const hd = w && w.holder(); return !!(hd && hd[w.flag || 'connected']); }
+  // The wallet as an "account" for cap tags and sentences, which read a.name.
+  function pWalletAcct(key) { const w = PAY_WALLET[key]; return Object.assign({}, w.holder() || {}, { name: w.name }); }
+  function pIsConnected(key) { if (key === 'paypal_cards') return !!pPaypalCards(); if (PAY_WALLET[key]) return pWalletOn(key); return pInstCount(key) > 0; }
+  function pEntName(key) { if (key === 'paypal_cards') return 'PayPal'; if (PAY_WALLET[key]) return PAY_WALLET[key].name; const p = pInst(key); return p ? p.name : ''; }
   const PAY_MANUAL_WEBHOOK = { nmi: true, braintree: true };
+  // NMI asks for the webhook's signing key back, so its note differs from Braintree's.
+  const PAY_MANUAL_WEBHOOK_NOTE = {
+    nmi: {
+      en: 'Create a webhook under Settings > Webhooks in your NMI dashboard, paste this URL, then copy its signing key into Webhook secret above.',
+      zh: '请到 NMI 后台的 Settings > Webhooks 创建 Webhook 并粘贴此地址，再把它的签名密钥复制到上方的 Webhook secret。',
+    },
+  };
   const PAY_CONNECTED_WEBHOOK = {
+    amazonpay: {
+      en: 'Amazon Pay has no API to register it: paste this URL as the Merchant URL under Settings > Integration Settings > Instant Notifications in Seller Central (switch Seller Central to the same Sandbox / Production environment first). Also add your checkout domain under Integration Central > JavaScript Origins.',
+      zh: 'Amazon Pay 没有注册接口：请在 Seller Central 的 Settings > Integration Settings > Instant Notifications 把此地址填为 Merchant URL（先把 Seller Central 切到相同的 Sandbox / Production 环境）。同时在 Integration Central > JavaScript Origins 添加你的结账域名。',
+    },
+    sezzle: {
+      en: 'Registered automatically when you save, including order and tokenization events. Save again to re-register.',
+      zh: '保存时自动注册，包含订单和支付方式保存（tokenization）事件。再次保存会重新注册。',
+    },
     tazapay: {
       en: 'Add this URL under Settings > Webhooks in your Tazapay dashboard and paste its secret token above. Payments complete without it, but refund updates rely on it.',
       zh: '请到 Tazapay 后台的 Settings > Webhooks 添加此地址，并把对应的 secret token 粘贴到上方。不配置也能完成支付，但退款状态更新依赖它。',
@@ -4440,33 +5002,36 @@
   const PAY_WEBHOOK_TOKEN = {
     nmi: '7c2a91e04b8d4f16a3e55c8f0d12b476', braintree: 'b9e14c70a2f84d3bb6c018e5a47d9f21',
     tazapay: 'c4e8a1d07b2f49e6a5c318d0f6b74a92', square: '8d21f0ab64c547e19a3e5b70c2d84f16', poynt: 'e7a93c5b18d046f2b4e60a91c3f75d28',
-    oceanpay: 'b6e24d81c0a54f3ab7d918e6c5f40a37',
+    oceanpay: 'b6e24d81c0a54f3ab7d918e6c5f40a37', amazonpay: '3fa7c2d90e1b48a6b5d2e7f04c9a1b63', sezzle: 'd08b5e3a7c2f41e9a6b1c4d7e92f0a58',
   };
-  function pEnsureWebhookToken(key) {
-    const p = D.payments.processors.find((x) => x.key === key);
-    if (!p) return '';
-    if (!p.webhookToken) p.webhookToken = PAY_WEBHOOK_TOKEN[key] || (key + 'webhook');
-    return p.webhookToken;
+  function pEnsureWebhookToken(key, acct) {
+    if (!acct) return PAY_WEBHOOK_TOKEN[key] || (key + 'webhook');
+    if (!acct.webhookToken) {
+      const firstOfKind = (D.payments.accounts || []).filter((x) => x.key === key)[0];
+      acct.webhookToken = (!firstOfKind || firstOfKind === acct) && PAY_WEBHOOK_TOKEN[key]
+        ? PAY_WEBHOOK_TOKEN[key]
+        : Array.from({ length: 32 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('');
+    }
+    return acct.webhookToken;
   }
-  function pWebhookUrl(key) {
+  function pWebhookUrl(key, acct) {
     const spec = PAY_CONNECTED_WEBHOOK[key];
-    const path = spec ? '/web/api/' : '/api/';
     const slug = (spec && spec.slug) || key;
-    return PAY_WEBHOOK_HOST + path + slug + '/webhook/' + pEnsureWebhookToken(key);
+    return PAY_WEBHOOK_HOST + '/web/api/' + slug + '/webhook/' + pEnsureWebhookToken(key, acct);
   }
-  function pWebhookBox(key, noteEn, noteZh) {
+  function pWebhookBox(key, acct, noteEn, noteZh) {
     return '<div class="i18n-skip" style="margin:8px 0 14px">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px">' +
-        '<div style="font-size:13px;font-weight:600;color:var(--ink)">' + pModeLocale('Webhook URL', 'Webhook 地址') + '</div>' +
-        '<button type="button" class="btn btn-default" data-copy-webhook style="height:28px;padding:0 10px;font-size:12px">' + pModeLocale('Copy', '复制') + '</button></div>' +
-      '<div style="font-size:12px;line-height:1.5;word-break:break-all;background:#f6f7fb;border:1px solid var(--ctl);border-radius:8px;padding:9px 11px;color:var(--ink)">' + esc(pWebhookUrl(key)) + '</div>' +
-      '<div class="muted" style="font-size:12px;margin-top:6px;line-height:1.55">' + esc(pModeLocale(noteEn, noteZh)) + '</div></div>';
+        '<div style="font-size:13px;font-weight:600;color:var(--ink)">' + pL('Webhook URL', 'Webhook 地址') + '</div>' +
+        '<button type="button" class="btn btn-default" data-copy-webhook style="height:28px;padding:0 10px;font-size:12px">' + pL('Copy', '复制') + '</button></div>' +
+      '<div style="font-size:12px;line-height:1.5;word-break:break-all;background:#f6f7fb;border:1px solid var(--ctl);border-radius:8px;padding:9px 11px;color:var(--ink)">' + esc(pWebhookUrl(key, acct)) + '</div>' +
+      '<div class="muted" style="font-size:12px;margin-top:6px;line-height:1.55">' + esc(pL(noteEn, noteZh)) + '</div></div>';
   }
-  function pWebhookNote(key, connected) {
+  function pWebhookNote(key, connected, acct) {
     if (PAY_CONNECTED_WEBHOOK[key]) {
       if (!connected) return '';
       const note = PAY_CONNECTED_WEBHOOK[key];
-      return pWebhookBox(key, note.en, note.zh);
+      return pWebhookBox(key, acct, note.en, note.zh);
     }
     if (!PAY_MANUAL_WEBHOOK[key]) return '';
     // Live Connect NMI has no webhook note yet. The URL appears after the merchant connects.
@@ -4474,69 +5039,172 @@
     const name = pEntName(key);
     if (!connected) {
       return '<div class="i18n-skip muted" style="font-size:12.5px;margin:4px 0 14px;line-height:1.55">' +
-        esc(pModeLocale(
+        esc(pL(
           'After you connect, we will show a webhook URL. Create a webhook in the ' + name + ' dashboard with that URL. We will receive payment results automatically.',
           '连接成功后，这里会给出 Webhook 地址。请到 ' + name + ' 后台创建 Webhook 并粘贴该地址，我们会自动接收支付结果。'
         )) + '</div>';
     }
-    return '<div class="i18n-skip" style="margin:8px 0 14px">' +
-      '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px">' +
-        '<div style="font-size:13px;font-weight:600;color:var(--ink)">' + pModeLocale('Webhook URL', 'Webhook 地址') + '</div>' +
-        '<button type="button" class="btn btn-default" data-copy-webhook style="height:28px;padding:0 10px;font-size:12px">' + pModeLocale('Copy', '复制') + '</button></div>' +
-      '<div style="font-size:12px;line-height:1.5;word-break:break-all;background:#f6f7fb;border:1px solid var(--ctl);border-radius:8px;padding:9px 11px;color:var(--ink)">' + esc(pWebhookUrl(key)) + '</div>' +
-      '<div class="muted" style="font-size:12px;margin-top:6px;line-height:1.55">' +
-        esc(pModeLocale(
-          'Create a webhook in your ' + name + ' dashboard and paste this URL. We will receive payment results automatically after it is saved.',
-          '请到 ' + name + ' 后台创建 Webhook 并粘贴此地址。保存后我们会自动接收支付结果。'
-        )) + '</div></div>';
+    const manual = PAY_MANUAL_WEBHOOK_NOTE[key];
+    return pWebhookBox(key, acct,
+      manual ? manual.en : 'Create a webhook in your ' + name + ' dashboard and paste this URL. We will receive payment results automatically after it is saved.',
+      manual ? manual.zh : '请到 ' + name + ' 后台创建 Webhook 并粘贴此地址。保存后我们会自动接收支付结果。');
   }
-  function pModeFields(key, custom) {
-    const selected = pAccountMode(key);
-    const live = pModeLocale('Live', '正式');
-    const sandbox = pModeLocale('Sandbox', '沙盒');
+  function pModeFields(selected, custom) {
+    const live = pL('Live', '正式');
+    const sandbox = pL('Sandbox', '沙盒');
     const hint = custom && custom.en
-      ? pModeLocale(custom.en, custom.zh || custom.en)
-      : pModeLocale(
+      ? pL(custom.en, custom.zh || custom.en)
+      : pL(
         'Sandbox is for test payments only. Bind the payment provider\'s sandbox merchant account. Switch to Live before accepting real customer payments.',
         '沙盒仅用于测试支付收单，需绑定该支付机构的沙盒商户账号。向买家正式收款前，请切换到正式模式。'
       );
-    return '<div class="i18n-skip" style="margin:8px 0 4px"><div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:8px">' + pModeLocale('Mode', '模式') + ' <span style="color:var(--err)">*</span></div>' +
+    return '<div class="i18n-skip" style="margin:8px 0 4px"><div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:8px">' + pL('Mode', '模式') + ' <span style="color:var(--err)">*</span></div>' +
       '<div style="display:flex;gap:22px;align-items:center;font-size:13px;color:var(--ink-body)">' +
-        '<label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer"><input type="radio" name="payment-mode" data-payment-mode value="live"' + (selected === 'live' ? ' checked' : '') + '> ' + live + '</label>' +
+        '<label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer"><input type="radio" name="payment-mode" data-payment-mode value="live"' + (selected !== 'sandbox' ? ' checked' : '') + '> ' + live + '</label>' +
         '<label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer"><input type="radio" name="payment-mode" data-payment-mode value="sandbox"' + (selected === 'sandbox' ? ' checked' : '') + '> ' + sandbox + '</label></div>' +
       '<div class="muted" style="font-size:12px;margin-top:8px;line-height:1.55">' + hint + '</div></div>';
   }
+  // Daily and monthly caps (USD). Empty means no cap.
+  function pCapFields(holder) {
+    const one = (k, labelEn, labelZh, usedKey, usedEn, usedZh) => {
+      const v = holder && holder[k] != null ? String(holder[k]) : '';
+      const used = holder && holder[k] != null
+        ? '<div class="muted" style="font-size:12px;margin-top:4px">' + esc(pL(usedEn + pMoney(holder[usedKey]), usedZh + pMoney(holder[usedKey]))) + '</div>'
+        : '';
+      return '<div style="flex:1;min-width:180px"><div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:6px">' + esc(pL(labelEn, labelZh)) + '</div>' +
+        '<input class="input" data-cap="' + k + '" inputmode="decimal" placeholder="' + esc(pL('No cap', '不限额')) + '" value="' + esc(v) + '">' + used + '</div>';
+    };
+    return '<div class="i18n-skip" style="margin:6px 0 12px"><div style="display:flex;gap:12px;flex-wrap:wrap">' +
+      one('dailyCap', 'Daily cap (USD)', '日额度（USD）', 'todayVolume', 'Used today: ', '今日已用：') +
+      one('cap', 'Monthly cap (USD)', '月额度（USD）', 'monthVolume', 'Used this month: ', '本月已用：') + '</div>' +
+      '<div data-perr="cap" style="min-height:18px;font-size:12px;color:var(--err);margin-top:3px"></div>' +
+      '<div class="muted" style="font-size:12px;line-height:1.55">' + esc(pL(
+        'Leave empty for no cap. A cap only stops new checkouts. Upsells on an approved order and renewals already on this account continue here.',
+        '留空表示不限额。额度只拦新结账；已批准订单的追加扣款和已在这个账户上的续费仍走这里。')) + '</div></div>';
+  }
+  function pReadCaps(m) {
+    const out = {}; let bad = false;
+    m.querySelectorAll('[data-cap]').forEach((inp) => {
+      const raw = (inp.value || '').trim().replace(/,/g, '');
+      inp.style.borderColor = '';
+      if (!raw) { out[inp.dataset.cap] = null; return; }
+      const n = Number(raw);
+      if (!isFinite(n) || n < 0) { bad = true; inp.style.borderColor = 'var(--err)'; return; }
+      out[inp.dataset.cap] = n;
+    });
+    const err = m.querySelector('[data-perr="cap"]');
+    if (err) err.textContent = bad ? pL('Enter 0 or more, or leave it empty for no cap.', '请输入 0 或以上的金额，留空表示不限额。') : '';
+    return bad ? null : out;
+  }
 
-  // 连接 / 管理弹窗。仅 Braintree / NMI 需要商家把 Webhook 地址贴回支付机构后台。
-  function pConnect(key) {
-    if (key === 'paypal') D.payments.paypal.connected = true;
-    else if (key === 'paypal_cards') return;
-    else if (key === 'klarna_direct') { D.payments.klarna.directConnected = true; D.payments.klarna.directOn = true; }
-    else {
-      const pr = D.payments.processors.find((p) => p.key === key);
-      const hadActive = !!pActive();
-      pr.connected = true;
-      if (PAY_MANUAL_WEBHOOK[key] || PAY_CONNECTED_WEBHOOK[key]) pEnsureWebhookToken(key);
-      if (!hadActive) D.payments.cardProcessor = key;
-    }
+  // ---------------------------------------------------------------------------
+  // Connect / manage. Card institutions create one account per connection, so
+  // the same institution can be connected again as another account.
+  // 仅 Braintree / NMI 需要商家把 Webhook 地址贴回支付机构后台。
+  // ---------------------------------------------------------------------------
+  function pDisconnectWallet(key) {
+    const w = PAY_WALLET[key]; const hd = w && w.holder();
+    if (hd) hd[w.flag || 'connected'] = false;
+    pPruneRoutes();
   }
-  function pDisconnect(key) {
-    if (key === 'paypal') {
-      D.payments.paypal.connected = false;
-      if (D.payments.cardProcessor === 'paypal_cards') { const n = pConnected()[0]; D.payments.cardProcessor = n ? n.key : null; }
-    }
-    else if (key === 'klarna_direct') D.payments.klarna.directConnected = false;
-    else { const pr = D.payments.processors.find((p) => p.key === key); pr.connected = false; if (D.payments.cardProcessor === key) { const n = pConnected()[0]; D.payments.cardProcessor = n ? n.key : null; } }
+  // "<Provider> supported currencies": chips plus a search box. Empty means not limited.
+  function pCcyField(name) {
+    return '<div style="margin:4px 0 12px;position:relative"><div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:6px" class="i18n-skip">' + esc(pL(name + ' supported currencies', name + ' 支持的币种')) + '</div>' +
+      '<div class="ccy-box" data-ccy-box><span class="ccy-chips" data-ccy-chips></span><input class="i18n-skip" data-ccy-q autocomplete="off" aria-label="' + esc(pL('Search currencies', '搜索币种')) + '"></div>' +
+      '<div class="ccy-drop" data-ccy-drop hidden></div>' +
+      '<div class="muted" style="font-size:12px;margin-top:6px;line-height:1.55">Published currencies for this provider. This list is not limited to currencies enabled on the shop.</div></div>';
   }
-  function pOpenConnect(key) {
-    const connected = pIsConnected(key); const name = pEntName(key);
+  function pBindCcy(m, draft) {
+    const box = m.querySelector('[data-ccy-box]');
+    if (!box) return;
+    const chips = box.querySelector('[data-ccy-chips]');
+    const q = box.querySelector('[data-ccy-q]');
+    const drop = m.querySelector('[data-ccy-drop]');
+    const all = (D.currency && D.currency.list) || [];
+    const matches = () => {
+      const s = q.value.trim().toLowerCase();
+      return all.filter((r) => draft.currencies.indexOf(r.code) < 0 && (!s || r.code.toLowerCase().indexOf(s) >= 0 || r.name.toLowerCase().indexOf(s) >= 0)).slice(0, 8);
+    };
+    const list = () => {
+      const ms = matches();
+      drop.innerHTML = ms.length
+        ? ms.map((r) => '<div class="ccy-opt" data-ccy-add="' + esc(r.code) + '"><b class="i18n-skip">' + esc(r.code) + '</b><span>' + esc(r.name) + '</span></div>').join('')
+        : '<div class="ccy-none i18n-skip">' + esc(pL('No matching currency', '没有匹配的币种')) + '</div>';
+      drop.querySelectorAll('[data-ccy-add]').forEach((o) => o.onmousedown = (e) => { e.preventDefault(); add(o.dataset.ccyAdd); });
+      if (window.I18N && window.I18N.apply) window.I18N.apply(drop);
+    };
+    const paint = () => {
+      chips.innerHTML = draft.currencies.map((c) => '<span class="ccy-chip i18n-skip">' + esc(c) + '<button type="button" data-ccy-rm="' + esc(c) + '" aria-label="' + esc(pL('Remove ' + c, '移除 ' + c)) + '">×</button></span>').join('');
+      q.placeholder = draft.currencies.length ? '' : pL('Select currencies', '选择币种');
+      chips.querySelectorAll('[data-ccy-rm]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); draft.currencies = draft.currencies.filter((x) => x !== b.dataset.ccyRm); paint(); if (!drop.hidden) list(); });
+    };
+    const add = (c) => { if (c && draft.currencies.indexOf(c) < 0) draft.currencies.push(c); q.value = ''; paint(); list(); };
+    box.onclick = () => q.focus();
+    q.onfocus = () => { list(); drop.hidden = false; };
+    q.onblur = () => { drop.hidden = true; };
+    q.oninput = () => { list(); drop.hidden = false; };
+    // Enter picks the first match instead of saving the dialog.
+    q.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); const ms = matches(); if (ms[0]) add(ms[0].code); }
+      else if (e.key === 'Backspace' && !q.value && draft.currencies.length) { draft.currencies.pop(); paint(); list(); }
+      else if (e.key === 'Escape') { e.stopPropagation(); q.blur(); }
+    });
+    paint();
+  }
+  // A newly connected live card account joins the end of the default order as its last backup,
+  // so connecting a second account protects checkout without extra setup. Left out of card routing:
+  //   sandbox accounts, which live checkouts skip anyway;
+  //   Tazapay, which many merchants connect only for local QR, and whose cards don't support subscriptions;
+  //   a default that splits by percentage, where a new member would quietly change the shares.
+  // Returns 'default' (first card account), 'backup', or '' when the account was left out.
+  function pJoinDefault(id, mode, key) {
+    const R = pRouting();
+    if (!pRouteMembers(R.default).length) { R.default = { mode: 'priority', members: [{ accountId: id, weight: 100 }] }; return 'default'; }
+    if (mode === 'sandbox' || key === 'tazapay' || pRouteMode(R.default) === 'percent') return '';
+    if (R.default.members.some((m) => m.accountId === id)) return '';
+    R.default.members.push({ accountId: id, weight: 100 });
+    return 'backup';
+  }
+  // Says where a new card account went, so the merchant knows the default order changed.
+  function pConnectedToast(id, joined) {
+    const a = id && pAcct(id);
+    if (joined !== 'backup' || !a) { toast('Connected successfully'); return; }
+    const n = pRouteMembers(pRouting().default).length - 1;
+    toast(pL(a.name + ' is now backup ' + n + ' for cards. Change the order in card routing.', a.name + ' 已加为第 ' + n + ' 个备用账户，可在分配里调整顺序。'), 'success', 4500);
+  }
+  function pOpenConnect(key, acctId) {
+    const wallet = PAY_WALLET[key] || null;
+    const isCard = !wallet;
+    let account = isCard && acctId ? pAcct(acctId) : null;
+    const connected = isCard ? !!account : pIsConnected(key);
+    const inst = pInst(key);
+    const holder = isCard ? account : wallet.holder();
+    const nth = pInstCount(key);
+    const name = isCard ? (account ? account.name : (inst ? inst.name : key)) : pEntName(key);
+    const draft = {
+      qrMethods: account ? (account.qrMethods || []).slice() : [], domainFile: account ? account.domainFile : '',
+      currencies: ((holder && holder.currencies) || []).slice(),
+    };
     const spec = PAY_FORMS[key] || { fields: [{ k: 'k1', label: 'API key' }, { k: 'k2', label: 'Secret' }] };
     let body = '';
     if (spec.desc) body += '<div class="muted" style="font-size:13px;margin-bottom:12px;line-height:1.5">' + esc(spec.desc) + '</div>';
-    const account = D.payments.processors.find((p) => p.key === key);
+    if (isCard) {
+      const defName = account ? account.name : (nth ? (inst ? inst.name : key) + ' ' + (nth + 1) : (inst ? inst.name : key));
+      body += '<div class="i18n-skip" style="margin-bottom:4px"><div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:6px">' + esc(pL('Account name', '账户名称')) + ' <span style="color:var(--err)">*</span></div>' +
+        '<input class="input" data-acct-name value="' + esc(defName) + '" placeholder="' + esc(pL('Please enter an account name', '请输入账户名称')) + '">' +
+        '<div class="muted" style="font-size:12px;line-height:1.5;margin-top:4px">' + esc(pL('Shown in Payments and card routing. Buyers do not see it.', '只在支付服务和银行卡分配里显示，买家看不到。')) + '</div>' +
+        '<div data-perr="acctname" style="min-height:18px;font-size:12px;color:var(--err);margin-top:3px"></div></div>';
+    }
     const fieldHtml = (f) => {
       const learn = f.learn ? '<a href="' + f.learn + '" target="_blank" style="font-size:12px;color:var(--brand);font-weight:400">Learn more</a>' : '';
       const star = f.optional ? '' : ' <span style="color:var(--err)">*</span>';
+      if (f.type === 'radio') {
+        const cur = (holder && holder[f.store]) || f.options[0].v;
+        return '<div style="margin-bottom:14px"><div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:8px">' + esc(f.label) + star + '</div>' +
+          '<div style="display:flex;gap:8px 20px;flex-wrap:wrap;font-size:13px;color:var(--ink-body)">' +
+          f.options.map((o) => '<label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer"><input type="radio" name="pf-' + f.k + '" data-pr="' + f.k + '" value="' + esc(o.v) + '"' + (o.v === cur ? ' checked' : '') + '> ' + esc(o.label) + '</label>').join('') + '</div>' +
+          (f.hint ? '<div class="muted" style="font-size:12px;line-height:1.5;margin-top:8px">' + esc(f.hint) + '</div>' : '') + '</div>';
+      }
       const placeholder = f.placeholder || ('Please enter ' + f.label);
       const saved = connected && !f.optional;
       const control = f.type === 'textarea'
@@ -4549,40 +5217,49 @@
     };
     body += spec.fields.map(fieldHtml).join('');
     if (spec.checks) {
-      const selected = (account && account.qrMethods) || [];
       body += '<div style="margin:8px 0 12px"><div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:8px">' + esc(spec.checksTitle) + '</div>' +
         '<div style="display:flex;flex-direction:column;gap:8px">' +
-        spec.checks.map((item) => '<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.4;color:var(--ink)"><input type="checkbox" data-qr="' + esc(item.k) + '"' + (selected.indexOf(item.k) >= 0 ? ' checked' : '') + ' style="margin-top:2px"> <span>' + esc(item.label) + '</span></label>').join('') +
-        '</div>' + (spec.checksNote ? '<div class="muted" style="font-size:12px;margin-top:8px;line-height:1.55">' + esc(spec.checksNote) + '</div>' : '') + '</div>';
+        spec.checks.map((item) => '<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;line-height:1.4;color:var(--ink)"><input type="checkbox" data-qr="' + esc(item.k) + '"' + (draft.qrMethods.indexOf(item.k) >= 0 ? ' checked' : '') + ' style="margin-top:2px"> <span>' + esc(item.label) + '</span></label>').join('') +
+        '</div>' + (spec.checksNote ? '<div class="muted" style="font-size:12px;margin-top:8px;line-height:1.55">' + esc(spec.checksNote) + '</div>' : '') +
+        (key === 'tazapay' ? '<div class="muted i18n-skip" style="font-size:12px;margin-top:4px;line-height:1.55">' + esc(pL('They appear under Independent payment methods, alongside whichever account takes cards.', '它们显示在独立支付方式里，与接银行卡的账户同时出现。')) + '</div>' : '') + '</div>';
     }
     if (spec.file) {
       const file = typeof spec.file === 'string'
         ? { label: spec.file, button: 'Upload ZIP', hint: 'Only .zip files up to 1MB are supported.', accept: '.zip' }
         : spec.file;
-      const fileLabel = (account && account.domainFile) || file.button || 'Upload file';
+      const fileLabel = draft.domainFile || file.button || 'Upload file';
       body += '<div style="margin:' + (file.marginTop || 0) + 'px 0 ' + (file.marginBottom == null ? 4 : file.marginBottom) + 'px"><div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:6px">' + esc(file.label) + '</div><button class="btn btn-default" type="button" data-file-upload data-file-accept="' + esc(file.accept || '') + '">' + esc(fileLabel) + '</button>' + (file.hint ? '<div class="muted" style="font-size:11.5px;margin-top:4px;line-height:1.5">' + esc(file.hint) + '</div>' : '') + '</div>';
     }
     if (spec.afterFile) body += spec.afterFile.map(fieldHtml).join('');
-    body += '<div data-webhook-slot>' + pWebhookNote(key, connected) + '</div>';
-    body += pModeFields(key, spec.modeHint ? { en: spec.modeHint, zh: spec.modeHintZh } : null);
+    if (spec.currencies) body += pCcyField(spec.currencies);
+    body += pCapFields(holder);
+    body += '<div data-webhook-slot>' + pWebhookNote(key, connected, account) + '</div>';
+    if (!spec.noMode) body += pModeFields(holder ? holder.mode : 'live', spec.modeHint ? { en: spec.modeHint, zh: spec.modeHintZh } : null);
 
     const bindWebhookCopy = (root) => {
       root.querySelectorAll('[data-copy-webhook]').forEach((button) => {
         button.onclick = () => {
-          const url = pWebhookUrl(key);
+          const url = pWebhookUrl(key, account);
           try { navigator.clipboard.writeText(url); } catch (e) {}
-          toast(pModeLocale('Webhook URL copied', '已复制 Webhook 地址'));
+          toast(pL('Webhook URL copied', '已复制 Webhook 地址'));
         };
       });
     };
+    const cancelConnection = (m, close) => {
+      if (isCard && account) { pConfirmCancel(account, close); return; }
+      // PayPal also takes cards: show where it is used before cancelling.
+      if (key === 'paypal' && pPaypalCards()) { pConfirmCancel(pPaypalCards(), close); return; }
+      pDisconnectWallet(key); close(); renderPayments(); toast('Cancelled connection successfully');
+    };
+    const radioFields = spec.fields.concat(spec.afterFile || []).filter((f) => f.type === 'radio');
     const revealWebhookAfterConnect = (m, close) => {
       const slot = m.querySelector('[data-webhook-slot]');
       if (slot) {
-        slot.innerHTML = pWebhookNote(key, true);
+        slot.innerHTML = pWebhookNote(key, true, account);
         slot.scrollIntoView({ block: 'nearest' });
       }
       const titleEl = m.querySelector('.modal-head span');
-      if (titleEl) titleEl.textContent = 'Manage ' + name;
+      if (titleEl) titleEl.textContent = 'Manage ' + (account ? account.name : name);
       const okBtn = m.querySelector('[data-ok]');
       if (okBtn) okBtn.textContent = 'Save';
       const foot = m.querySelector('.modal-foot');
@@ -4590,34 +5267,86 @@
         foot.style.justifyContent = 'space-between';
         const disc = h('<button class="btn" style="background:var(--err);color:#fff" data-disc>Cancel connection</button>');
         foot.insertBefore(disc, foot.firstChild);
-        disc.onclick = () => { pDisconnect(key); close(); renderPayments(); toast('Cancelled connection successfully'); };
+        disc.onclick = () => cancelConnection(m, close);
       }
       bindWebhookCopy(m);
     };
 
     let liveConnected = connected;
+    const title = key === 'paypal'
+      ? (connected ? 'Manage PayPal' : 'Connect PayPal developer account')
+      : (isCard
+        ? (account ? pL('Manage ' + account.name, '管理 ' + account.name) : (nth ? pL('Connect another ' + name + ' account', '再连一个 ' + name + ' 账户') : 'Connect ' + name))
+        : (connected ? 'Manage ' : 'Connect ') + name);
     const dlg = modal({
-      title: key === 'paypal' ? (connected ? 'Manage PayPal' : 'Connect PayPal developer account') : ((connected ? 'Manage ' : 'Connect ') + name), width: 520, okText: connected ? 'Save' : 'Connect',
+      title, width: 520, okText: connected ? 'Save' : 'Connect',
       body,
       extraLeft: connected ? '<button class="btn" style="background:var(--err);color:#fff" data-disc>Cancel connection</button>' : '',
       onOk: (m, close) => {
         // 校验：必填字段不能为空（对齐线上 validateForm）
         let okAll = true, firstBad = null;
+        let acctName = '';
+        let joined = '', joinedId = '';
+        if (isCard) {
+          const inp = m.querySelector('[data-acct-name]');
+          const err = m.querySelector('[data-perr="acctname"]');
+          acctName = ((inp && inp.value) || '').trim();
+          const dup = (D.payments.accounts || []).some((x) => x !== account && x.name.toLowerCase() === acctName.toLowerCase());
+          const msg = !acctName ? pL('Enter an account name', '请填写账户名称') : (dup ? pL('Another account already uses this name.', '已有账户使用这个名称。') : '');
+          if (msg) { okAll = false; if (err) err.textContent = msg; if (inp) inp.style.borderColor = 'var(--err)'; firstBad = inp; }
+        }
         spec.fields.concat(spec.afterFile || []).forEach((f) => {
+          if (f.type === 'radio') return;   // always has a value
           const inp = m.querySelector('[data-pf="' + f.k + '"]');
           const err = m.querySelector('[data-perr="' + f.k + '"]');
           const val = ((inp && inp.value) || '').trim();
           if (!f.optional && !val) { okAll = false; if (err) err.textContent = f.msg || ('Please enter ' + f.label); if (inp) inp.style.borderColor = 'var(--err)'; if (!firstBad) firstBad = inp; }
         });
+        const caps = pReadCaps(m);
+        if (!caps) { okAll = false; if (!firstBad) firstBad = m.querySelector('[data-cap][style*="var(--err)"]'); }
         if (!okAll) { if (firstBad) firstBad.focus(); return; }   // 校验不过不关闭
-        const mode = m.querySelector('[data-payment-mode]:checked');
-        if (mode) pSetAccountMode(key, mode.value);
-        if (spec.checks && account) account.qrMethods = [...m.querySelectorAll('[data-qr]:checked')].map((el) => el.dataset.qr);
+        // Stripe and Shop Pay have no Mode field: keep what the account already has.
+        const modeEl = m.querySelector('[data-payment-mode]:checked');
+        const mode = modeEl ? (modeEl.value === 'sandbox' ? 'sandbox' : 'live') : ((holder && holder.mode) || 'live');
+        const qr = spec.checks ? [...m.querySelectorAll('[data-qr]:checked')].map((el) => el.dataset.qr) : null;
+        const picked = {};
+        radioFields.forEach((f) => { const el = m.querySelector('[data-pr="' + f.k + '"]:checked'); picked[f.store] = el ? el.value : f.options[0].v; });
+        if (isCard) {
+          if (!account) {
+            account = Object.assign({
+              id: 'acc_' + key + '_' + Date.now().toString(36), key, name: acctName, logo: inst ? inst.logo : '',
+              mode, qrMethods: qr || [], domainFile: draft.domainFile || '',
+              dailyCap: caps.dailyCap, cap: caps.cap, todayVolume: 0, monthVolume: 0,
+            }, picked, spec.currencies ? { currencies: draft.currencies.slice() } : {});
+            D.payments.accounts.push(account);
+            joined = pJoinDefault(account.id, mode, key);
+          } else {
+            account.name = acctName; account.mode = mode; account.dailyCap = caps.dailyCap; account.cap = caps.cap;
+            if (qr) account.qrMethods = qr;
+            if (draft.domainFile) account.domainFile = draft.domainFile;
+            if (spec.currencies) account.currencies = draft.currencies.slice();
+            Object.assign(account, picked);
+          }
+        } else {
+          holder.mode = mode; holder.dailyCap = caps.dailyCap; holder.cap = caps.cap;
+          if (spec.currencies) holder.currencies = draft.currencies.slice();
+          Object.assign(holder, picked);
+          if (holder.todayVolume == null) holder.todayVolume = 0;
+          if (holder.monthVolume == null) holder.monthVolume = 0;
+        }
         if (!liveConnected) {
-          pConnect(key);
+          if (wallet) {
+            holder[wallet.flag || 'connected'] = true;
+            if (key === 'klarna_direct') holder.directOn = true;
+            // PayPal with card payments on is also a card account, so it joins like one.
+            if (key === 'paypal' && pPaypalCards()) {
+              joinedId = 'paypal_cards';
+              joined = pJoinDefault(joinedId, holder.mode, key);
+            }
+          }
           liveConnected = true;
           renderPayments();
-          toast('Connected successfully');
+          pConnectedToast(joinedId || (account && account.id), joined);
           if (PAY_MANUAL_WEBHOOK[key] || PAY_CONNECTED_WEBHOOK[key]) {
             revealWebhookAfterConnect(m, close);
             return;
@@ -4627,25 +5356,215 @@
         }
         close(); renderPayments(); toast('Edit successfully');
       },
-      onExtra: (m, close) => { pDisconnect(key); close(); renderPayments(); toast('Cancelled connection successfully'); },
+      onExtra: (m, close) => cancelConnection(m, close),
     });
     // 输入即清除该字段错误；文件选择仅更新原型展示
-    dlg.m.querySelectorAll('[data-pf]').forEach((inp) => inp.oninput = () => { const err = dlg.m.querySelector('[data-perr="' + inp.dataset.pf + '"]'); if (err) err.textContent = ''; inp.style.borderColor = ''; });
+    dlg.m.querySelectorAll('[data-pf], [data-acct-name]').forEach((inp) => inp.oninput = () => { const err = dlg.m.querySelector('[data-perr="' + (inp.dataset.pf || 'acctname') + '"]'); if (err) err.textContent = ''; inp.style.borderColor = ''; });
+    pBindCcy(dlg.m, draft);
     dlg.m.querySelectorAll('[data-file-upload]').forEach((button) => {
       button.onclick = () => openFilePicker({
         accept: button.dataset.fileAccept || '',
         onSelected: (file) => {
           button.textContent = file.name;
-          if (account) account.domainFile = file.name;
+          draft.domainFile = file.name;
           toast('Selected ' + file.name);
         }
       });
     });
     bindWebhookCopy(dlg.m);
   }
+  // Pick which connected institution gets another account.
+  function pOpenAnother() {
+    const keys = [];
+    (D.payments.accounts || []).forEach((a) => { if (keys.indexOf(a.key) < 0) keys.push(a.key); });
+    keys.sort((x, y) => pRank(x) - pRank(y));
+    const body = '<div class="muted i18n-skip" style="font-size:13px;line-height:1.55;margin-bottom:12px">' + esc(pL(
+      'Connect a second account at an institution you already use, for example a Stripe account for another region. It gets its own credentials and caps.',
+      '在已经在用的机构再连一个账户，比如另一个地区的 Stripe 账户。新账户有自己的凭证和额度。')) + '</div>' +
+      // A wordmark logo (or the text fallback) already names the institution; only a square mark needs the name beside it.
+      '<div class="rt-inst">' + keys.map((k) => { const p = pInst(k) || { key: k, name: k }; return '<button type="button" data-pick-inst="' + esc(k) + '" aria-label="' + esc(p.name) + '">' + pLogo(p, 18) + (PAY_MARK[k] && !p.logo ? '<span class="nm i18n-skip">' + esc(p.name) + '</span>' : '') + '<span class="muted i18n-skip">' + esc(pL(pInstCount(k) + ' connected', '已连 ' + pInstCount(k) + ' 个')) + '</span></button>'; }).join('') + '</div>';
+    const dlg = modal({ title: pL('Connect another account', '再连一个账户'), width: 520, okText: pL('Close', '关闭'), hideCancel: true, body, onOk: (m, close) => close() });
+    dlg.m.querySelectorAll('[data-pick-inst]').forEach((b) => b.onclick = () => { dlg.m.closest('.modal-backdrop').remove(); pOpenConnect(b.dataset.pickInst, null); });
+  }
+  function pConfirmCancel(acct, closeParent) {
+    const R = pRouting();
+    const isPaypal = acct.id === 'paypal_cards';
+    const lastOne = pCardAccts().filter((x) => x.id !== acct.id).length <= 1;
+    const lonely = lastOne ? R.overrides.slice() : R.overrides.filter((o) => o.members.length === 1 && o.members[0].accountId === acct.id);
+    // Overrides that will be removed are named in their own note, so they are not listed as "move to the next account".
+    const uses = [];
+    if (R.default.members.some((m) => m.accountId === acct.id)) uses.push(pL('Default', '默认'));
+    R.overrides.forEach((o) => { if (lonely.indexOf(o) < 0 && o.members.some((m) => m.accountId === acct.id)) uses.push(pL('Country override · ', '国家例外 · ') + pCountriesText(o.countries, 3)); });
+    const qr = acct.key === 'tazapay' && pQrAccount() && pQrAccount().id === acct.id && (acct.qrMethods || []).length;
+    let body = '<div class="i18n-skip" style="font-size:14px;font-weight:600;color:var(--ink)">' + esc(acct.name) + '</div>';
+    if (isPaypal) body += '<div class="dnote i18n-skip">' + esc(pL('PayPal Wallet and Venmo stop showing at checkout.', 'PayPal 钱包和 Venmo 将不再在结账页展示。')) + '</div>';
+    if (uses.length) body += '<div class="dnote i18n-skip">' + esc(pL('Used in card routing: ', '在银行卡分配中用于：') + uses.join(pL('; ', '；')) + pL('. Buyers there move to the next account.', '。这些买家改走下一个账户。')) + '</div>';
+    if (lonely.length) {
+      body += '<div class="dnote i18n-skip" style="background:#fffaeb;border-color:#fedf89;color:#93370d">' + esc(lastOne
+        ? pL('Only one card account will be left, so all country overrides will be removed: ', '只会剩下一个银行卡账户，所有国家例外都会被删除：') + lonely.map((o) => pCountriesText(o.countries, 3)).join(pL('; ', '；')) + pL('.', '。')
+        : pL('These overrides have no other account and will be removed: ', '这些例外没有其他账户，会被删除：') + lonely.map((o) => pCountriesText(o.countries, 3)).join(pL('; ', '；')) + pL('. Their buyers use the default.', '。这些买家改走默认。')) + '</div>';
+    }
+    if (qr) body += '<div class="dnote i18n-skip">' + esc(pL('Local QR payments from this account stop.', '这个账户提供的本地扫码支付会停止展示。')) + '</div>';
+    body += '<div class="muted i18n-skip" style="font-size:12.5px;margin-top:10px;line-height:1.55">' + esc(pL('Renewals and upsells already on this account can\'t be charged after you cancel.', '取消后，已在这个账户上的续费和追加扣款将无法扣款。')) + '</div>';
+    modal({ title: pL('Cancel this connection?', '取消这个连接？'), width: 480, danger: true, okText: pL('Cancel connection', '取消连接'), body,
+      onOk: (m, close) => {
+        if (isPaypal) D.payments.paypal.connected = false;
+        D.payments.accounts = D.payments.accounts.filter((x) => x.id !== acct.id);
+        if (D.payments.localQr.accountId === acct.id) D.payments.localQr.accountId = '';
+        pPruneRoutes();
+        close(); if (closeParent) closeParent(); renderPayments(); toast('Cancelled connection successfully');
+      } });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Card routing editor: Default (no countries) or a country override.
+  // ---------------------------------------------------------------------------
+  function pOpenRoute(id) {
+    const R = pRouting();
+    const isDefault = id === 'default';
+    const existing = isDefault ? R.default : (id ? R.overrides.find((o) => o.id === id) : null);
+    const accts = pCardAccts();
+    const st = { mode: pRouteMode(existing) === 'percent' ? 'percent' : 'priority', order: [], weights: {}, countries: existing && !isDefault ? existing.countries.slice() : [], q: '' };
+    pRouteMembers(existing).forEach((m) => { st.order.push(m.accountId); st.weights[m.accountId] = Number(m.weight) || 0; });
+    const taken = {};
+    R.overrides.forEach((o) => { if (o !== existing) o.countries.forEach((c) => { taken[c] = o; }); });
+    const body = (isDefault
+      ? '<div class="muted i18n-skip" style="font-size:13px;line-height:1.55;margin-bottom:14px">' + esc(pL('Buyers in countries without an override use this.', '没有国家例外的买家都走这里。')) + '</div>'
+      : '<div class="rt-field"><div class="fl i18n-skip">' + esc(pL('Buyer countries', '买家国家')) + ' <span style="color:var(--err)">*</span></div>' +
+        '<div class="rt-cbox" data-cbox><div class="rt-chips" data-chips></div><input class="input i18n-skip" data-cq placeholder="' + esc(pL('Search countries', '搜索国家')) + '"><div class="rt-clist" data-clist></div></div>' +
+        '<div class="muted i18n-skip" style="font-size:12px;margin-top:4px">' + esc(pL('A country can be in only one override.', '一个国家只能出现在一条例外里。')) + '</div>' +
+        '<div class="rt-err i18n-skip" data-err-c></div></div>') +
+      '<div class="rt-field"><div class="fl i18n-skip">' + esc(pL('Card accounts', '银行卡账户')) + ' <span style="color:var(--err)">*</span></div><div data-accts></div><div class="rt-err i18n-skip" data-err-a></div></div>';
+    const title = isDefault ? pL('Default card routing', '默认银行卡分配') : (existing ? pL('Edit country override', '编辑国家例外') : pL('Add country override', '添加国家例外'));
+    const dlg = modal({
+      title, width: 640, okText: 'Save', body,
+      extraLeft: existing && !isDefault ? '<button class="btn" style="background:#fff;color:var(--err);border:1px solid var(--err)" data-disc>' + esc(pL('Delete override', '删除例外')) + '</button>' : '',
+      onOk: (m, close) => save(m, close),
+      onExtra: (m, close) => pConfirmDeleteOverride(existing, close),
+    });
+    const m = dlg.m;
+    m.classList.add('rt-modal');
+    const renderChips = () => {
+      const box = m.querySelector('[data-chips]');
+      if (!box) return;
+      box.innerHTML = st.countries.length
+        ? st.countries.map((c) => '<span class="rt-chip i18n-skip">' + esc(pCountry(c)) + '<button type="button" data-cx="' + esc(c) + '" aria-label="Remove">×</button></span>').join('')
+        : '<span class="muted i18n-skip" style="font-size:12.5px">' + esc(pL('Select countries', '选择国家')) + '</span>';
+    };
+    const renderList = () => {
+      const box = m.querySelector('[data-clist]');
+      if (!box) return;
+      const q = st.q.trim().toLowerCase();
+      const rows = PAY_COUNTRIES.filter((c) => !q || c[0].toLowerCase().indexOf(q) >= 0 || c[1].indexOf(q) >= 0);
+      box.innerHTML = rows.length ? rows.map((c) => {
+        const other = taken[c[0]];
+        const on = st.countries.indexOf(c[0]) >= 0;
+        return '<label class="i18n-skip' + (other ? ' dis' : '') + '"><input type="checkbox" data-cc="' + esc(c[0]) + '"' + (on ? ' checked' : '') + (other ? ' disabled' : '') + '> <span>' + esc(pL(c[0], c[1])) + '</span>' +
+          (other ? '<span class="muted" style="margin-left:auto;font-size:12px">' + esc(pL('In another override', '已在其他例外中')) + '</span>' : '') + '</label>';
+      }).join('') : '<div class="muted i18n-skip" style="padding:8px 10px;font-size:12.5px">' + esc(pL('No matching country', '没有匹配的国家')) + '</div>';
+    };
+    const renderAccts = () => {
+      const box = m.querySelector('[data-accts]');
+      const ordered = st.order.map(pAcct).filter(Boolean).concat(accts.filter((a) => st.order.indexOf(a.id) < 0));
+      const radios = '<div class="rt-modes i18n-skip">' +
+        '<label><input type="radio" name="rt-mode" value="priority"' + (st.mode === 'priority' ? ' checked' : '') + '> ' + esc(pL('One account, with backups in order', '一个账户，按顺序备用')) + '</label>' +
+        '<label><input type="radio" name="rt-mode" value="percent"' + (st.mode === 'percent' ? ' checked' : '') + '> ' + esc(pL('Split by percentage', '按比例分配')) + '</label></div>' +
+        '<div class="rt-hint muted i18n-skip">' + esc(st.mode === 'percent'
+          ? pL('New checkouts are split between the selected accounts. Shares must add up to 100%. A buyer keeps the same account for the whole checkout. If an account can\'t take a new checkout, its share goes to the others.', '新结账按比例分给选中的账户，合计必须是 100%。同一笔结账始终用同一个账户。某个账户接不了时，它的比例分给其余账户。')
+          : pL('The first account that can still take a new checkout gets it. When it reaches a cap, the next one takes over.', '新结账给第一个仍能收款的账户。它额度用满后，由下一个接上。')) + '</div>';
+      const rows = ordered.map((a) => {
+        const at = st.order.indexOf(a.id);
+        const on = at >= 0;
+        let ctl = '';
+        if (on && st.mode === 'priority') {
+          ctl = '<span class="rt-mv"><button type="button" data-up="' + esc(a.id) + '"' + (at === 0 ? ' disabled' : '') + ' aria-label="Move up">↑</button><button type="button" data-down="' + esc(a.id) + '"' + (at === st.order.length - 1 ? ' disabled' : '') + ' aria-label="Move down">↓</button></span>';
+        } else if (on) {
+          ctl = '<span class="rt-pct"><input class="input i18n-skip" data-w="' + esc(a.id) + '" type="number" min="1" max="100" step="1" value="' + esc(String(st.weights[a.id] || 0)) + '"><span>%</span></span>';
+        }
+        const pos = on && st.mode === 'priority' ? '<span class="rt-pos i18n-skip">' + (at === 0 ? esc(pL('First', '首选')) : esc(pL('Backup ' + at, '备用 ' + at))) + '</span>' : '';
+        return '<div class="rt-mrow' + (on ? ' on' : '') + '"><label class="grow"><input type="checkbox" data-inc="' + esc(a.id) + '"' + (on ? ' checked' : '') + '> ' + pAcctChip(a, 15) + pStateTag(a) + '</label>' + pos + ctl + '</div>';
+      }).join('');
+      box.innerHTML = (accts.length > 1 ? radios : '') + '<div data-mlist>' + rows + '</div>';
+    };
+    const clearErr = (k) => { const el = m.querySelector('[data-err-' + k + ']'); if (el) el.textContent = ''; if (k === 'c') { const b = m.querySelector('[data-cbox]'); if (b) b.classList.remove('is-err'); } if (k === 'a') { const l = m.querySelector('[data-mlist]'); if (l) l.classList.remove('is-err'); } };
+    renderChips(); renderList(); renderAccts();
+    // Enter in the country search or a share box should not save the dialog.
+    m.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('[data-cq],[data-w]')) e.stopPropagation(); }, true);
+    m.addEventListener('input', (e) => {
+      if (e.target.matches('[data-cq]')) { st.q = e.target.value; renderList(); }
+      if (e.target.matches('[data-w]')) { st.weights[e.target.dataset.w] = Number(e.target.value); clearErr('a'); }
+    });
+    m.addEventListener('change', (e) => {
+      const t = e.target;
+      if (t.matches('[data-cc]')) {
+        const c = t.dataset.cc;
+        if (t.checked) { if (st.countries.indexOf(c) < 0) st.countries.push(c); } else st.countries = st.countries.filter((x) => x !== c);
+        renderChips(); clearErr('c');
+      }
+      if (t.matches('[data-inc]')) {
+        const aid = t.dataset.inc;
+        if (t.checked) { st.order.push(aid); if (!st.weights[aid]) st.weights[aid] = 0; } else st.order = st.order.filter((x) => x !== aid);
+        renderAccts(); clearErr('a');
+      }
+      if (t.matches('input[name="rt-mode"]')) {
+        st.mode = t.value;
+        // Start a new split evenly; the last account takes the remainder so it adds up to 100.
+        const total = st.order.reduce((s, x) => s + (Number(st.weights[x]) || 0), 0);
+        if (st.mode === 'percent' && st.order.length > 1 && total !== 100) {
+          const each = Math.floor(100 / st.order.length);
+          st.order.forEach((x, i) => { st.weights[x] = i === st.order.length - 1 ? 100 - each * (st.order.length - 1) : each; });
+        }
+        renderAccts(); clearErr('a');
+      }
+    });
+    m.addEventListener('click', (e) => {
+      const t = e.target.closest('[data-cx],[data-up],[data-down]');
+      if (!t) return;
+      if (t.dataset.cx) { st.countries = st.countries.filter((x) => x !== t.dataset.cx); renderChips(); renderList(); return; }
+      const aid = t.dataset.up || t.dataset.down;
+      const at = st.order.indexOf(aid);
+      const to = t.dataset.up ? at - 1 : at + 1;
+      if (at < 0 || to < 0 || to >= st.order.length) return;
+      st.order.splice(at, 1); st.order.splice(to, 0, aid);
+      renderAccts();
+    });
+    function save(mm, close) {
+      let bad = false;
+      if (!isDefault && !st.countries.length) {
+        bad = true; m.querySelector('[data-err-c]').textContent = pL('Select at least one country.', '至少选择一个国家。');
+        m.querySelector('[data-cbox]').classList.add('is-err');
+      }
+      const percent = st.mode === 'percent' && st.order.length > 1;
+      let aErr = '';
+      if (!st.order.length) aErr = pL('Select at least one card account.', '至少选择一个银行卡账户。');
+      else if (percent) {
+        const ws = st.order.map((x) => Number(st.weights[x]));
+        const total = ws.reduce((s, w) => s + (w || 0), 0);
+        if (ws.some((w) => !isFinite(w) || w <= 0 || Math.round(w) !== w) || total !== 100) aErr = pL('Each account needs a whole-number share above 0, and the shares must add up to 100%.', '每个账户的比例须为大于 0 的整数，合计必须是 100%。');
+      }
+      if (aErr) { bad = true; m.querySelector('[data-err-a]').textContent = aErr; const l = m.querySelector('[data-mlist]'); if (l) l.classList.add('is-err'); }
+      if (bad) return;
+      const route = { mode: percent ? 'percent' : 'priority', members: st.order.map((x) => ({ accountId: x, weight: percent ? Number(st.weights[x]) : 100 })) };
+      if (isDefault) R.default = route;
+      else if (existing) { existing.countries = st.countries.slice(); existing.mode = route.mode; existing.members = route.members; }
+      else R.overrides.push(Object.assign({ id: 'ov_' + Date.now().toString(36), countries: st.countries.slice() }, route));
+      close(); renderPayments(); toast(pL('Card routing saved', '已保存银行卡分配'));
+    }
+  }
+  function pConfirmDeleteOverride(o, closeParent) {
+    if (!o) return;
+    modal({ title: pL('Delete this country override?', '删除这条国家例外？'), width: 440, danger: true, okText: pL('Delete override', '删除例外'),
+      body: '<div class="i18n-skip" style="font-size:14px;font-weight:600;color:var(--ink)">' + esc(pCountriesText(o.countries, 8)) + '</div>' +
+        '<div class="muted i18n-skip" style="font-size:12.5px;margin-top:8px;line-height:1.55">' + esc(pL('Buyers in these countries will use the default card routing.', '这些国家的买家改走默认银行卡分配。')) + '</div>',
+      onOk: (m, close) => {
+        const R = pRouting();
+        R.overrides = R.overrides.filter((x) => x !== o);
+        close(); if (closeParent) closeParent(); renderPayments(); toast(pL('Override deleted', '已删除国家例外'));
+      } });
+  }
 
   const PAY_CSS =
-    '.payv2{width:100%}.payv2 .pay-grid{display:grid;grid-template-columns:1fr;gap:24px;align-items:start;width:100%;max-width:none}' +
+    '.payv2{width:100%}.payv2 .pay-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:start;width:100%;max-width:none}.payv2 .pay-grid>*{min-width:0}' +
     '@media(min-width:1200px){.payv2 .pay-grid{grid-template-columns:minmax(0,1fr) 340px}}' +
     '.payv2 .seg{display:inline-flex;background:#eef0f7;border-radius:9px;padding:3px;gap:2px}' +
     '.payv2 .seg button{border:none;background:transparent;height:30px;padding:0 14px;border-radius:7px;font-size:13px;font-weight:600;color:var(--ink-muted);cursor:pointer}' +
@@ -4687,45 +5606,117 @@
     '.payv2 .imeth{display:flex;align-items:center;gap:13px;padding:15px 16px;margin-bottom:12px}' +
     '.payv2 .paypal-method{display:block}.payv2 .imeth-head{display:flex;align-items:center;gap:13px}' +
     '.payv2 .imeth .lg{height:24px;display:flex;align-items:center}.payv2 .imeth .lg img{height:24px}' +
-    '.payv2 .imeth .lg:has(.shop-pay-mark){height:auto}.payv2 .shop-pay-mark{height:36px;width:auto;display:block}' +
+    '.payv2 .imeth .lg:has(.shop-pay-mark){height:auto}.payv2 .shop-pay-mark{height:26px;width:auto;display:block}' +
+    '.modal .ccy-box{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:36px;padding:4px 8px;border:1px solid var(--ctl);border-radius:8px;background:#fff;cursor:text}' +
+    '.modal .ccy-box:focus-within{border-color:var(--brand)}.modal .ccy-chips{display:contents}' +
+    '.modal .ccy-chip{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 4px 0 8px;border-radius:6px;background:#f2f4f7;font-size:12.5px;color:var(--ink)}' +
+    '.modal .ccy-chip button{border:0;background:none;cursor:pointer;color:var(--ink-muted);font-size:14px;line-height:1;padding:0 2px}.modal .ccy-chip button:hover{color:var(--err)}' +
+    '.modal .ccy-box input{flex:1;min-width:90px;border:0;outline:0;height:26px;font-size:13px;background:transparent}' +
+    '.modal .ccy-drop{position:absolute;left:0;right:0;z-index:5;margin-top:4px;max-height:220px;overflow:auto;background:#fff;border:1px solid var(--ctl);border-radius:8px;box-shadow:0 8px 24px rgba(16,24,40,.12)}' +
+    '.modal .ccy-opt{display:flex;gap:10px;padding:8px 11px;font-size:13px;cursor:pointer}.modal .ccy-opt:hover{background:var(--brand-50)}.modal .ccy-opt span{color:var(--ink-muted)}.modal .ccy-none{padding:9px 11px;font-size:12.5px;color:var(--ink-muted)}' +
     '.payv2 .imeth .nm{font-weight:700;font-size:14px;color:var(--ink)}' +
     '.payv2 .imeth .sub{font-size:12.5px;color:var(--ink-muted);margin-top:2px}' +
-    '.payv2 .imeth .right{margin-left:auto;display:flex;align-items:center;gap:10px}' +
+    '.payv2 .imeth .right{margin-left:auto;display:flex;align-items:center;gap:10px;flex:none}.payv2 .imeth .right>*{white-space:nowrap;flex:none}' +
     '.payv2 .dnote,.modal .dnote{margin:10px 0 0;font-size:12.5px;color:#1e3a8a;background:#eef4ff;border:1px solid #cfe1ff;border-radius:9px;padding:9px 12px;line-height:1.6}' +
     '.payv2 .set-prim{font-size:12px;color:var(--brand);background:#fff;border:1px solid var(--ctl);border-radius:8px;padding:5px 11px;cursor:pointer}' +
     '.payv2 .set-prim:hover{border-color:var(--brand);background:var(--brand-50)}' +
-    '.payv2 .pm-mono{font-weight:800;font-size:13px;color:var(--ink)}' +
+    '.payv2 .pm-mono,.modal .pm-mono{font-weight:800;font-size:13px;color:var(--ink)}' +
     '.payv2 .reco{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid #cfe1ff;background:linear-gradient(95deg,#eef4ff,#f7faff);border-radius:12px;margin-bottom:18px}' +
     '.payv2 .reco .star{width:38px;height:38px;border-radius:10px;background:var(--brand);color:#fff;display:grid;place-items:center;flex:none}' +
     '.payv2 .preview-col{position:sticky;top:16px}' +
     '.payv2 .phone{background:#fff;border:1px solid var(--ctl);border-radius:22px;box-shadow:var(--float-shadow);padding:14px;max-width:380px;margin:0 auto}' +
     '.payv2 .phone-notch{width:90px;height:5px;border-radius:3px;background:#e3e6ef;margin:2px auto 12px}' +
     '.payv2 .ck-h{font-size:13px;font-weight:700;color:var(--ink);margin:2px 0 10px}' +
-    '.payv2 .ck-opt{display:flex;align-items:center;gap:10px;border:1px solid var(--ctl);border-radius:10px;padding:11px 12px;margin-bottom:8px;font-size:13px}' +
-    '.payv2 .ck-opt.sel{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand-50)}' +
-    '.payv2 .ck-radio{width:16px;height:16px;border-radius:50%;border:2px solid var(--ctl);flex:none}' +
-    '.payv2 .ck-opt.sel .ck-radio{border-color:var(--brand);background:radial-gradient(circle at center,var(--brand) 0 4px,#fff 5px)}' +
-    '.payv2 .ck-ico{margin-left:auto;display:flex;gap:4px}.payv2 .ck-ico img{height:16px}' +
-    '.payv2 .ck-pay{margin-top:6px;height:42px;border-radius:10px;background:var(--brand);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}' +
-    '.payv2 .wallets{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}' +
-    '.payv2 .wallet{height:40px;border-radius:9px;border:1px solid var(--ctl);display:grid;place-items:center}.payv2 .wallet img{height:18px}.payv2 .amazon-pay-icon{width:18px;max-width:18px;object-fit:contain;display:block}' +
+    // Live checkout look (default Checkout theme: #121212 buttons, #e0e1e3 method borders, #f6f6f6 selected row), scaled to the phone frame.
+    '.payv2 .amazon-pay-icon{width:18px;max-width:18px;object-fit:contain;display:block}' +
+    '.payv2 .ckx{color:#121212;font-size:12px;line-height:1.35}' +
+    '.payv2 .ckx-exh{text-align:center;color:#707070;font-size:12px;margin:2px 0 10px}' +
+    '.payv2 .ckx-ex,.payv2 .ckx-ex .grp{display:flex;flex-wrap:wrap;gap:6px}.payv2 .ckx-ex .grp{flex-basis:100%}' +
+    '.payv2 .ckx-ex .b{flex:1 0 calc((100% - 12px) / 3);min-width:0;height:38px;border-radius:7px;display:flex;align-items:center;justify-content:center;overflow:hidden}.payv2 .ckx-ex .b.full{flex-basis:100%}' +
+    '.payv2 .ckx-ex .b img{max-width:calc(100% - 14px);object-fit:contain}' +
+    '.payv2 .ckx-ex .shop{background:#5a2ff4}.payv2 .ckx-ex .pp{background:#ffc439}.payv2 .ckx-ex .venmo{background:#008cff;color:#fff;font-weight:800;font-size:14px}.payv2 .ckx-ex .venmo i{font-style:italic}' +
+    '.payv2 .ckx-ex .amz{background:#ffd814}.payv2 .ckx-ex .sz{background:#8333d4}.payv2 .ckx-ex .sz img{filter:brightness(0) invert(1)}' +
+    '.payv2 .ckx-ex .dark{background:#000}.payv2 .ckx-ex .link{background:#00d66f}.payv2 .ckx-ex .kl{background:#ffa8cd}' +
+    '.payv2 .ckx-or{display:flex;align-items:center;gap:10px;color:#707070;font-size:11px;margin:14px 0}.payv2 .ckx-or::before,.payv2 .ckx-or::after{content:"";flex:1;height:1px;background:#e5e5e5}' +
+    '.payv2 .ckx-h{font-size:15px;font-weight:600;color:#000;margin:0 0 10px}' +
+    '.payv2 .ckx-list .m{border:1px solid #e0e1e3;background:#fff;position:relative}.payv2 .ckx-list .m+.m{margin-top:-1px}' +
+    '.payv2 .ckx-list .m:first-child{border-radius:8px 8px 0 0}.payv2 .ckx-list .m:last-child{border-radius:0 0 8px 8px}.payv2 .ckx-list .m:only-child{border-radius:8px}' +
+    '.payv2 .ckx-list .m.sel{background:#f6f6f6;z-index:1}' +
+    '.payv2 .ckx-list .hd{display:flex;align-items:center;gap:9px;min-height:42px;padding:0 12px;cursor:pointer;position:relative}' +
+    '.payv2 .ckx-list .m.sel>.hd::after{content:"";position:absolute;inset:-1px;border:1px solid #121927;pointer-events:none}.payv2 .ckx-list .m.sel:first-child>.hd::after{border-radius:8px 8px 0 0}' +
+    '.payv2 .ckx-list .hd strong{flex:1;font-size:12.5px;font-weight:700;color:#000}' +
+    '.payv2 .ckx-radio{width:15px;height:15px;border:2px solid #d0d5dd;border-radius:50%;background:#fff;flex:none;box-sizing:border-box}.payv2 .ckx-list .m.sel .ckx-radio{border-color:#121927;background:radial-gradient(circle,#fff 0 2.5px,#121927 3px)}' +
+    '.payv2 .ckx-brands{display:flex;gap:4px}.payv2 .ckx-brands span{width:28px;height:18px;border:1px solid #e0e1e3;border-radius:3px;background:#fff;display:grid;place-items:center}.payv2 .ckx-brands img{max-width:22px;max-height:12px}' +
+    '.payv2 .ckx-dt{padding:4px 12px 12px}.payv2 .ckx-f label{display:block;font-size:11.5px;color:#000;margin:6px 0 4px}' +
+    '.payv2 .ckx-in{height:32px;border:1px solid #d9d9d9;border-radius:8px;background:#fff;color:#707070;font-size:11.5px;display:flex;align-items:center;padding:0 10px}' +
+    '.payv2 .ckx-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}' +
+    '.payv2 .ckx-bill{display:flex;align-items:center;gap:7px;margin-top:10px;font-size:11.5px;color:#000}.payv2 .ckx-chk{width:14px;height:14px;border-radius:3px;background:#121212;color:#fff;font-size:9px;display:grid;place-items:center;flex:none}' +
+    '.payv2 .ckx-msg{padding:10px 12px 12px;text-align:center;font-size:11.5px;color:#000}' +
+    '.payv2 .ckx-pay{margin-top:16px;height:42px;border-radius:10px;background:#121212;color:#fff;font-weight:600;font-size:14px;display:grid;place-items:center}' +
+    '.payv2 .ckx-pay.pp{background:#ffc439}.payv2 .ckx-pay.amz{background:#ffd814}.payv2 .ckx-pay.wal{background:#000}' +
     '.payv2 .preview-note{font-size:11.5px;color:var(--ink-muted);text-align:center;margin-top:10px;line-height:1.5}' +
-    '.payv2 .foot-note{font-size:12px;color:var(--ink-muted);margin-top:20px;line-height:1.7}';
+    '.payv2 .foot-note{font-size:12px;color:var(--ink-muted);margin-top:20px;line-height:1.7}' +
+    // Card routing
+    '.payv2 .acct-nm{font-size:12.5px;color:inherit;margin-left:4px;white-space:nowrap}' +
+    '.payv2 .proc-pick .pchip .cap-tag{margin-left:7px;flex:none;font-size:11px;line-height:17px;padding:0 7px}' +
+    '.payv2 .rt-row{display:flex;align-items:flex-start;gap:12px;padding:14px 0;border-top:1px solid var(--hair)}' +
+    '.payv2 .rt-row .bd,.payv2 .rt-head .bd{flex:1;min-width:0}' +
+    '.payv2 .rt-k{font-weight:600;font-size:13.5px;color:var(--ink)}' +
+    '.payv2 .rt-v{font-size:12.5px;color:var(--ink-muted);margin-top:4px;line-height:1.55}' +
+    '.payv2 .rt-flow{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 8px;color:var(--ink)}' +
+    '.payv2 .rt-acct,.rt-modal .rt-acct{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}.payv2 .rt-acct img{height:14px}' +
+    // In the fallback row and the country overrides each account reads as a small chip, so logos with built-in side padding (Airwallex) still line up with the text above.
+    '.payv2 .rt-row .rt-v .rt-flow .rt-acct,.payv2 .rt-ov .rt-flow .rt-acct{flex-wrap:nowrap;white-space:nowrap;height:26px;padding:0 9px;border:1px solid var(--hair);border-radius:7px;background:#fff}' +
+    '.payv2 .rt-sep{color:var(--ink-muted)}' +
+    '.payv2 .rt-share{font-weight:700;font-size:15px;color:var(--brand);min-width:44px}' +
+    '.payv2 .rt-ico{display:inline-flex;gap:3px;align-items:center;vertical-align:middle}.payv2 .rt-ico img{height:14px}' +
+    '.rt-tag{font-size:11.5px;line-height:18px;border-radius:999px;padding:0 8px;white-space:nowrap;font-weight:500}' +
+    '.rt-tag.red{background:#fef3f2;color:#b42318}.rt-tag.orange{background:#fffaeb;color:#b54708}.rt-tag.gray{background:#f2f4f7;color:#475467}.rt-tag.soft{color:var(--ink-muted);padding:0}' +
+    '.payv2 .rt-warn{color:#b54708}' +
+    '.payv2 .rt-idle{font-size:12.5px;color:#475467;background:#f9fafb;border:1px dashed #d0d5dd;border-radius:9px;padding:8px 12px;margin:0 0 14px;line-height:1.55}' +
+    '.payv2 .rt-block{border-top:1px solid var(--hair);padding:14px 0 16px}' +
+    '.payv2 .rt-head{display:flex;align-items:flex-start;gap:12px}' +
+    '.payv2 .rt-ov{display:flex;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--hair);border-radius:10px;margin-top:10px;background:#fcfcfd}' +
+    '.payv2 .rt-ov .bd{flex:1;min-width:0}' +
+    '.payv2 .rt-ov .c{font-weight:600;font-size:13px;color:var(--ink);line-height:1.45}' +
+    '.payv2 .rt-ov .v{margin-top:7px;font-size:12.5px;color:var(--ink-muted);display:flex;flex-wrap:wrap;align-items:center;gap:6px}' +
+    '.payv2 .rt-empty{font-size:12.5px;margin-top:10px}' +
+    '.payv2 .rt-qr{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:12px;font-size:12.5px;color:var(--ink)}' +
+    '.payv2 .rt-qr-item{display:inline-flex;align-items:center;gap:6px}' +
+    '.payv2 .rt-inline{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-size:12.5px;color:var(--ink-muted)}' +
+    '.payv2 .rt-inline select,.payv2 .pv-country select{height:30px;border:1px solid var(--ctl);border-radius:8px;padding:0 8px;font-size:13px;background:#fff;color:var(--ink)}' +
+    '.payv2 .pv-country{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 auto 10px;max-width:380px;font-size:12.5px;color:var(--ink-muted)}' +
+    '.payv2 .pv-country select{max-width:210px}' +
+    '.payv2 .why{max-width:380px;margin:12px auto 0;border:1px solid var(--hair);border-radius:12px;background:#fff;padding:12px 14px;font-size:12.5px;line-height:1.6;color:var(--ink-body)}' +
+    '.payv2 .why-row{display:flex;justify-content:space-between;gap:10px}.payv2 .why-row .k{color:var(--ink-muted)}.payv2 .why p{margin:6px 0 0}' +
+        '.payv2 .pv-note{max-width:380px;margin:8px auto 0;font-size:11.5px;line-height:1.5;color:var(--ink-muted);text-align:center}' +
+    '.rt-modal .rt-field{margin-bottom:14px}.rt-modal .fl{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:6px}' +
+    '.rt-modal .rt-cbox{border:1px solid var(--ctl);border-radius:10px;padding:8px}.rt-modal .rt-cbox.is-err,.rt-modal .is-err{border-color:var(--err)}' +
+    '.rt-modal .rt-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;min-height:26px;align-items:center}' +
+    // Selected countries read as tags: light gray border and fill, dark text, a muted × that darkens on hover.
+    '.rt-modal .rt-chip{display:inline-flex;align-items:center;gap:2px;height:26px;padding:0 3px 0 9px;border:1px solid var(--ctl);border-radius:6px;background:var(--panel);color:var(--ink);font-size:12.5px}' +
+    '.rt-modal .rt-chip button{border:none;background:none;color:var(--ink-muted);cursor:pointer;padding:0 4px;font-size:15px;line-height:1;border-radius:4px}.rt-modal .rt-chip button:hover{color:var(--ink);background:var(--hair)}' +
+    '.rt-modal .rt-clist{max-height:180px;overflow:auto;border-top:1px solid var(--hair);margin-top:8px;padding-top:4px}' +
+    '.rt-modal .rt-clist label{display:flex;align-items:center;gap:8px;padding:6px 4px;font-size:13px;cursor:pointer}.rt-modal .rt-clist label.dis{color:var(--ink-muted);cursor:default}' +
+    '.rt-modal .rt-modes{display:flex;gap:20px;flex-wrap:wrap;font-size:13px;color:var(--ink)}.rt-modal .rt-modes label{display:inline-flex;align-items:center;gap:7px;cursor:pointer}' +
+    // The hint sits between the mode radios and the account list: room above and below so it reads as its own line.
+    '.rt-modal .rt-hint{font-size:12px;line-height:1.6;margin:8px 0 12px}' +
+    '.rt-modal [data-mlist]{border-radius:10px;display:flex;flex-direction:column;gap:8px;margin-top:8px}.rt-modal [data-mlist].is-err{outline:1px solid var(--err);outline-offset:3px}' +
+    '.rt-modal .rt-mrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--hair);border-radius:9px;min-height:44px}' +
+    '.rt-modal .rt-mrow.on{border-color:#c7d7fe;background:#f8faff}' +
+    '.rt-modal .rt-mrow .grow{flex:1;min-width:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap;cursor:pointer;font-size:13px}.rt-modal .rt-mrow .grow img{height:15px}' +
+    '.rt-modal .rt-pos{font-size:12px;font-weight:600;color:var(--brand);white-space:nowrap}' +
+    '.rt-modal .rt-mv{display:inline-flex;gap:4px}.rt-modal .rt-mv button{width:30px;height:28px;border:1px solid var(--ctl);border-radius:7px;background:#fff;cursor:pointer;color:var(--ink)}.rt-modal .rt-mv button:disabled{opacity:.35;cursor:default}' +
+    '.rt-modal .rt-pct{display:inline-flex;align-items:center;gap:4px}.rt-modal .rt-pct input{width:68px;height:30px}' +
+    '.rt-modal .rt-err{color:var(--err);font-size:12px;min-height:18px;margin-top:4px}' +
+    '.modal .rt-inst{display:grid;grid-template-columns:1fr 1fr;gap:8px}.modal .rt-inst button{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border:1px solid var(--ctl);border-radius:10px;background:#fff;cursor:pointer;font-size:13px;color:var(--ink)}.modal .rt-inst button:hover{border-color:var(--brand);background:var(--brand-50)}.modal .rt-inst button{min-width:0}.modal .rt-inst button .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.modal .rt-inst button .muted{margin-left:auto;font-size:12px;white-space:nowrap;flex:none}.modal .rt-inst img,.modal .rt-inst .pm-mono{height:18px;flex:none}' +
+    '@media(max-width:640px){.payv2 .imeth,.payv2 .imeth-head,.payv2 .imeth>div[style*="display:flex"]{flex-wrap:wrap}.payv2 .imeth .right{margin-left:0;width:100%;flex-wrap:wrap}.payv2 .rt-inline{margin-left:0}}' +
+    '@media(max-width:640px){.payv2 .rt-row,.payv2 .rt-head{flex-wrap:wrap}.payv2 .rt-head .bd{flex:1 1 100%}.modal .rt-inst{grid-template-columns:1fr}' +
+    // Phones: Edit sits in the corner so the route gets the full width; a chip that still doesn't fit wraps inside itself.
+    '.payv2 .rt-ov{position:relative}.payv2 .rt-ov .c{padding-right:58px}.payv2 .rt-ov>.set-prim{position:absolute;top:8px;right:10px}' +
+    '.payv2 .rt-row .rt-v .rt-flow .rt-acct,.payv2 .rt-ov .rt-flow .rt-acct{height:auto;min-height:26px;padding:3px 9px;flex-wrap:wrap;white-space:normal;max-width:100%}}';
 
   const SHOP_PAY_MARK = '<svg class="shop-pay-mark" viewBox="0 0 1621 1024" aria-hidden="true"><path d="M1493.333333 0H128C55.466667 0 0 55.466667 0 128v768c0 72.533333 59.733333 128 128 128h1365.333333c72.533333 0 128-55.466667 128-128V128c0-72.533333-59.733333-128-128-128z" fill="#000000" opacity=".07"></path><path d="M1531.264 0C1580.8 0 1621.333333 41.898667 1621.333333 93.098667v837.802666c0 51.2-40.533333 93.098667-90.069333 93.098667H90.026667C40.533333 1024 0 982.101333 0 930.901333V93.098667C0 41.898667 40.533333 0 90.069333 0h1441.194667z" fill="#5A31F4"></path><path d="M398.933333 485.034667c-43.392-9.514667-62.72-13.226667-62.72-30.08 0-15.872 13.056-23.808 39.253334-23.808 23.04 0 39.850667 10.154667 52.266666 30.037333a3.413333 3.413333 0 0 0 4.437334 1.28l48.896-24.917333a3.413333 3.413333 0 0 0 1.706666-2.133334 3.498667 3.498667 0 0 0-0.341333-2.730666c-20.266667-35.456-57.728-54.869333-107.093333-54.869334-64.853333 0-105.130667 32.213333-105.130667 83.456 0 54.4 49.066667 68.138667 92.586667 77.653334 43.52 9.472 62.890667 13.226667 62.890666 30.08 0 16.896-14.165333 24.832-42.368 24.832-26.112 0-45.44-12.032-57.173333-35.413334a3.413333 3.413333 0 0 0-4.565333-1.493333l-48.768 24.32a3.541333 3.541333 0 0 0-1.536 4.736c19.370667 39.253333 59.050667 61.312 112.085333 61.312 67.541333 0 108.330667-31.658667 108.330667-84.48s-49.28-68.181333-92.714667-77.653333l-0.042667-0.128z m261.973334-107.221334c-27.733333 0-52.224 9.898667-69.802667 27.562667a1.706667 1.706667 0 0 1-1.92 0.426667 1.706667 1.706667 0 0 1-1.024-1.706667v-112.64a3.413333 3.413333 0 0 0-3.413333-3.456H523.52a3.413333 3.413333 0 0 0-3.413333 3.498667v349.610666a3.413333 3.413333 0 0 0 0.981333 2.474667 3.413333 3.413333 0 0 0 2.432 1.024h61.141333a3.413333 3.413333 0 0 0 3.456-3.498667v-153.344c0-29.653333 22.528-52.352 52.864-52.352 30.293333 0 52.309333 22.229333 52.309334 52.352v153.344a3.370667 3.370667 0 0 0 0.981333 2.474667 3.413333 3.413333 0 0 0 2.474667 1.024h61.141333a3.413333 3.413333 0 0 0 3.456-3.498667v-153.344c0-64.426667-41.813333-109.952-100.437333-109.952z m224.554666-10.026666c-33.194667 0-64.298667 10.24-86.613333 25.088a3.498667 3.498667 0 0 0-1.152 4.650666l26.965333 46.421334a3.413333 3.413333 0 0 0 4.693334 1.28 106.666667 106.666667 0 0 1 56.234666-15.616c53.333333 0 92.586667 38.016 92.586667 88.234666 0 42.794667-31.402667 74.453333-71.210667 74.453334-32.426667 0-54.954667-19.029333-54.954666-45.952 0-15.402667 6.485333-28.032 23.381333-36.949334a3.413333 3.413333 0 0 0 1.365333-4.821333l-25.429333-43.434667a3.413333 3.413333 0 0 0-4.181333-1.493333c-34.090667 12.757333-57.984 43.434667-57.984 84.650667 0 62.293333 49.152 108.8 117.76 108.8 80.085333 0 137.685333-56.021333 137.685333-136.32 0-86.101333-66.986667-148.992-159.146667-148.992z m338.005334 9.514666c-30.890667 0-58.581333 11.52-78.72 31.829334-1.109333 1.152-2.944 0.298667-2.944-1.237334v-24.405333a3.413333 3.413333 0 0 0-2.090667-3.242667 3.413333 3.413333 0 0 0-1.322667-0.256h-59.605333a3.413333 3.413333 0 0 0-3.413333 3.498667v349.098667a3.413333 3.413333 0 0 0 3.413333 3.456h61.141333a3.456 3.456 0 0 0 2.474667-0.981334 3.498667 3.498667 0 0 0 0.981333-2.474666v-114.474667c0-1.536 1.834667-2.304 2.944-1.28a110.933333 110.933333 0 0 0 77.141334 29.866667c71.765333 0 127.701333-58.581333 127.701333-134.698667s-56.021333-134.698667-127.701333-134.698667z m-11.562667 210.304c-40.789333 0-71.722667-32.768-71.722667-76.074666s30.848-76.074667 71.722667-76.074667c40.874667 0 71.68 32.213333 71.68 76.074667 0 43.818667-30.378667 76.074667-71.68 76.074666z" fill="#FFFFFF"></path></svg>';
-
-  function pShopPay() {
-    const on = shopPayShopifyPaymentsOn();
-    const pill = on
-      ? '<span class="pill pill-green"><span class="dot"></span>Available</span>'
-      : '<span class="pill pill-gray"><span class="dot"></span>Not available</span>';
-    const sub = on
-      ? 'Shown in express checkout for buyers with a Shop account. Payouts stay with Shopify Payments. This does not replace the card processor.'
-      : 'Shopify Payments is off. Enable it in Shopify before Shop Pay can appear.';
-    return '<div class="sec-title">③ Shop Pay</div>' +
-      '<div class="sec-sub">Read from your Shopify store. No Shop Pay credentials are entered here.</div>' +
-      '<div class="panel imeth"><span class="lg">' + SHOP_PAY_MARK + '</span><div><div class="nm">Shop Pay</div><div class="sub">' + sub + '</div></div><div class="right">' + pill + '</div></div>';
-  }
 
   // in = integrated, out = not integrated yet, no = the provider cannot do it. null stays blank.
   function pCapabilityRows() {
@@ -4822,18 +5813,18 @@
   }
 
   function renderPayments() {
+    pEnsurePayData();
+    const routed = pCardAccts().length > 1 || pRouting().overrides.length > 0;
     const main =
       '<div class="sec-title" style="margin-top:0">① Cards &amp; Express checkout</div>' +
-      '<div class="sec-sub">Only one processor at a time renders card fields. Express wallets follow the active processor.</div>' +
+      (routed
+        ? '<div class="sec-sub">' + T('One account renders card fields for each buyer. Express wallets follow that account. Set which account by default, its backups, and overrides by country.', '每位买家只由一个账户显示银行卡输入框，快捷支付跟随这个账户。在这里设置默认账户、备用账户和按国家的例外。') + '</div>'
+        : '<div class="sec-sub">Only one processor at a time renders card fields. Express wallets follow the active processor.</div>') +
       pSlot() +
       '<div class="sec-title">② Independent payment methods</div>' +
       '<div class="sec-sub">Self-settling — can run alongside the card processor, each on its own rails.</div>' +
-      pIndep() +
-      pShopPay();
-    const preview =
-      '<div class="preview-col"><div class="phone"><div class="phone-notch"></div>' +
-        '<div class="ck-h">Checkout · methods buyers see</div>' + pPreview() + '</div>' +
-        '<div class="preview-note">What buyers see are the methods lit up by connected providers.</div></div>';
+      pIndep();
+    const preview = pPreviewCol();
     paint(
       '<style>' + PAY_CSS + '</style>' +
       '<div class="payv2">' +
@@ -4843,8 +5834,29 @@
       false
     );
     root.querySelectorAll('[data-setproc]').forEach((el) => el.onclick = () => pConfirmSwitch(el.dataset.setproc));
-    root.querySelectorAll('[data-cfg]').forEach((el) => el.onclick = () => pOpenConnect(el.dataset.cfg));
+    root.querySelectorAll('[data-cfg]').forEach((el) => el.onclick = () => pOpenConnect(el.dataset.cfg, null));
+    root.querySelectorAll('[data-cfg-acct]').forEach((el) => el.onclick = () => { const a = pAcct(el.dataset.cfgAcct); if (a) pOpenConnect(a.key, a.id); });
+    root.querySelectorAll('[data-another-acct]').forEach((el) => el.onclick = () => pOpenAnother());
+    root.querySelectorAll('[data-rt-edit]').forEach((el) => el.onclick = () => pOpenRoute(el.dataset.rtEdit));
+    root.querySelectorAll('[data-rt-add]').forEach((el) => el.onclick = () => pOpenRoute(null));
     root.querySelectorAll('[data-pay-caps]').forEach((el) => el.onclick = () => pOpenCapabilities());
+    pBindPreview();
+  }
+  // Changing the buyer country repaints only the preview column.
+  function pBindPreview() {
+    const repaint = () => {
+      const col = root.querySelector('.preview-col');
+      if (!col) return;
+      const next = h(pPreviewCol());
+      col.replaceWith(next);
+      if (window.I18N && window.I18N.apply) window.I18N.apply(next);
+      pBindPreview();
+    };
+    const sel = root.querySelector('[data-pv-country]');
+    if (sel) sel.onchange = () => { pRouting().previewCountry = sel.value; pPvSel = ''; repaint(); };
+    // Clicking a payment method in the preview selects it, as a buyer would.
+    root.querySelectorAll('[data-pv-pick]').forEach((el) => el.onclick = () => { pPvSel = el.dataset.pvPick; repaint(); });
+    root.querySelectorAll('[data-qr-acct]').forEach((el) => el.onchange = () => { D.payments.localQr.accountId = el.value; renderPayments(); });
   }
 
   // (旧 openProviderModal 已移除——连接/管理改由 pOpenConnect 承接，见上)

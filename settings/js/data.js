@@ -7231,7 +7231,9 @@ window.DATA_SETTINGS = {
       { key: 'tazapay',   name: 'Tazapay',      connected: false, mode: 'sandbox', qrMethods: [] },
       { key: 'square',    name: 'Square',       connected: false, mode: 'sandbox' },
       { key: 'poynt',     name: 'Poynt',        connected: false, mode: 'live' },
-      // Prototype-only processors stay after Poynt.
+      // Whop 是线上卡处理方的最后一个（对齐测试环境 2026-12-18）。
+      { key: 'whop',      name: 'Whop',         connected: false, mode: 'live' }, // Apple Pay / Google Pay rendered by Whop; subscriptions + post-purchase use the saved method
+      // Prototype-only processors stay after Whop.
       { key: 'worldpay',  name: 'Worldpay',     connected: false, mode: 'live' }, // Access Checkout SDK: cards only
       { key: 'nuvei',     name: 'Nuvei',        connected: false, mode: 'live' }, // Web SDK cards + Apple Pay + Google Pay; no local APMs
       { key: 'antom',     name: 'Antom',        connected: false, mode: 'live' }, // Cards plus wallets from the same account
@@ -7247,10 +7249,44 @@ window.DATA_SETTINGS = {
       domain: { checkout: 'checkout.lovecross.com', applePay: 'verified' },
       lastSynced: 'just now',
     },
-    klarna: { directConnected: true, directOn: true, mode: 'live' }, // 自有直连，仅二期展示
-    // Shop Pay 不占卡槽、不收密钥。是否可用按当前店铺读 Shopify Payments
-    //（Lavender Labs 已开通，Aura Living 未开通，见 assets/nav.js）。
-    shopPay: { shopifyPayments: false },
+    // Klarna 自有直连：区域 eu / na / oc，supported currencies 为空表示未限定。
+    klarna: { directConnected: true, directOn: true, mode: 'live', region: 'eu', currencies: [] },
+    // 以下三个独立方式对齐测试环境（2026-12-18）：各自连接商家自己的账户，不占银行卡分配。
+    // Shop Pay 通过专用 Shopify Wallet 店铺接入（凭证：店铺域名、client ID、Storefront / Admin token），
+    // 订阅结账不显示；不再读当前店铺的 Shopify Payments。
+    shopPay: { connected: true },
+    // Amazon Pay 自有商户账户：Express 里的 Buy Now（订阅不显示）+ 卡选项下方的 Amazon Pay（支持订阅和追加扣款）。
+    // region: na / eu / uk / jp，决定账本币种；EU、UK 账户在支付列表里还能收多币种。
+    amazonPay: { connected: true, region: 'na', mode: 'live' },
+    // Sezzle 自有商户账户：先买后付，只在 USD / CAD 订单出现。
+    sezzle: { connected: true, mode: 'live' },
+    // ── Card routing (payment-card-routing branch) ─────────────────────────
+    // 一个机构可以连多个账户（如 Stripe US / Stripe EU），每个账户有自己的凭证和额度。
+    // 额度挂在账户上，不按支付方式拆：用满后这个账户不再接新结账（它的银行卡、
+    // 快捷支付和本地扫码一起停），已批准订单的追加扣款和续费仍走原账户。
+    // PayPal 的卡支付是虚拟账户 paypal_cards，额度读 paypal 本身。
+    accounts: [
+      { id: 'acc_stripe_us', key: 'stripe',    name: 'Stripe US', mode: 'live', dailyCap: 10000, todayVolume: 1240, cap: 60000, monthVolume: 48600 },
+      { id: 'acc_stripe_eu', key: 'stripe',    name: 'Stripe EU', mode: 'live', dailyCap: null,  todayVolume: 0,    cap: 40000, monthVolume: 40000 },
+      { id: 'acc_airwallex', key: 'airwallex', name: 'Airwallex', mode: 'live', dailyCap: null,  todayVolume: 0,    cap: null,  monthVolume: 21800 },
+      { id: 'acc_tazapay',   key: 'tazapay',   name: 'Tazapay',   mode: 'live', dailyCap: 3000,  todayVolume: 2600, cap: null,  monthVolume: 31500, qrMethods: ['paynow', 'promptpay', 'qris', 'qrph'] },
+    ],
+    // 只有银行卡需要分配：每位买家只由一个账户显示卡输入框，快捷支付跟随它。
+    // default 覆盖所有买家；overrides 按国家改走其他账户，一个国家只能在一条例外里。
+    // mode: priority = members 顺序即优先级，第一个能接的接；percent = 按 weight 分新结账。
+    // 例外里没有账户能接时，回落到 default。
+    routing: {
+      previewCountry: 'United States',
+      default: { mode: 'priority', members: [{ accountId: 'acc_stripe_us', weight: 100 }, { accountId: 'acc_airwallex', weight: 100 }, { accountId: 'paypal_cards', weight: 100 }] },
+      overrides: [
+        { id: 'ov_europe', countries: ['Germany', 'France', 'Netherlands', 'Belgium', 'Austria', 'Italy', 'Spain'], mode: 'priority',
+          members: [{ accountId: 'acc_stripe_eu', weight: 100 }, { accountId: 'acc_airwallex', weight: 100 }] },
+        { id: 'ov_sea', countries: ['Singapore', 'Thailand', 'Indonesia', 'Philippines'], mode: 'percent',
+          members: [{ accountId: 'acc_stripe_us', weight: 70 }, { accountId: 'acc_tazapay', weight: 30 }] },
+      ],
+    },
+    // Tazapay 本地扫码是独立支付方式，与银行卡分配无关；按买家国家展示，额度与该 Tazapay 账户共用。
+    localQr: { accountId: 'acc_tazapay' },
   },
 
   // =========================================================================
@@ -7808,3 +7844,194 @@ window.DATA_SETTINGS = {
     ],
   },
 };
+
+// ── Payments setup per demo store (payment-card-routing prototype) ──────────
+// Every connected store in assets/nav.js shows a different Payments setup, so each
+// state of the page has a store to open. Lavender Labs keeps the full setup above.
+// The shell resolves SITE.store before this file loads; switching stores reloads the page.
+//   Wren Supply     Stripe only, the usual first setup; PayPal not connected yet
+//   Plover Studio   Two card accounts: PayPal → Airwallex; Venmo off
+//   Bramble Market  Airwallex → Mollie; Klarna limited to EUR / GBP; Amazon Pay Europe
+//   Lavender Labs   Full setup: two Stripe accounts, overrides, split, Tazapay QR
+//   Aura Living     Still testing: NMI and PayPal in sandbox, so buyers see nothing
+//   Northline Goods Stripe (monthly cap) → Adyen (daily cap) → Checkout.com (no EUR) → PayPal
+//   Hey June        Default split 50 / 30 / 20; Klarna North America, Sezzle, Shop Pay
+//   Kiln Coffee     Whop → Oceanpayment, wallets under the card; Sezzle at its cap
+//   Marlow Supply   Square with no backup; Nuvei connected but unused
+//   Folast Studio   Country overrides incl. one that falls back; two Tazapay accounts
+//   Linden Goods    Worldpay → Tazapay → PayPal, all at their caps; Tazapay QR hidden; Amazon Pay Japan
+//   Maple Goods     Nothing connected yet
+(function () {
+  var S = window.DATA_SETTINGS;
+  var store = (window.SITE && window.SITE.store) || '';
+  function acct(id, key, name, extra) {
+    var a = { id: id, key: key, name: name, mode: 'live', dailyCap: null, todayVolume: 0, cap: null, monthVolume: 0 };
+    Object.keys(extra || {}).forEach(function (k) { a[k] = extra[k]; });
+    return a;
+  }
+  function route(mode, ids, weights) {
+    return { mode: mode, members: ids.map(function (id, i) { return { accountId: id, weight: weights ? weights[i] : 100 }; }) };
+  }
+  function caps(extra) {
+    var c = { cards: 'enabled', wallet: 'enabled', applePay: 'enabled', googlePay: 'enabled', venmo: 'enabled' };
+    Object.keys(extra || {}).forEach(function (k) { c[k] = extra[k]; });
+    return c;
+  }
+  function paypal(extra) {
+    var p = { connected: true, walletOn: true, mode: 'live', capabilities: caps(), domain: { checkout: '', applePay: 'verified' }, lastSynced: 'just now' };
+    Object.keys(extra || {}).forEach(function (k) { p[k] = extra[k]; });
+    return p;
+  }
+  // Nothing connected. Each store starts here and turns on what it uses.
+  function base(country) {
+    return {
+      cardProcessor: '',
+      accounts: [],
+      routing: { previewCountry: country || 'United States', default: { mode: 'priority', members: [] }, overrides: [] },
+      localQr: {},
+      paypal: paypal({ connected: false, walletOn: false, lastSynced: '' }),
+      klarna: { directConnected: false, directOn: false, mode: 'live', region: 'eu', currencies: [] },
+      shopPay: { connected: false },
+      amazonPay: { connected: false, region: 'na', mode: 'live' },
+      sezzle: { connected: false, mode: 'live' },
+    };
+  }
+  function setup(country, fill) { var p = base(country); fill(p); return p; }
+  var PRESETS = {
+    'Wren Supply': function () {
+      return setup('United States', function (p) {
+        p.cardProcessor = 'stripe';
+        p.accounts = [acct('acc_stripe', 'stripe', 'Stripe')];
+        p.routing.default = route('priority', ['acc_stripe']);
+        // PayPal stays unconnected: once connected, PayPal is also a card account, and this store
+        // is the one that shows a single card account.
+        p.shopPay = { connected: true };
+      });
+    },
+    'Plover Studio': function () {
+      return setup('United States', function (p) {
+        p.cardProcessor = 'paypal_cards';
+        p.accounts = [acct('acc_airwallex', 'airwallex', 'Airwallex')];
+        p.paypal = paypal({ capabilities: caps({ venmo: 'disabled' }) });
+        p.routing.default = route('priority', ['paypal_cards', 'acc_airwallex']);
+      });
+    },
+    'Bramble Market': function () {
+      return setup('Germany', function (p) {
+        p.cardProcessor = 'airwallex';
+        p.accounts = [
+          acct('acc_airwallex', 'airwallex', 'Airwallex', { cap: 50000, monthVolume: 12400 }),
+          acct('acc_mollie', 'mollie', 'Mollie'),
+        ];
+        p.routing.default = route('priority', ['acc_airwallex', 'acc_mollie', 'paypal_cards']);
+        p.paypal = paypal();
+        p.klarna = { directConnected: true, directOn: true, mode: 'live', region: 'eu', currencies: ['EUR', 'GBP'] };
+        p.amazonPay = { connected: true, region: 'eu', mode: 'live' };
+      });
+    },
+    'Aura Living': function () {
+      return setup('United States', function (p) {
+        p.cardProcessor = 'nmi';
+        p.accounts = [acct('acc_nmi', 'nmi', 'NMI', { mode: 'sandbox' })];
+        p.routing.default = route('priority', ['acc_nmi', 'paypal_cards']);
+        p.paypal = paypal({ mode: 'sandbox' });
+      });
+    },
+    'Northline Goods': function () {
+      return setup('United States', function (p) {
+        p.cardProcessor = 'stripe';
+        p.accounts = [
+          acct('acc_stripe', 'stripe', 'Stripe', { cap: 30000, monthVolume: 30000 }),
+          acct('acc_adyen', 'adyen', 'Adyen', { dailyCap: 5000, todayVolume: 5000 }),
+          acct('acc_checkout', 'checkout', 'Checkout.com', { currencies: ['USD', 'GBP', 'CAD'] }),
+        ];
+        p.routing.default = route('priority', ['acc_stripe', 'acc_adyen', 'acc_checkout', 'paypal_cards']);
+        p.paypal = paypal({ dailyCap: 8000, todayVolume: 6900 });
+        p.shopPay = { connected: true };
+        p.amazonPay = { connected: true, region: 'uk', mode: 'live' };
+      });
+    },
+    'Hey June': function () {
+      return setup('United States', function (p) {
+        p.cardProcessor = 'stripe';
+        p.accounts = [
+          acct('acc_stripe', 'stripe', 'Stripe', { cap: 20000, monthVolume: 17200 }),
+          acct('acc_braintree', 'braintree', 'Braintree'),
+        ];
+        p.routing.default = route('percent', ['acc_stripe', 'acc_braintree', 'paypal_cards'], [50, 30, 20]);
+        p.paypal = paypal();
+        p.shopPay = { connected: true };
+        p.klarna = { directConnected: true, directOn: true, mode: 'live', region: 'na', currencies: [] };
+        p.sezzle = { connected: true, mode: 'live' };
+      });
+    },
+    'Kiln Coffee': function () {
+      return setup('United States', function (p) {
+        p.cardProcessor = 'whop';
+        p.accounts = [
+          acct('acc_whop', 'whop', 'Whop'),
+          acct('acc_oceanpay', 'oceanpay', 'Oceanpayment'),
+        ];
+        p.routing.default = route('priority', ['acc_whop', 'acc_oceanpay', 'paypal_cards']);
+        p.paypal = paypal({ capabilities: caps({ venmo: 'disabled' }) });
+        p.shopPay = { connected: true };
+        p.sezzle = { connected: true, mode: 'live', cap: 5000, monthVolume: 5000 };
+      });
+    },
+    'Marlow Supply': function () {
+      return setup('United States', function (p) {
+        p.cardProcessor = 'square';
+        p.accounts = [
+          acct('acc_square', 'square', 'Square'),
+          acct('acc_nuvei', 'nuvei', 'Nuvei'),
+        ];
+        p.routing.default = route('priority', ['acc_square']);
+        p.amazonPay = { connected: true, region: 'na', mode: 'live' };
+        p.sezzle = { connected: true, mode: 'live' };
+      });
+    },
+    'Folast Studio': function () {
+      return setup('Brazil', function (p) {
+        p.cardProcessor = 'adyen';
+        p.accounts = [
+          acct('acc_adyen', 'adyen', 'Adyen'),
+          acct('acc_stripe', 'stripe', 'Stripe', { dailyCap: 25000, todayVolume: 21000 }),
+          acct('acc_antom', 'antom', 'Antom'),
+          acct('acc_tazapay_sea', 'tazapay', 'Tazapay SEA', { qrMethods: ['paynow', 'promptpay', 'qris', 'qrph'] }),
+          acct('acc_tazapay_latam', 'tazapay', 'Tazapay LatAm', { cap: 20000, monthVolume: 20000, qrMethods: ['pix'] }),
+        ];
+        p.routing.default = route('priority', ['acc_adyen', 'acc_stripe', 'paypal_cards']);
+        p.routing.overrides = [
+          { id: 'ov_asia', countries: ['Hong Kong', 'Taiwan', 'Malaysia', 'South Korea'], mode: 'priority', members: route('priority', ['acc_antom', 'acc_stripe']).members },
+          { id: 'ov_latam', countries: ['Brazil', 'Mexico', 'Argentina', 'Chile', 'Colombia', 'Peru'], mode: 'priority', members: route('priority', ['acc_tazapay_latam']).members },
+        ];
+        p.localQr = { accountId: 'acc_tazapay_sea' };
+        p.paypal = paypal();
+        p.shopPay = { connected: true };
+        p.klarna = { directConnected: true, directOn: true, mode: 'live', region: 'eu', currencies: [] };
+        p.amazonPay = { connected: true, region: 'eu', mode: 'live' };
+      });
+    },
+    'Linden Goods': function () {
+      return setup('United States', function (p) {
+        p.cardProcessor = 'worldpay';
+        p.accounts = [
+          acct('acc_worldpay', 'worldpay', 'Worldpay', { dailyCap: 2000, todayVolume: 2000 }),
+          acct('acc_tazapay', 'tazapay', 'Tazapay', { cap: 15000, monthVolume: 15000, qrMethods: ['paynow', 'promptpay'] }),
+        ];
+        p.routing.default = route('priority', ['acc_worldpay', 'acc_tazapay', 'paypal_cards']);
+        p.localQr = { accountId: 'acc_tazapay' };
+        // PayPal's cap covers its cards, Apple Pay, Google Pay, wallet and Venmo alike.
+        p.paypal = paypal({ dailyCap: 3000, todayVolume: 3000 });
+        p.klarna = { directConnected: true, directOn: true, mode: 'live', region: 'oc', currencies: ['AUD', 'NZD'] };
+        p.amazonPay = { connected: true, region: 'jp', mode: 'live' };
+        p.sezzle = { connected: true, mode: 'live' };
+      });
+    },
+    'Maple Goods': function () { return base('United States'); },
+  };
+  var make = PRESETS[store];
+  if (!make) return;
+  var next = make();
+  Object.keys(next).forEach(function (k) { S.payments[k] = next[k]; });
+})();
