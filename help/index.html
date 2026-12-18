@@ -514,6 +514,30 @@
     .guide-paylink i{color:#0066e6;font-style:normal}
     .guide-shopmark.is-lg{height:22px;gap:3px;padding:0 8px}
     .guide-shopmark b{font-weight:600}
+    .guide-stripe{width:min(100%,640px);border:1px solid #e0e5ef;border-radius:12px;background:#fff;box-shadow:0 10px 28px rgba(24,35,63,.08);overflow:hidden;text-align:left;font-size:12px;color:#30313d}
+    .guide-stripe-bar{display:flex;align-items:center;gap:10px;padding:7px 10px;background:#0a2540;color:#fff}
+    .guide-stripe-bar b{font-size:12px}
+    .guide-stripe-bar span{flex:1;min-width:0;color:#c9d3e0;font-size:11px;text-align:center}
+    .guide-stripe-bar em{flex:none;padding:4px 8px;border-radius:6px;background:#635bff;color:#fff;font-style:normal;font-weight:650;font-size:11px}
+    .guide-stripe .is-hot{outline:2px solid #ff5a3c;outline-offset:2px}
+    .guide-stripe-body{display:grid;grid-template-columns:130px minmax(0,1fr);min-height:170px}
+    .guide-stripe-nav{display:flex;flex-direction:column;gap:2px;padding:12px 8px;border-right:1px solid #ebeef1}
+    .guide-stripe-nav i{padding:4px 6px;border-radius:5px;font-style:normal;color:#414552}
+    .guide-stripe-nav .is-dev{margin-top:auto;font-weight:650}
+    .guide-stripe-menu{display:flex;flex-direction:column;gap:1px;margin-top:auto;padding:5px;border:1px solid #ebeef1;border-radius:8px;box-shadow:0 6px 16px rgba(0,0,0,.08)}
+    .guide-stripe-menu + .is-dev{margin-top:8px}
+    .guide-stripe-main{padding:14px 16px}
+    .guide-stripe-main>strong{display:block;margin-bottom:10px;font-size:16px}
+    .guide-stripe-line{height:8px;margin-top:10px;border-radius:4px;background:#eef0f3}
+    .guide-stripe-line.is-short{width:60%}
+    .guide-stripe-tabs{display:flex;gap:14px;margin-bottom:12px;border-bottom:1px solid #ebeef1}
+    .guide-stripe-tabs b{padding-bottom:6px;border-bottom:2px solid #635bff;color:#635bff}
+    .guide-stripe-tabs span{color:#687385}
+    .guide-stripe-card{padding:10px 12px;border:1px solid #ebeef1;border-radius:8px}
+    .guide-stripe-card>b{display:block;margin-bottom:6px;font-size:13px}
+    .guide-stripe-key{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px;padding:7px 0;border-top:1px solid #f0f2f5}
+    .guide-stripe-key code{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#414552}
+    @media(max-width:560px){.guide-stripe-body{grid-template-columns:96px minmax(0,1fr)}.guide-stripe-bar span{display:none}.guide-stripe-key{grid-template-columns:1fr}}
     .guide-shopmark{display:inline-flex;align-items:center;justify-content:center;flex:none;height:20px;padding:0 7px;border-radius:5px;background:#5a31f4;color:#fff;font-size:12px;font-weight:800;letter-spacing:-.2px}
     .guide-spa{width:min(100%,600px);padding:16px;border:1px solid #e0e5ef;border-radius:12px;background:#f6f6f7;box-shadow:0 10px 28px rgba(24,35,63,.08);text-align:left}
     .guide-spa-h{display:flex;align-items:center;gap:8px;margin:0 0 12px;color:#1a1a1a;font-size:14px;font-weight:700}
@@ -689,11 +713,11 @@
   </div>
   <footer class="help-footer"><span>BestCheckout Help Center</span> &nbsp;·&nbsp; <a href="../?rev=20260824webpnav1#/landing">BestCheckout website</a> &nbsp;·&nbsp; <a href="../app/#/home">Merchant account</a></footer>
 
-  <script src="zh.js?v=20261218-payguides1"></script>
-  <script src="nl.js?v=20261218-payguides1"></script>
-  <script src="fr.js?v=20261218-payguides1"></script>
-  <script src="vi.js?v=20261218-payguides1"></script>
-  <script src="dynamic-guides.js?v=20261218-payguides1"></script>
+  <script src="zh.js?v=20261218-stripe1"></script>
+  <script src="nl.js?v=20261218-stripe1"></script>
+  <script src="fr.js?v=20261218-stripe1"></script>
+  <script src="vi.js?v=20261218-stripe1"></script>
+  <script src="dynamic-guides.js?v=20261218-stripe1"></script>
   <script>
     (function () {
       'use strict';
@@ -1070,7 +1094,14 @@
 
       /* Payment services chapter. To add a company, add one entry here. */
       var paymentProviders = [
-        {key:'payment-stripe',type:'card',name:'Stripe',logo:'stripe.svg',summary:'Buyers can pay by card, Apple Pay, Google Pay, Link, Amazon Pay, and Klarna where that Stripe account offers it.',steps:['Paste the Publishable Key and Secret Key from the Stripe dashboard.'],form:{title:'Connect Stripe account',desc:'Allows users to pay with Card, Apple Pay, Google Pay, Link, Amazon Pay, and Klarna (where available).',fields:['Publishable Key','Secret Key']}},
+        {key:'payment-stripe',type:'card',name:'Stripe',logo:'stripe.svg',summary:'Buyers can pay by card, Apple Pay, Google Pay, Link, Amazon Pay, and Klarna where that Stripe account offers it.',steps:['Paste the Publishable Key and Secret Key from the Stripe dashboard.'],form:{title:'Connect Stripe account',desc:'Allows users to pay with Card, Apple Pay, Google Pay, Link, Amazon Pay, and Klarna (where available).',fields:['Publishable Key','Secret Key']},
+          sections:[
+            ['1. Open Stripe in BestCheckout','Go to Settings → Payment services. Under Card processor, select Stripe, then select Connect.',['Keep this window open. You paste the keys in step 4.'],'FORM'],
+            ['2. Switch to your live account','Sign in to the <a href="https://dashboard.stripe.com" target="_blank" rel="noopener">Stripe dashboard</a>. If the top bar says Sandbox, select <b>Switch to live account</b> at the top right.',['Sandbox keys start with pk_test_ and sk_test_. They cannot take real payments.','To run a test payment first, copy the sandbox keys and choose Sandbox in BestCheckout. Switch to live keys and Live before real orders.'],{kind:'stripe-sandbox',caption:'Stripe dashboard in Sandbox. Switch to live account is at the top right.'}],
+            ['3. Open API keys','At the bottom left, select <b>Developers</b>, then select <b>API keys</b>.',[],{kind:'stripe-keys',caption:'Stripe dashboard → Developers → API keys. Keys are masked in this example.'}],
+            ['4. Paste the keys and connect','Under Standard keys, copy each key and paste it into the Connect Stripe account window.',['<b>Publishable key</b> (starts with pk_live_) → Publishable Key.','<b>Secret key</b> (starts with sk_live_) → Secret Key.','Choose Live, then select Connect.','Keep the Secret key private. Do not share it in email or chat.']],
+            ['Before you go live','Only one card processor is active at a time.',['Switching the card processor changes the payment methods buyers see.','After you connect, open a published checkout page and check that card payments appear.']]
+          ]},
         {key:'payment-airwallex',type:'card',name:'Airwallex',logo:'airwallex.svg',summary:'Buyers can pay by card, Apple Pay, and Google Pay.',steps:['Paste the App Key and Client ID from Airwallex.','Upload the domain verification ZIP. Only a .zip up to 1 MB is accepted.'],form:{title:'Connect Airwallex developer account',desc:'Allows users to pay with Visa, Master Card, American Express, Discover, Diners Club, JCB, Apple Pay, Google Pay',fields:['App Key','Client ID'],file:'Airwallex domain verification file|Upload ZIP|Only .zip files up to 1MB are supported.'}},
         {key:'payment-checkoutcom',type:'card',name:'Checkout.com',logo:'checkoutcom.svg',summary:'Buyers can pay by card, Apple Pay, and Google Pay.',steps:['Paste the Secret key, Public key, and Client ID. Processing channel ID is optional.','Upload the domain verification file. OAuth client ID and OAuth client secret are optional.'],form:{title:'Connect Checkout.com',fields:['Secret key','Public key','Client ID','Processing channel ID|optional','OAuth client ID|optional','OAuth client secret|optional'],file:'Checkout.com domain verification file'}},
         {key:'payment-nmi',type:'card',name:'NMI',logo:'nmi.webp',summary:'Buyers can pay by card. Apple Pay and Google Pay appear under Cards. Those wallets do not support subscriptions or additional charges.',steps:['Paste the Security key and Tokenization key. Webhook secret and Merchant V4 API key are optional.','Upload the NMI domain verification file. After you connect, copy the webhook URL into the NMI dashboard.'],form:{title:'Connect NMI',fields:['Security key','Tokenization key','Webhook secret|optional','Merchant V4 API key|optional'],file:'NMI domain verification file',webhook:true}},
@@ -1090,9 +1121,10 @@
         var last = p.type === 'card'
           ? ['Use Sandbox for a test payment. Switch to Live before real orders.','Only one card processor is active at a time.','Switching the card processor changes the payment methods buyers see.']
           : ['Use Sandbox for a test payment. Switch to Live before real orders.','This method runs beside the card processor and stays on when you switch it.'];
+        var custom = p.sections && p.sections.map(function (s) { return s[3] === 'FORM' ? [s[0], s[1], s[2], form] : s; });
         guides[p.key] = {
           group:'Payment services', title:'Set up ' + p.name, action:'Open payment services', href:'../#/settings/payments', summary:p.summary,
-          sections:[
+          sections:custom || [
             ['1. Open Payment services', p.type === 'card' ? 'In BestCheckout, go to Settings → Payment services. Under Card processor, select this company, then select Connect.' : 'In BestCheckout, go to Settings → Payment services. Under Independent payment methods, find this company and select Connect.', []],
             ['2. Enter the connection details', 'Copy each value from this company\'s dashboard and paste it into the connect window.', p.steps, form],
             ['3. Test, then go live', 'Run a test payment before you take real orders.', last]
@@ -1359,6 +1391,16 @@
         var mode = media.noMode ? '' : '<div class="guide-paymode"><span>' + t('Mode') + '</span><div class="guide-paymode-row"><label><i class="on"></i>' + t('Live') + '</label><label><i></i>' + t('Sandbox') + '</label></div><p>' + t('Sandbox is for test payments only. Bind the payment provider\'s sandbox merchant account. Switch to Live before accepting real customer payments.') + '</p></div>';
         return '<div class="guide-payform"><div class="guide-payform-h"><span>' + t(media.title) + '</span><i aria-hidden="true">&times;</i></div><div class="guide-payform-body">' + desc + fields + file + hook + mode + '</div><div class="guide-payfoot"><span>' + t('Cancel') + '</span><b>' + t('Connect') + '</b></div></div>';
       }
+      function stripeSandboxHtml() {
+        return '<div class="guide-stripe"><div class="guide-stripe-bar"><b>Sandbox</b><span>' + t('You\'re testing in a sandbox. Changes you make here don\'t affect real customers or payments.') + '</span><em class="is-hot">Switch to live account</em></div>' +
+          '<div class="guide-stripe-body"><div class="guide-stripe-nav"><i>Home</i><i>Balances</i><i>Transactions</i><i>Customers</i><i>Payments</i><i class="is-dev">Developers</i></div><div class="guide-stripe-main"><strong>Today</strong><div class="guide-stripe-line"></div><div class="guide-stripe-line is-short"></div></div></div></div>';
+      }
+      function stripeKeysHtml() {
+        function row(name, value) { return '<div class="guide-stripe-key"><span>' + name + '</span><code>' + value + '</code></div>'; }
+        return '<div class="guide-stripe"><div class="guide-stripe-body"><div class="guide-stripe-nav"><i>Home</i><i>Payments</i><div class="guide-stripe-menu"><i>Webhooks</i><i>Events</i><i class="is-hot">API keys</i></div><i class="is-dev is-hot">Developers</i></div>' +
+          '<div class="guide-stripe-main"><strong>Developers</strong><div class="guide-stripe-tabs"><b>API keys</b><span>Access policies</span></div><div class="guide-stripe-card"><b>Standard keys</b>' +
+          row('Publishable key', 'pk_live_51Ab••••••••••••••••') + row('Secret key', 'sk_live_51Ab••••••••••••••••') + '</div></div></div></div>';
+      }
       function shopPayAdminHtml(focus) {
         var origins = '<div class="guide-spa-card' + (focus === 'origins' ? ' is-focus' : '') + '"><b>Allowed origins</b><p>' + t('Use this allow-list to choose the origins where the Shop Pay component is permitted to render.') + '</p>' +
           '<div class="guide-spa-list"><div><i aria-hidden="true">◎</i>https://checkout.yourstore.com</div><div class="is-add"><i aria-hidden="true">⊕</i>' + t('Add domain URL') + '</div></div></div>';
@@ -1412,6 +1454,8 @@
         if (media.kind === 'email') return '<figure class="guide-screenshot"><div class="guide-frame">' + emailShotHtml(media.variant) + '</div><figcaption>' + t(media.caption) + '</figcaption></figure>';
         if (media.kind === 'paylogos') return '<div class="guide-paylogos">' + payLogosHtml(media.items) + '</div>';
         if (media.kind === 'paylinks') return payLinksHtml();
+        if (media.kind === 'stripe-sandbox') return '<figure class="guide-screenshot"><div class="guide-frame">' + stripeSandboxHtml() + '</div><figcaption>' + t(media.caption) + '</figcaption></figure>';
+        if (media.kind === 'stripe-keys') return '<figure class="guide-screenshot"><div class="guide-frame">' + stripeKeysHtml() + '</div><figcaption>' + t(media.caption) + '</figcaption></figure>';
         if (media.kind === 'shoppay-admin') return '<figure class="guide-screenshot"><div class="guide-frame">' + shopPayAdminHtml(media.focus) + '</div><figcaption>' + t(media.caption) + '</figcaption></figure>';
         if (media.kind === 'payform') return '<figure class="guide-screenshot"><div class="guide-frame">' + payFormHtml(media) + '</div><figcaption>' + t(media.caption) + '</figcaption></figure>';
         if (media.kind === 'paypage') return '<figure class="guide-screenshot"><div class="guide-frame">' + payPageHtml() + '</div><figcaption>' + t(media.caption) + '</figcaption></figure>';
