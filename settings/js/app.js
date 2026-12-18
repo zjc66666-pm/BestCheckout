@@ -4418,6 +4418,81 @@
     const names = list.slice(0, lim).map(pCountry).join(pL(', ', '、'));
     return list.length > lim ? names + pL(' +' + (list.length - lim) + ' more', ' 等 ' + list.length + ' 国') : names;
   }
+  // The merchant's own country limit on an independent method: { mode: all | only | except, countries }.
+  // null when the method shows in every country it can serve.
+  function pRule(holder) {
+    const r = holder && holder.countryRule;
+    return r && (r.mode === 'only' || r.mode === 'except') && (r.countries || []).length ? r : null;
+  }
+  function pRuleAllows(holder, country) {
+    const r = pRule(holder);
+    if (!r) return true;
+    const listed = r.countries.indexOf(country) >= 0;
+    return r.mode === 'only' ? listed : !listed;
+  }
+  function pRuleText(holder, max) {
+    const r = pRule(holder);
+    if (!r) return '';
+    const list = pCountriesText(r.countries, max || 4);
+    return r.mode === 'only' ? pL('Only in ' + list, '只在 ' + list + ' 展示') : pL('Hidden in ' + list, '在 ' + list + ' 隐藏');
+  }
+  // Countries field for an independent method's Manage form. Note: a per-method sentence under the field.
+  function pRuleField(note) {
+    const opt = (v, en, zh) => '<label><input type="radio" name="cr-mode" data-cr-mode value="' + v + '"> ' + esc(pL(en, zh)) + '</label>';
+    return '<div class="rt-field cr-field i18n-skip"><div class="fl">' + esc(pL('Countries', '国家')) + '</div>' +
+      '<div class="rt-modes">' + opt('all', 'All countries', '所有国家') + opt('only', 'Only these countries', '只在这些国家') + opt('except', 'All countries except these', '除这些国家外') + '</div>' +
+      '<div data-cr-pick style="margin-top:8px"><div class="rt-cbox" data-cr-box><div class="rt-chips" data-cr-chips></div>' +
+      '<input class="input" data-cr-q placeholder="' + esc(pL('Search countries', '搜索国家')) + '"><div class="rt-clist" data-cr-list></div></div></div>' +
+      '<div class="muted" style="font-size:12px;line-height:1.55;margin-top:6px">' + esc(note) + '</div>' +
+      '<div class="rt-err" data-cr-err></div></div>';
+  }
+  // Wires the Countries field to draft.rule. Returns a check() for Save: false and shows the error when a list is empty.
+  function pBindRule(m, draft) {
+    const st = draft.rule;
+    const paint = () => {
+      m.querySelectorAll('[data-cr-mode]').forEach((el) => { el.checked = el.value === st.mode; });
+      m.querySelector('[data-cr-pick]').style.display = st.mode === 'all' ? 'none' : '';
+      m.querySelector('[data-cr-chips]').innerHTML = st.countries.length
+        ? st.countries.map((c) => '<span class="rt-chip">' + esc(pCountry(c)) + '<button type="button" data-cr-x="' + esc(c) + '" aria-label="Remove">×</button></span>').join('')
+        : '<span class="muted" style="font-size:12.5px">' + esc(pL('Select countries', '选择国家')) + '</span>';
+      const q = st.q.trim().toLowerCase();
+      const rows = PAY_COUNTRIES.filter((c) => !q || c[0].toLowerCase().indexOf(q) >= 0 || c[1].indexOf(q) >= 0);
+      m.querySelector('[data-cr-list]').innerHTML = rows.length
+        ? rows.map((c) => '<label><input type="checkbox" data-cr-c="' + esc(c[0]) + '"' + (st.countries.indexOf(c[0]) >= 0 ? ' checked' : '') + '> <span>' + esc(pL(c[0], c[1])) + '</span></label>').join('')
+        : '<div class="muted" style="padding:8px 10px;font-size:12.5px">' + esc(pL('No matching country', '没有匹配的国家')) + '</div>';
+    };
+    const clear = () => { m.querySelector('[data-cr-err]').textContent = ''; m.querySelector('[data-cr-box]').classList.remove('is-err'); };
+    const field = m.querySelector('.cr-field');
+    // Enter in the search box should not save the dialog.
+    field.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('[data-cr-q]')) { e.preventDefault(); e.stopPropagation(); } }, true);
+    field.addEventListener('input', (e) => {
+      if (!e.target.matches('[data-cr-q]')) return;
+      st.q = e.target.value;
+      const keep = e.target.selectionStart;
+      paint();
+      const q = m.querySelector('[data-cr-q]'); q.value = st.q; q.focus(); q.setSelectionRange(keep, keep);
+    });
+    field.addEventListener('change', (e) => {
+      const t = e.target;
+      if (t.matches('[data-cr-mode]')) { st.mode = t.value; clear(); paint(); }
+      if (t.matches('[data-cr-c]')) {
+        const c = t.dataset.crC;
+        st.countries = t.checked ? st.countries.concat(st.countries.indexOf(c) < 0 ? [c] : []) : st.countries.filter((x) => x !== c);
+        clear(); paint();
+      }
+    });
+    field.addEventListener('click', (e) => {
+      const x = e.target.closest('[data-cr-x]');
+      if (x) { st.countries = st.countries.filter((c) => c !== x.dataset.crX); paint(); }
+    });
+    paint();
+    return () => {
+      if (st.mode === 'all' || st.countries.length) return true;
+      m.querySelector('[data-cr-err]').textContent = pL('Select at least one country.', '至少选择一个国家。');
+      m.querySelector('[data-cr-box]').classList.add('is-err');
+      return false;
+    };
+  }
   // Order currency for the preview: the buyer's local currency when the store has it on
   // (Settings → Currencies), otherwise the store currency. Bulgaria uses EUR from 2026-01-01.
   const PAY_LOCAL_CCY = {
@@ -4636,19 +4711,26 @@
   // ② 独立支付方式（PayPal / Klarna 自有直连 / Tazapay 本地扫码）
   function pIndep() {
     let html = ''; const pp = D.payments.paypal;
+    // One line under a connected method that the merchant limited by buyer country.
+    const ruleLine = (key) => {
+      const hd = PAY_WALLET[key].holder();
+      return pWalletOn(key) && pRule(hd)
+        ? '<div class="imeth-cr i18n-skip"><span class="k">' + esc(pL('Countries', '国家')) + '</span>' + esc(pRuleText(hd, 6)) + '</div>'
+        : '';
+    };
     const venmoOn = pp.connected && (pp.capabilities || {}).venmo === 'enabled';
     const venmoNote = pp.connected
       ? (venmoOn
         ? '<div class="dnote">Venmo is included with this PayPal account and appears for buyers in the United States. It is not a separate connection.</div>'
         : '<div class="dnote">Venmo is not enabled on this PayPal account, so it does not appear for buyers.</div>')
       : '<div class="dnote">Venmo appears for buyers in the United States after this PayPal account is connected and Venmo is enabled. It is not a separate connection.</div>';
-    html += '<div class="panel imeth paypal-method"><div class="imeth-head"><span class="lg">' + payImg('paypal-logo.svg', 24) + '</span><div><div class="nm">PayPal Wallet</div><div class="sub">Independent wallet, self-settling · runs alongside the card processor</div></div><div class="right">' + (pp.connected ? pStateTag(pp) : '') + pMethPill(pp.connected) + (pp.connected ? '<button class="set-prim" data-cfg="paypal">Manage</button>' : '<button class="btn btn-primary" data-cfg="paypal">Connect</button>') + '</div></div>' + venmoNote + '</div>';
+    html += '<div class="panel imeth paypal-method"><div class="imeth-head"><span class="lg">' + payImg('paypal-logo.svg', 24) + '</span><div><div class="nm">PayPal Wallet</div><div class="sub">Independent wallet, self-settling · runs alongside the card processor</div></div><div class="right">' + (pp.connected ? pStateTag(pp) : '') + pMethPill(pp.connected) + (pp.connected ? '<button class="set-prim" data-cfg="paypal">Manage</button>' : '<button class="btn btn-primary" data-cfg="paypal">Connect</button>') + '</div></div>' + ruleLine('paypal') + venmoNote + '</div>';
     // Shop Pay, Klarna, Amazon Pay and Sezzle each connect the merchant's own account (order follows live admin).
     const row = (key, logo, name, sub, note) => {
       const on = pWalletOn(key);
       return '<div class="panel imeth" style="display:block"><div style="display:flex;align-items:center;gap:13px"><span class="lg">' + logo + '</span><div><div class="nm">' + name + '</div><div class="sub">' + sub + '</div></div>' +
         '<div class="right">' + (on ? pStateTag(pWalletAcct(key)) : '') + pMethPill(on) + (on ? '<button class="set-prim" data-cfg="' + key + '">Manage</button>' : '<button class="btn btn-primary" data-cfg="' + key + '">Connect</button>') + '</div></div>' +
-        (note || '') + '</div>';
+        ruleLine(key) + (note || '') + '</div>';
     };
     html += row('shoppay', SHOP_PAY_MARK, 'Shop Pay', 'Independent wallet · runs alongside the card processor · hidden for subscriptions');
     html += row('klarna_direct', payImg('klarna.svg', 24), 'Klarna · own direct account', 'Your own Klarna direct account · rates usually better than via a PSP',
@@ -4703,27 +4785,32 @@
     const q = pQrFor(country);
     const klarnaHere = KLARNA_COUNTRIES.indexOf(country) >= 0;
     const klarnaCcyBlocked = Array.isArray(k.currencies) && k.currencies.length > 0 && k.currencies.indexOf(ccy) < 0;
-    const klarnaDirect = k.directConnected && !pCapWhy(k) && klarnaHere && !klarnaCcyBlocked;
+    // Independent methods the merchant limited by buyer country, hidden for this buyer.
+    const ruledOut = {};
+    Object.keys(PAY_WALLET).forEach((key) => { if (pWalletOn(key) && !pRuleAllows(PAY_WALLET[key].holder(), country)) ruledOut[key] = true; });
+    const klarnaDirect = k.directConnected && !pCapWhy(k) && klarnaHere && !klarnaCcyBlocked && !ruledOut.klarna_direct;
     // Own Amazon Pay account: Buy Now only in the ledger currency. EU and UK accounts also take
     // the multi-currency list, but only as the Amazon Pay option under Cards.
     const az = P.amazonPay;
-    const azReady = pWalletOn('amazonpay') && !pCapWhy(az);
+    const azReady = pWalletOn('amazonpay') && !pCapWhy(az) && !ruledOut.amazonpay;
     const ledger = AMAZON_LEDGER[az.region] || 'USD';
     const azMulti = (az.region === 'eu' || az.region === 'uk') && AMAZON_MULTI.indexOf(ccy) >= 0;
     const amazonBuyNow = azReady && ccy === ledger;
     const amazonOption = azReady && (ccy === ledger || azMulti);
-    const sezzleOn = pWalletOn('sezzle') && !pCapWhy(P.sezzle) && SEZZLE_CCY.indexOf(ccy) >= 0;
-    const shopPayOn = pWalletOn('shoppay') && !pCapWhy(P.shopPay);
+    const sezzleOn = pWalletOn('sezzle') && !pCapWhy(P.sezzle) && SEZZLE_CCY.indexOf(ccy) >= 0 && !ruledOut.sezzle;
+    const shopPayOn = pWalletOn('shoppay') && !pCapWhy(P.shopPay) && !ruledOut.shoppay;
     // Klarna through the card account only shows inside Klarna coverage and defers to a direct Klarna account.
     // Amazon Pay through the card account steps aside wherever the own Amazon Pay account shows.
     const fromAcct = a ? pExpressFor(a) : [];
-    const express = fromAcct.filter((id) => (id !== 'klarna' || (klarnaHere && !k.directConnected)) && (id !== 'amazonpay' || !amazonOption));
+    // A country limit on the own Amazon Pay account also hides the card account's Amazon Pay there.
+    const express = fromAcct.filter((id) => (id !== 'klarna' || (klarnaHere && !k.directConnected)) && (id !== 'amazonpay' || (!amazonOption && !ruledOut.amazonpay)));
     return {
-      r, a, ccy, express, ledger,
+      r, a, ccy, express, ledger, ruledOut,
+      amazonRuled: !!ruledOut.amazonpay && fromAcct.indexOf('amazonpay') >= 0,
       amazonDeferred: amazonOption && fromAcct.indexOf('amazonpay') >= 0,
       underCard: a ? pUnderCard(a) : [],
-      hasPaypal: pp.connected && !pCapWhy(pp),
-      venmoOn: pp.connected && !pCapWhy(pp) && (pp.capabilities || {}).venmo === 'enabled' && country === 'United States',
+      hasPaypal: pp.connected && !pCapWhy(pp) && !ruledOut.paypal,
+      venmoOn: pp.connected && !pCapWhy(pp) && !ruledOut.paypal && (pp.capabilities || {}).venmo === 'enabled' && country === 'United States',
       klarnaDirect, klarnaHere, klarnaCcyBlocked,
       qr: q && !q.why ? q : null,
       qrSkipped: q && q.why ? q : null,
@@ -4858,12 +4945,20 @@
       const w = pWalletAcct(key);
       lines.push('<p>' + esc(pWhySentence(w) + ' ' + pL(w.name + ' is hidden.', w.name + ' 暂不展示。')) + '</p>');
     });
-    if (P.klarna.directConnected && !capped('klarna_direct')) {
+    // Hidden by the merchant's own country setting. When a cap also applies, the cap line above is enough.
+    ['paypal', 'shoppay', 'klarna_direct', 'amazonpay', 'sezzle'].forEach((key) => {
+      if (capped(key) || !s.ruledOut[key]) return;
+      const n = PAY_WALLET[key].name;
+      const inEn = /^(United |Netherlands|Philippines|Czech Republic)/.test(country) ? 'the ' + country : country;
+      add(n + ' is hidden for buyers in ' + inEn + ' by your country setting.' + (key === 'amazonpay' && s.amazonRuled ? ' Amazon Pay from ' + a.name + ' is hidden too.' : ''),
+        '按你的国家设置，' + pCountry(country) + '的买家看不到 ' + n + '。' + (key === 'amazonpay' && s.amazonRuled ? a.name + ' 的 Amazon Pay 也一起隐藏。' : ''));
+    });
+    if (P.klarna.directConnected && !capped('klarna_direct') && !s.ruledOut.klarna_direct) {
       if (!s.klarnaHere) add(pCountry(country) + ' is outside Klarna coverage.', pCountry(country) + '不在 Klarna 覆盖范围。');
       else if (s.klarnaCcyBlocked) add('Your Klarna account doesn\'t list ' + s.ccy + ', so Klarna is hidden.', '你的 Klarna 账户没有勾选 ' + s.ccy + '，Klarna 暂不展示。');
     }
-    if (pWalletOn('sezzle') && !capped('sezzle') && !s.sezzleOn) add('Sezzle shows only on USD and CAD orders.', 'Sezzle 只在 USD 和 CAD 订单出现。');
-    if (pWalletOn('amazonpay') && !capped('amazonpay')) {
+    if (pWalletOn('sezzle') && !capped('sezzle') && !s.ruledOut.sezzle && !s.sezzleOn) add('Sezzle shows only on USD and CAD orders.', 'Sezzle 只在 USD 和 CAD 订单出现。');
+    if (pWalletOn('amazonpay') && !capped('amazonpay') && !s.ruledOut.amazonpay) {
       const region = AMAZON_REGION[P.amazonPay.region] || AMAZON_REGION.na;
       if (!s.amazonOption) add('Your ' + region[0] + ' Amazon Pay account can\'t charge ' + s.ccy + ', so Amazon Pay is hidden.', '你的 Amazon Pay 账户（' + region[1] + '）不能收 ' + s.ccy + '，Amazon Pay 暂不展示。');
       else if (!s.amazonBuyNow) add('Amazon Pay Buy Now stays in ' + s.ledger + ', so only Amazon Pay under Cards shows. Buyers pay with Visa or Mastercard.', 'Amazon Pay 的 Buy Now 只收 ' + s.ledger + '，这里只出现卡选项下方的 Amazon Pay，买家只能用 Visa 或 Mastercard 付。');
@@ -5073,7 +5168,7 @@
   // ---------------------------------------------------------------------------
   function pDisconnectWallet(key) {
     const w = PAY_WALLET[key]; const hd = w && w.holder();
-    if (hd) hd[w.flag || 'connected'] = false;
+    if (hd) { hd[w.flag || 'connected'] = false; delete hd.countryRule; }   // reconnecting starts from All countries
     pPruneRoutes();
   }
   // "<Provider> supported currencies": chips plus a search box. Empty means not limited.
@@ -5153,6 +5248,10 @@
     const draft = {
       qrMethods: account ? (account.qrMethods || []).slice() : [], domainFile: account ? account.domainFile : '',
       currencies: ((holder && holder.currencies) || []).slice(),
+      rule: (() => {
+        const r = pRule(holder);
+        return { mode: r ? r.mode : 'all', countries: r ? r.countries.slice() : [], q: '' };
+      })(),
     };
     const spec = PAY_FORMS[key] || { fields: [{ k: 'k1', label: 'API key' }, { k: 'k2', label: 'Secret' }] };
     let body = '';
@@ -5202,6 +5301,19 @@
     if (spec.afterFile) body += spec.afterFile.map(fieldHtml).join('');
     if (spec.currencies) body += pCcyField(spec.currencies);
     body += pCapFields(holder);
+    // Independent methods can be limited by buyer country. Card accounts use country overrides instead.
+    if (wallet) {
+      const RULE_NOTE = {
+        paypal: ['Applies to the PayPal button and Venmo. Card payments through PayPal follow card routing; to move them in these countries, add a country override.',
+          '作用于 PayPal 按钮和 Venmo。经 PayPal 处理的银行卡按银行卡分配走；要让这些国家的银行卡也不走 PayPal，请添加国家例外。'],
+        klarna_direct: ['Klarna still shows only in the countries it covers. This can narrow that list, not extend it.',
+          'Klarna 仍只在它覆盖的国家出现。这里只能在覆盖范围内再收窄，不能扩大。'],
+        amazonpay: ['Applies to Buy Now and Amazon Pay under the card option. Amazon Pay from the card account (Stripe) is hidden in the same countries.',
+          '作用于 Buy Now 和卡选项下方的 Amazon Pay。银行卡账户（Stripe）的 Amazon Pay 在这些国家同样隐藏。'],
+      };
+      const note = RULE_NOTE[key] || ['Buyers outside these settings don\'t see ' + name + ' at checkout.', '不符合这里设置的买家，结账时看不到 ' + name + '。'];
+      body += pRuleField(pL(note[0], note[1]));
+    }
     body += '<div data-webhook-slot>' + pWebhookNote(key, connected, account) + '</div>';
     if (!spec.noMode) body += pModeFields(holder ? holder.mode : 'live', spec.modeHint ? { en: spec.modeHint, zh: spec.modeHintZh } : null);
 
@@ -5273,6 +5385,7 @@
         });
         const caps = pReadCaps(m);
         if (!caps) { okAll = false; if (!firstBad) firstBad = m.querySelector('[data-cap][style*="var(--err)"]'); }
+        if (ruleCheck && !ruleCheck()) { okAll = false; if (!firstBad) firstBad = m.querySelector('[data-cr-q]'); }
         if (!okAll) { if (firstBad) firstBad.focus(); return; }   // 校验不过不关闭
         // Stripe and Shop Pay have no Mode field: keep what the account already has.
         const modeEl = m.querySelector('[data-payment-mode]:checked');
@@ -5299,6 +5412,7 @@
         } else {
           holder.mode = mode; holder.dailyCap = caps.dailyCap; holder.cap = caps.cap;
           if (spec.currencies) holder.currencies = draft.currencies.slice();
+          holder.countryRule = draft.rule.mode === 'all' ? { mode: 'all', countries: [] } : { mode: draft.rule.mode, countries: draft.rule.countries.slice() };
           Object.assign(holder, picked);
           if (holder.todayVolume == null) holder.todayVolume = 0;
           if (holder.monthVolume == null) holder.monthVolume = 0;
@@ -5327,6 +5441,8 @@
       },
       onExtra: (m, close) => cancelConnection(m, close),
     });
+    if (wallet) dlg.m.classList.add('rt-modal');
+    const ruleCheck = wallet ? pBindRule(dlg.m, draft) : null;
     // 输入即清除该字段错误；文件选择仅更新原型展示
     dlg.m.querySelectorAll('[data-pf], [data-acct-name]').forEach((inp) => inp.oninput = () => { const err = dlg.m.querySelector('[data-perr="' + (inp.dataset.pf || 'acctname') + '"]'); if (err) err.textContent = ''; inp.style.borderColor = ''; });
     pBindCcy(dlg.m, draft);
@@ -5377,7 +5493,7 @@
     body += '<div class="muted i18n-skip" style="font-size:12.5px;margin-top:10px;line-height:1.55">' + esc(pL('Renewals and upsells already on this account can\'t be charged after you cancel.', '取消后，已在这个账户上的续费和追加扣款将无法扣款。')) + '</div>';
     modal({ title: pL('Cancel this connection?', '取消这个连接？'), width: 480, danger: true, okText: pL('Cancel connection', '取消连接'), body,
       onOk: (m, close) => {
-        if (isPaypal) D.payments.paypal.connected = false;
+        if (isPaypal) { D.payments.paypal.connected = false; delete D.payments.paypal.countryRule; }
         D.payments.accounts = D.payments.accounts.filter((x) => x.id !== acct.id);
         if (D.payments.localQr.accountId === acct.id) D.payments.localQr.accountId = '';
         pPruneRoutes();
@@ -5574,6 +5690,8 @@
     '.payv2 .syncline{font-size:12px;color:var(--ink-muted);padding-top:12px;border-top:1px solid var(--hair);display:flex;gap:8px;flex-wrap:wrap;align-items:center}' +
     '.payv2 .imeth{display:flex;align-items:center;gap:13px;padding:15px 16px;margin-bottom:12px}' +
     '.payv2 .paypal-method{display:block}.payv2 .imeth-head{display:flex;align-items:center;gap:13px}' +
+    // A method limited by buyer country: one quiet line under its header.
+    '.payv2 .imeth-cr{display:flex;gap:8px;align-items:baseline;margin-top:10px;padding-top:10px;border-top:1px solid var(--hair);font-size:12.5px;line-height:1.5;color:var(--ink)}.payv2 .imeth-cr .k{color:var(--ink-muted);flex:none}' +
     '.payv2 .imeth .lg{height:24px;display:flex;align-items:center}.payv2 .imeth .lg img{height:24px}' +
     '.payv2 .imeth .lg:has(.shop-pay-mark){height:auto}.payv2 .shop-pay-mark{height:26px;width:auto;display:block}' +
     '.modal .ccy-box{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:36px;padding:4px 8px;border:1px solid var(--ctl);border-radius:8px;background:#fff;cursor:text}' +

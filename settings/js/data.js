@@ -7848,7 +7848,7 @@ window.DATA_SETTINGS = {
 // The shell resolves SITE.store before this file loads; switching stores reloads the page.
 //   Wren Supply     Stripe only, the usual first setup; PayPal not connected yet
 //   Plover Studio   Two card accounts: PayPal → Airwallex; Venmo off
-//   Bramble Market  Airwallex → Mollie; Klarna limited to EUR / GBP; Amazon Pay Europe
+//   Bramble Market  Airwallex → Mollie; Klarna limited to EUR / GBP; Amazon Pay Europe; PayPal button hidden in Germany and Austria
 //   Lavender Labs   Full setup: two Stripe accounts, overrides, split, Tazapay QR
 //   Aura Living     Still testing: NMI and PayPal in sandbox, so buyers see nothing
 //   Northline Goods Stripe (monthly cap) → Adyen (daily cap) → Checkout.com (no EUR) → PayPal
@@ -7921,7 +7921,8 @@ window.DATA_SETTINGS = {
           acct('acc_mollie', 'mollie', 'Mollie'),
         ];
         p.routing.default = route('priority', ['acc_airwallex', 'acc_mollie', 'paypal_cards']);
-        p.paypal = paypal();
+        // The PayPal button is hidden in Germany and Austria; PayPal stays the last card backup there.
+        p.paypal = paypal({ countryRule: { mode: 'except', countries: ['Germany', 'Austria'] } });
         p.klarna = { directConnected: true, directOn: true, mode: 'live', region: 'eu', currencies: ['EUR', 'GBP'] };
         p.amazonPay = { connected: true, region: 'eu', mode: 'live' };
       });
