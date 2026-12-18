@@ -3983,7 +3983,7 @@
     cards: payImg('visa.svg', 20) + payImg('mastercard.svg', 20) + payImg('amex.svg', 20) + payImg('unionpay.svg', 20),
     applepay: payImg('applepay.svg'), googlepay: payImg('googlepay.svg'), link: payImg('link.svg'),
     amazonpay: payImg('amazonpay.svg?v=20260723amazonpayicon1', 18, 'amazon-pay-icon'), klarna: payImg('klarna.svg'), paypal: payImg('paypal-logo.svg', 16),
-    sezzle: payImg('sezzle.svg', 18),
+    sezzle: payImg('sezzle.svg?v=20261218fit', 18),
   };
   // 各处理方「我们采用的集成方式」下 Express 块实际能出的方式（均已查官方文档核实 2026-06，见 PRD §5.2）。
   // PayPal 的 Cards、Apple Pay、Google Pay 共用同一个收款账户；具体钱包仍由资格条件决定。
@@ -3993,7 +3993,7 @@
   const PAY_EXPRESS = {
     stripe: ['applepay', 'googlepay', 'link', 'klarna', 'amazonpay'], airwallex: ['applepay', 'googlepay'],
     paypal_cards: ['applepay', 'googlepay'], adyen: ['applepay', 'googlepay'], checkout: ['applepay', 'googlepay'], mollie: ['applepay'], nmi: [], braintree: ['applepay', 'googlepay'],
-    worldpay: [], nuvei: ['applepay', 'googlepay'], antom: [], useepay: ['applepay'], oceanpay: [],
+    antom: [], oceanpay: [],
     tazapay: [], square: ['applepay', 'googlepay'], poynt: ['applepay', 'googlepay'], whop: [],
   };
   // 显示在银行卡下方、不进 Express Checkout 的钱包。
@@ -4015,10 +4015,7 @@
     braintree: 'https://www.braintreegateway.com/login',
     paypal: 'https://developer.paypal.com/dashboard',
     paypal_cards: 'https://developer.paypal.com/dashboard',
-    worldpay: 'https://dashboard.worldpay.com/',
-    nuvei: 'https://cpanel.nuvei.com/',
     antom: 'https://dashboard.antom.com/',
-    useepay: 'https://merchants.useepay.com/',
     oceanpay: 'https://accounts.oceanpayment.com/',
     square: 'https://app.squareup.com/dashboard/',
     tazapay: 'https://dashboard.tazapay.com/signin',
@@ -4088,30 +4085,11 @@
       { k: 'uid', label: 'Username', msg: 'Please enter Username' },
       { k: 'pwd', label: 'Password', msg: 'Please enter Password' },
     ], currencies: 'Klarna' },
-    worldpay: { desc: 'Allows users to pay with card. Apple Pay and Google Pay are not available with this connection.',
-      fields: [
-        { k: 'user', label: 'Username', msg: 'Please enter Username' },
-        { k: 'pwd', label: 'Password', msg: 'Please enter Password' },
-        { k: 'entity', label: 'Merchant entity', msg: 'Please enter Merchant entity' },
-        { k: 'ckid', label: 'Checkout ID', msg: 'Please enter Checkout ID' },
-      ] },
-    nuvei: { desc: 'Allows users to pay with card, Apple Pay, and Google Pay.',
-      fields: [
-        { k: 'mid', label: 'Merchant ID', msg: 'Please enter Merchant ID' },
-        { k: 'site', label: 'Merchant Site ID', msg: 'Please enter Merchant Site ID' },
-        { k: 'sec', label: 'Secret key', msg: 'Please enter Secret key' },
-      ] },
     antom: { desc: 'Allows users to pay with card. Alipay and other wallets from this same account appear by buyer country.',
       fields: [
         { k: 'cid', label: 'Client ID', msg: 'Please enter Client ID' },
         { k: 'priv', label: 'Merchant private key', msg: 'Please enter Merchant private key' },
         { k: 'pub', label: 'Antom public key', msg: 'Please enter Antom public key' },
-      ] },
-    useepay: { desc: 'Allows users to pay with card and Apple Pay. Google Pay is not available.',
-      fields: [
-        { k: 'mid', label: 'Merchant ID', msg: 'Please enter Merchant ID' },
-        { k: 'app', label: 'App ID', msg: 'Please enter App ID' },
-        { k: 'sec', label: 'Secret key', msg: 'Please enter Secret key' },
       ] },
     oceanpay: { desc: 'Allows users to pay with card and Google Pay. Google Pay appears under Cards and supports subscriptions and additional charges. Apple Pay is not integrated.',
       fields: [
@@ -4207,8 +4185,8 @@
     return (PAY_UNDER_CARD[processor.key] || []).slice();
   }
   // PayPal reuses the connected PayPal account for Card Fields and eligible Express wallets.
-  // Chip order follows live admin. Keys not in this list (Worldpay, Nuvei, Antom, UseePay)
-  // sort after Whop, which is the last chip on the live row.
+  // Chip order follows live admin. Keys not in this list (Antom) sort after Whop,
+  // which is the last chip on the live row.
   const PAY_CHIP_ORDER = ['airwallex', 'stripe', 'paypal_cards', 'adyen', 'checkout', 'nmi', 'braintree', 'mollie', 'oceanpay', 'tazapay', 'square', 'poynt', 'whop'];
   function pL(en, zh) { return (window.I18N && window.I18N.lang === 'zh') ? zh : en; }
   function pModeLocale(en, zh) { return pL(en, zh); }
@@ -4541,17 +4519,11 @@
             ? 'Apple Pay and Google Pay are not shown in Express Checkout. They appear under Cards and do not support subscriptions or additional charges.'
             : (fixedAddress
               ? 'Apple Pay and Google Pay are not shown in Express Checkout. They appear under Cards.'
-              : (a.key === 'worldpay'
-                ? 'Worldpay card checkout supports cards only. Apple Pay and Google Pay are not available.'
-                : (a.key === 'useepay'
-                  ? 'Apple Pay appears when the UseePay account, checkout domain, and buyer device are eligible. Google Pay is not available.'
-                  : (a.key === 'nuvei'
-                    ? 'Apple Pay and Google Pay. Local methods such as iDEAL are not offered.'
-                    : (antom
-                      ? 'Apple Pay and Google Pay are not part of this connection.'
-                      : (cardOnly
-                        ? 'This processor supports card payments only. Apple Pay and Google Pay are not available.'
-                        : 'Auto-rendered by buyer environment')))))))));
+              : (antom
+                ? 'Apple Pay and Google Pay are not part of this connection.'
+                : (cardOnly
+                  ? 'This processor supports card payments only. Apple Pay and Google Pay are not available.'
+                  : 'Auto-rendered by buyer environment'))))));
     const underRow = fixedAddress
       ? '<div class="slot-row"><span class="ic">' + under.map((id) => PAY_ICON[id]).join(' ') + '</span><div class="bd"><span class="lbl">Under Cards</span><span class="meta">' + underMeta + '</span></div></div>'
       : '';
@@ -4627,7 +4599,7 @@
         body += '<div class="rt-row"><div class="bd"><div class="rt-k">' + T('When ' + a.name + ' can\'t take a new checkout', '当 ' + a.name + ' 接不了新结账时') + '</div><div class="rt-v">' +
           (backups.length
             ? pRouteSummary({ mode: 'priority', members: pRouteMembers(R.default).slice(1) })
-            : '<span class="rt-warn">' + T('No backup. Buyers can\'t pay by card until ' + a.name + ' can take new checkouts again.', '没有备用账户。' + a.name + ' 恢复收款前，买家无法用银行卡付款。') + '</span>') +
+            : '<span class="rt-warn">' + T('No backup. Buyers can\'t pay by card.', '没有备用账户，买家无法用银行卡付款。') + '</span>') +
           '</div></div><button class="set-prim" data-rt-edit="default">' + (backups.length ? T('Edit', '编辑') : T('Add backup', '添加备用账户')) + '</button></div>';
       }
     }
@@ -4696,7 +4668,7 @@
         : '';
       html += row('amazonpay', payImg('amazonpay.svg?v=20260723amazonpayicon1', 26), 'Amazon Pay · own merchant account', 'Independent wallet · Buy Now in Express checkout and Amazon Pay under the card option', note);
     }
-    html += row('sezzle', payImg('sezzle.svg', 20), 'Sezzle · own merchant account', 'Buy now, pay later · Sezzle button in Express checkout (USD / CAD orders)');
+    html += row('sezzle', payImg('sezzle.svg?v=20261218fit', 20), 'Sezzle · own merchant account', 'Buy now, pay later · Sezzle button in Express checkout (USD / CAD orders)');
     {
       const list = pQrAccounts();
       const q = pQrAccount();
@@ -4799,7 +4771,7 @@
     if (s.hasPaypal) tiles.push(tile('pp', payImg('paypal-logo.svg', 16)));
     if (s.venmoOn) tiles.push(tile('venmo', '<i>venmo</i>'));
     if (s.amazonBuyNow) tiles.push(tile('amz', payImg('amazonpay-mark.svg', 17)));
-    if (s.sezzleOn) tiles.push(tile('sz', payImg('sezzle.svg', 15)));
+    if (s.sezzleOn) tiles.push(tile('sz', payImg('sezzle.svg?v=20261218fit', 15)));
     if (wallets.length) {
       const w = wallets.map((id) => (WALLET[id] ? WALLET[id]() : '')).join('');
       // Stripe draws its wallets in one Express Checkout Element that spans the row.
@@ -4811,7 +4783,7 @@
     if (tiles.length) html += '<div class="ckx-exh">Express checkout</div><div class="ckx-ex">' + tiles.join('') + '</div>' + (methods.length ? '<div class="ckx-or">OR</div>' : '');
     if (methods.length) {
       const brands = a && a.key !== 'airwallex' && a.key !== 'checkout'
-        ? '<span class="ckx-brands">' + ['visa.svg', 'mastercard.svg', 'diners.svg', 'amex.svg'].map((f) => '<span>' + payImg(f, 13) + '</span>').join('') + '</span>'
+        ? '<span class="ckx-brands">' + ['visa.svg', 'mastercard.svg', 'diners.svg', 'amex.svg'].map((f) => payImg(f, 18)).join('') + '</span>'
         : '';
       const qrApp = s.qr ? s.qr.label.replace(/\s*\(.*\)$/, '') : '';
       const detail = (id) => {
@@ -4922,10 +4894,7 @@
   const PAY_SWITCH_IMPACT = {
     paypal_cards: 'Cards will move to PayPal. Apple Pay and Google Pay will appear only after the PayPal account, checkout domain, and buyer environment are eligible. Google Pay is hidden automatically when the checkout includes a subscription product.',
     nmi: 'Apple Pay and Google Pay appear under Cards. They do not support subscriptions or additional charges. PayPal Wallet and Klarna are not affected.',
-    worldpay: 'Apple Pay and Google Pay will no longer appear. Buyers can still pay by card through Worldpay. PayPal Wallet and Klarna are not affected.',
-    nuvei: 'Apple Pay and Google Pay appear when the Nuvei account and the buyer\'s device are eligible. Local methods such as iDEAL are not offered.',
     antom: 'Cards move to Antom. Alipay and other wallets from this account appear by buyer country. Apple Pay and Google Pay from the previous processor no longer appear.',
-    useepay: 'Apple Pay appears when the UseePay account, checkout domain, and buyer device are eligible. Google Pay is not available.',
     oceanpay: 'Google Pay appears under Cards and supports subscriptions and additional charges. Apple Pay is not integrated. PayPal Wallet and Klarna are not affected.',
     tazapay: 'Apple Pay and Google Pay will no longer appear. Tazapay is hidden on subscription checkouts and does not support post-purchase one-click charges. Local QR payments are set under Independent payment methods.',
     square: 'Apple Pay and Google Pay appear in Express Checkout. They are hidden on subscription checkouts and don\'t support post-purchase one-click charges. PayPal Wallet and Klarna are not affected.',
@@ -5646,7 +5615,8 @@
     '.payv2 .ckx-list .m.sel>.hd::after{content:"";position:absolute;inset:-1px;border:1px solid #121927;pointer-events:none}.payv2 .ckx-list .m.sel:first-child>.hd::after{border-radius:8px 8px 0 0}' +
     '.payv2 .ckx-list .hd strong{flex:1;font-size:12.5px;font-weight:700;color:#000}' +
     '.payv2 .ckx-radio{width:15px;height:15px;border:2px solid #d0d5dd;border-radius:50%;background:#fff;flex:none;box-sizing:border-box}.payv2 .ckx-list .m.sel .ckx-radio{border-color:#121927;background:radial-gradient(circle,#fff 0 2.5px,#121927 3px)}' +
-    '.payv2 .ckx-brands{display:flex;gap:4px}.payv2 .ckx-brands span{width:28px;height:18px;border:1px solid #e0e1e3;border-radius:3px;background:#fff;display:grid;place-items:center}.payv2 .ckx-brands img{max-width:22px;max-height:12px}' +
+    // The card SVGs carry their own white card and grey frame, so no box around them (that drew a second border).
+    '.payv2 .ckx-brands{display:flex;align-items:center;gap:4px}.payv2 .ckx-brands img{display:block;height:18px;width:auto}' +
     '.payv2 .ckx-dt{padding:4px 12px 12px}.payv2 .ckx-f label{display:block;font-size:11.5px;color:#000;margin:6px 0 4px}' +
     '.payv2 .ckx-in{height:32px;border:1px solid #d9d9d9;border-radius:8px;background:#fff;color:#707070;font-size:11.5px;display:flex;align-items:center;padding:0 10px}' +
     '.payv2 .ckx-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}' +

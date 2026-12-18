@@ -7234,10 +7234,7 @@ window.DATA_SETTINGS = {
       // Whop 是线上卡处理方的最后一个（对齐测试环境 2026-12-18）。
       { key: 'whop',      name: 'Whop',         connected: false, mode: 'live' }, // Apple Pay / Google Pay rendered by Whop; subscriptions + post-purchase use the saved method
       // Prototype-only processors stay after Whop.
-      { key: 'worldpay',  name: 'Worldpay',     connected: false, mode: 'live' }, // Access Checkout SDK: cards only
-      { key: 'nuvei',     name: 'Nuvei',        connected: false, mode: 'live' }, // Web SDK cards + Apple Pay + Google Pay; no local APMs
       { key: 'antom',     name: 'Antom',        connected: false, mode: 'live' }, // Cards plus wallets from the same account
-      { key: 'useepay',   name: 'UseePay',      connected: false, mode: 'live' }, // Cards + Apple Pay
     ],
     // PayPal 账户只连一次：Wallet、Cards、Apple Pay、Google Pay 共享同一收款账户。
     // 具体钱包是否展示由账户能力、Checkout 域名状态和买家环境共同决定。
@@ -7857,9 +7854,9 @@ window.DATA_SETTINGS = {
 //   Northline Goods Stripe (monthly cap) → Adyen (daily cap) → Checkout.com (no EUR) → PayPal
 //   Hey June        Default split 50 / 30 / 20; Klarna North America, Sezzle, Shop Pay
 //   Kiln Coffee     Whop → Oceanpayment, wallets under the card; Sezzle at its cap
-//   Marlow Supply   Square with no backup; Nuvei connected but unused
+//   Marlow Supply   Square with no backup; Poynt connected but unused
 //   Folast Studio   Country overrides incl. one that falls back; two Tazapay accounts
-//   Linden Goods    Worldpay → Tazapay → PayPal, all at their caps; Tazapay QR hidden; Amazon Pay Japan
+//   Linden Goods    Braintree → Tazapay → PayPal, all at their caps; Tazapay QR hidden; Amazon Pay Japan
 //   Maple Goods     Nothing connected yet
 (function () {
   var S = window.DATA_SETTINGS;
@@ -7983,7 +7980,7 @@ window.DATA_SETTINGS = {
         p.cardProcessor = 'square';
         p.accounts = [
           acct('acc_square', 'square', 'Square'),
-          acct('acc_nuvei', 'nuvei', 'Nuvei'),
+          acct('acc_poynt', 'poynt', 'Poynt'),
         ];
         p.routing.default = route('priority', ['acc_square']);
         p.amazonPay = { connected: true, region: 'na', mode: 'live' };
@@ -8014,12 +8011,12 @@ window.DATA_SETTINGS = {
     },
     'Linden Goods': function () {
       return setup('United States', function (p) {
-        p.cardProcessor = 'worldpay';
+        p.cardProcessor = 'braintree';
         p.accounts = [
-          acct('acc_worldpay', 'worldpay', 'Worldpay', { dailyCap: 2000, todayVolume: 2000 }),
+          acct('acc_braintree', 'braintree', 'Braintree', { dailyCap: 2000, todayVolume: 2000 }),
           acct('acc_tazapay', 'tazapay', 'Tazapay', { cap: 15000, monthVolume: 15000, qrMethods: ['paynow', 'promptpay'] }),
         ];
-        p.routing.default = route('priority', ['acc_worldpay', 'acc_tazapay', 'paypal_cards']);
+        p.routing.default = route('priority', ['acc_braintree', 'acc_tazapay', 'paypal_cards']);
         p.localQr = { accountId: 'acc_tazapay' };
         // PayPal's cap covers its cards, Apple Pay, Google Pay, wallet and Venmo alike.
         p.paypal = paypal({ dailyCap: 3000, todayVolume: 3000 });
