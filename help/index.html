@@ -56,6 +56,11 @@
     .guide-md code,.guide-section code{padding:1px 5px;border-radius:4px;background:#edf2f8;color:#24344c;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
     .guide-code{overflow:auto;margin:14px 0;padding:14px 16px;border-radius:8px;background:#0f1728;color:#e8eef7;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
     .guide-code code{padding:0;background:transparent;color:inherit;font:inherit}
+    .guide-codebox{margin:14px 0}
+    .guide-codebox .guide-code{margin:0;border-radius:0 0 8px 8px;white-space:pre}
+    .guide-codehead{display:flex;align-items:center;justify-content:space-between;padding:6px 10px 6px 16px;border-radius:8px 8px 0 0;background:#1b2538;color:#a9b6cc;font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    .guide-codehead button{height:24px;padding:0 9px;border:1px solid #3a4763;border-radius:6px;background:transparent;color:#e8eef7;font:600 11.5px/1 inherit;cursor:pointer}
+    .guide-codehead button.is-done{border-color:#2f9e6a;color:#7ee2ad}
     .guide-table{width:100%;margin:14px 0;border-collapse:collapse;font-size:13.5px;line-height:1.5}
     .guide-table th,.guide-table td{padding:8px 10px;border:1px solid #e3e9f1;text-align:left;vertical-align:top}
     .guide-table th{background:#f6f8fb}
@@ -503,6 +508,59 @@
     .guide-payindep strong{display:block;color:#182238;font-size:13px}
     .guide-payindep small{display:block;margin-top:2px;color:#718096;font-size:12px}
     .guide-payindep em{font-style:normal;color:#0066e6;font-size:12.5px;font-weight:700}
+    .guide-paylinks{display:grid;gap:14px;margin-top:14px}
+    .guide-paylinks-group>b{display:block;color:#182238;font-size:13.5px}
+    .guide-paylinks-group>small{display:block;margin:2px 0 8px;color:#718096;font-size:12px}
+    .guide-paylinks-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+    .guide-paylink{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border:1px solid #e0e5ef;border-radius:10px;background:#fff;color:#182238;font-size:13px;font-weight:600;text-decoration:none}
+    .guide-paylink:hover{border-color:#9ec0f5;background:#f6faff}
+    .guide-paylink{justify-content:space-between}
+    .guide-paylink img{flex:none;width:auto;height:20px;max-width:120px;object-fit:contain}
+    .guide-paylink i{color:#0066e6;font-style:normal}
+    .guide-shopmark.is-lg{height:22px;gap:3px;padding:0 8px}
+    .guide-shopmark b{font-weight:600}
+    .guide-stripe{width:min(100%,640px);border:1px solid #e0e5ef;border-radius:12px;background:#fff;box-shadow:0 10px 28px rgba(24,35,63,.08);overflow:hidden;text-align:left;font-size:12px;color:#30313d}
+    .guide-stripe-bar{display:flex;align-items:center;gap:10px;padding:7px 10px;background:#0a2540;color:#fff}
+    .guide-stripe-bar b{font-size:12px}
+    .guide-stripe-bar span{flex:1;min-width:0;color:#c9d3e0;font-size:11px;text-align:center}
+    .guide-stripe-bar em{flex:none;padding:4px 8px;border-radius:6px;background:#635bff;color:#fff;font-style:normal;font-weight:650;font-size:11px}
+    .guide-stripe .is-hot{outline:2px solid #ff5a3c;outline-offset:2px}
+    .guide-stripe-body{display:grid;grid-template-columns:130px minmax(0,1fr);min-height:170px}
+    .guide-stripe-nav{display:flex;flex-direction:column;gap:2px;padding:12px 8px;border-right:1px solid #ebeef1}
+    .guide-stripe-nav i{padding:4px 6px;border-radius:5px;font-style:normal;color:#414552}
+    .guide-stripe-nav .is-dev{margin-top:auto;font-weight:650}
+    .guide-stripe-menu{display:flex;flex-direction:column;gap:1px;margin-top:auto;padding:5px;border:1px solid #ebeef1;border-radius:8px;box-shadow:0 6px 16px rgba(0,0,0,.08)}
+    .guide-stripe-menu + .is-dev{margin-top:8px}
+    .guide-stripe-main{padding:14px 16px}
+    .guide-stripe-main>strong{display:block;margin-bottom:10px;font-size:16px}
+    .guide-stripe-line{height:8px;margin-top:10px;border-radius:4px;background:#eef0f3}
+    .guide-stripe-line.is-short{width:60%}
+    .guide-stripe-tabs{display:flex;gap:14px;margin-bottom:12px;border-bottom:1px solid #ebeef1}
+    .guide-stripe-tabs b{padding-bottom:6px;border-bottom:2px solid #635bff;color:#635bff}
+    .guide-stripe-tabs span{color:#687385}
+    .guide-stripe-card{padding:10px 12px;border:1px solid #ebeef1;border-radius:8px}
+    .guide-stripe-card>b{display:block;margin-bottom:6px;font-size:13px}
+    .guide-stripe-key{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px;padding:7px 0;border-top:1px solid #f0f2f5}
+    .guide-stripe-key code{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#414552}
+    @media(max-width:560px){.guide-stripe-body{grid-template-columns:96px minmax(0,1fr)}.guide-stripe-bar span{display:none}.guide-stripe-key{grid-template-columns:1fr}}
+    .guide-shopmark{display:inline-flex;align-items:center;justify-content:center;flex:none;height:20px;padding:0 7px;border-radius:5px;background:#5a31f4;color:#fff;font-size:12px;font-weight:800;letter-spacing:-.2px}
+    .guide-spa{width:min(100%,600px);padding:16px;border:1px solid #e0e5ef;border-radius:12px;background:#f6f6f7;box-shadow:0 10px 28px rgba(24,35,63,.08);text-align:left}
+    .guide-spa-h{display:flex;align-items:center;gap:8px;margin:0 0 12px;color:#1a1a1a;font-size:14px;font-weight:700}
+    .guide-spa-card{margin-top:10px;padding:14px;border:1px solid #e3e3e3;border-radius:12px;background:#fff}
+    .guide-spa-card.is-focus{border-color:#0066e6;box-shadow:0 0 0 3px rgba(0,102,230,.14)}
+    .guide-spa-card>b{display:block;color:#1a1a1a;font-size:13.5px}
+    .guide-spa-card>p{margin:3px 0 10px;color:#616161;font-size:12px;line-height:1.45}
+    .guide-spa-list{border:1px solid #e3e3e3;border-radius:10px;overflow:hidden}
+    .guide-spa-list div{display:flex;align-items:center;gap:8px;padding:9px 12px;border-top:1px solid #ebebeb;color:#303030;font-size:12.5px;word-break:break-all}
+    .guide-spa-list div:first-child{border-top:0}
+    .guide-spa-list i{color:#8a8a8a;font-style:normal}
+    .guide-spa-list .is-add{color:#303030;font-weight:600}
+    .guide-spa-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;border:1px solid #e3e3e3;border-radius:10px}
+    .guide-spa-cred span{display:block;margin-bottom:4px;color:#303030;font-size:12px;font-weight:600}
+    .guide-spa-cred code{display:block;padding:7px 9px;border:1px solid #e3e3e3;border-radius:8px;background:#f7f7f7;color:#616161;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .guide-spa-cred.is-hot code{border-color:#0066e6;background:#f3f8ff}
+    .guide-spa-cred small{display:block;margin-top:4px;color:#8a8a8a;font-size:11px}
+    @media(max-width:560px){.guide-spa-grid{grid-template-columns:1fr}}
     .guide-modal,.guide-dns{width:min(100%,520px);padding:18px 18px 16px;border:1px solid #e0e5ef;border-radius:12px;background:#fff;box-shadow:0 14px 42px rgba(24,35,63,.08);text-align:left}
     .guide-modal-h,.guide-dns-h{color:#182238;font-size:16px;font-weight:750}
     .guide-modal p,.guide-dns p{margin:8px 0 14px;color:#627087;font-size:13px;line-height:1.55}
@@ -570,6 +628,10 @@
           <button class="tree-link" type="button" data-guide="checkout-domain">Set your checkout domain</button>
           <button class="tree-link" type="button" data-guide="first-flow">Publish your first purchase flow</button>
         </div>
+      </section>
+      <section class="tree-group" data-tree-group>
+        <button class="tree-toggle" type="button" data-tree-toggle aria-expanded="false"><svg class="tree-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Payment services</button>
+        <div class="tree-children" data-payment-tree hidden></div>
       </section>
       <section class="tree-group" data-tree-group>
         <button class="tree-toggle" type="button" data-tree-toggle aria-expanded="true"><svg class="tree-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Purchase flows</button>
@@ -656,11 +718,11 @@
   </div>
   <footer class="help-footer"><span>BestCheckout Help Center</span> &nbsp;·&nbsp; <a href="../?rev=20260824webpnav1#/landing">BestCheckout website</a> &nbsp;·&nbsp; <a href="../app/#/home">Merchant account</a></footer>
 
-  <script src="zh.js?v=20261216-dynamic1"></script>
-  <script src="nl.js?v=20261216-dynamic1"></script>
-  <script src="fr.js?v=20261216-dynamic1"></script>
-  <script src="vi.js?v=20261216-dynamic1"></script>
-  <script src="dynamic-guides.js?v=20261216-dynamic1"></script>
+  <script src="zh.js?v=20261218-mcp1"></script>
+  <script src="nl.js?v=20261218-mcp1"></script>
+  <script src="fr.js?v=20261218-mcp1"></script>
+  <script src="vi.js?v=20261218-mcp1"></script>
+  <script src="dynamic-guides.js?v=20261218-mcp1"></script>
   <script>
     (function () {
       'use strict';
@@ -839,7 +901,7 @@
               ['Staff','Create a staff account with email, name, and role. The account is Active or Inactive. There is no invite code.']
             ]],
             ['AI & MCP','One connection address. Claude Code, Codex, Cursor, and Gemini CLI also use an access token. Claude.ai and ChatGPT on the web sign in to BestCheckout. The assistant can only do what that account can do, and only in the shops you allow.',[
-              ['Connection address','Every tool uses this address: https://mcp.bestcheckout.com.','mock:mcp'],
+              ['Connection address','Every tool uses this address: https://mcp.bestcheckout.com/mcp.','mock:mcp'],
               ['Access token','Claude Code, Codex, Cursor, Gemini CLI, and similar tools paste this token as the Authorization Bearer header. Do not put it in the URL.'],
               ['Claude.ai on the web','There is no BestCheckout app to install. Add a custom connector with the address only.'],
               ['ChatGPT on the web','ChatGPT on the web cannot paste a BestCheckout token. Add an MCP app, then sign in.'],
@@ -863,23 +925,56 @@
         'payment-services': {
           group:'Getting started', title:'Set up payment services', action:'Open payment services', href:'../#/settings/payments',
           summary:'Connect the company that charges the buyer. One card processor is active at a time. PayPal and a direct Klarna account can stay on beside it.',
-          callout:['Checkout charges the account you connect','BestCheckout does not copy Shopify payment credentials. Shoppers pay the company you connect here.'],
+          callout:['Checkout stays on Shopify until payments are ready','We won\u2019t take over the Checkout page until payment settings are configured.'],
           sections:[
-            ['Payment institutions','Connected payment companies: Stripe, PayPal, Klarna, Airwallex, Checkout.com, NMI, Adyen, Braintree, Mollie, and Oceanpayment.',['Only one card processor is active at a time.','PayPal Wallet and a direct Klarna account can run beside the card processor.'],{kind:'paylogos',items:'stripe.svg|Stripe,paypal-logo.svg|PayPal|paypal,klarna.svg|Klarna,airwallex.svg|Airwallex,checkoutcom.svg|Checkout.com,nmi.webp|NMI,adyen.svg|Adyen,braintree.svg|Braintree,mollie.svg|Mollie,oceanpayment.svg|Oceanpayment'}],
+            ['Choose a set-up guide','Open the guide for each company you connect. Connect one card processor. Add independent payment methods if you use them.',[],{kind:'paylinks'}],
+            ['Payment institutions','Connected payment companies: Stripe, PayPal, Klarna, Airwallex, Checkout.com, NMI, Adyen, Braintree, Mollie, and Oceanpayment.',['BestCheckout does not copy Shopify payment credentials. Shoppers pay the company you connect here.','Only one card processor is active at a time.','PayPal Wallet and a direct Klarna account can run beside the card processor.'],{kind:'paylogos',items:'stripe.svg|Stripe,paypal-logo.svg|PayPal|paypal,klarna.svg|Klarna,airwallex.svg|Airwallex,checkoutcom.svg|Checkout.com,nmi.webp|NMI,adyen.svg|Adyen,braintree.svg|Braintree,mollie.svg|Mollie,oceanpayment.svg|Oceanpayment'}],
             ['Payment methods','Payment methods shoppers can use: card, Apple Pay, Google Pay, PayPal, Klarna, Link, Amazon Pay, and more.',['The wallets a buyer sees follow the active processor, the device, and the market.','PayPal can also show Venmo to buyers in the United States when that PayPal account has Venmo enabled.'],{kind:'paylogos',items:'visa.svg|Visa|card,mastercard.svg|Mastercard|card,amex.svg|American Express|card,unionpay.svg|UnionPay|card,applepay.svg|Apple Pay,googlepay.svg|Google Pay,paypal-logo.svg|PayPal|paypal,klarna.svg|Klarna,link.svg|Link,amazonpay.svg|Amazon Pay'}],
-            ['Open Payment services','In BestCheckout, open Payment services. Connect one card processor, then add PayPal or Klarna if you use them.',['The page shows the methods buyers will see.','Switching the card processor changes those methods. PayPal Wallet and Klarna stay as they are.','Use Sandbox for a test payment. Switch to Live before real orders.'],{kind:'paypage',caption:'Example with Stripe active. PayPal and Klarna connect beside it.'}],
-            ['Set up Stripe','Buyers can pay by card, Apple Pay, Google Pay, Link, Amazon Pay, and Klarna where that Stripe account offers it.',['In Payment services, select Stripe, then Connect.','Paste the Publishable Key and Secret Key from the Stripe dashboard.'],{kind:'payform',title:'Connect Stripe account',caption:'The connect window in Payment services.',desc:'Allows users to pay with Card, Apple Pay, Google Pay, Link, Amazon Pay, and Klarna (where available).',fields:['Publishable Key','Secret Key']}],
-            ['Set up Airwallex','Buyers can pay by card, Apple Pay, and Google Pay.',['Paste the App Key and Client ID from Airwallex.','Upload the domain verification ZIP. Only a .zip up to 1 MB is accepted.'],{kind:'payform',title:'Connect Airwallex developer account',caption:'The connect window in Payment services.',desc:'Allows users to pay with Visa, Master Card, American Express, Discover, Diners Club, JCB, Apple Pay, Google Pay',fields:['App Key','Client ID'],file:'Airwallex domain verification file|Upload ZIP|Only .zip files up to 1MB are supported.'}],
-            ['Set up PayPal','PayPal Wallet runs beside the card processor. The same account can also take cards, Apple Pay, and Google Pay when PayPal enables them.',['Paste the Client ID and Secret key, then upload the domain verification file.','Venmo appears for buyers in the United States only when this PayPal account has Venmo enabled.'],{kind:'payform',title:'Connect Paypal developer account',caption:'The connect window in Payment services.',desc:'Allows users to pay with Visa, Master Card, American Express, Discover, Diners Club, JCB, Apple Pay, Google Pay',fields:['Client ID','Secret key'],file:'PayPal domain verification file'}],
-            ['Set up Klarna','A direct Klarna account runs beside the card processor. Checkout uses it so buyers do not see Klarna twice.',['Enter the API username, API password, and region: EU, NA, or OC.'],{kind:'payform',title:'Connect Klarna',caption:'The connect window in Payment services.',fields:['API username (UID)','API password','Region (EU / NA / OC)']}],
-            ['Set up Checkout.com','Buyers can pay by card, Apple Pay, and Google Pay.',['Paste the Secret key, Public key, and Client ID. Processing channel ID is optional.','Upload the domain verification file. OAuth client ID and OAuth client secret are optional.'],{kind:'payform',title:'Connect Checkout.com',caption:'The connect window in Payment services.',fields:['Secret key','Public key','Client ID','Processing channel ID|optional','OAuth client ID|optional','OAuth client secret|optional'],file:'Checkout.com domain verification file'}],
-            ['Set up NMI','Buyers can pay by card. Apple Pay and Google Pay appear under Cards. Those wallets do not support subscriptions or additional charges.',['Paste the Security key and Tokenization key. Webhook secret and Merchant V4 API key are optional.','Upload the NMI domain verification file. After you connect, copy the webhook URL into the NMI dashboard.'],{kind:'payform',title:'Connect NMI',caption:'The connect window in Payment services.',fields:['Security key','Tokenization key','Webhook secret|optional','Merchant V4 API key|optional'],file:'NMI domain verification file',webhook:true}],
-            ['Set up Adyen','Buyers can pay by card, Apple Pay, and Google Pay.',['Paste the API key, Client key, Merchant account, Management API key, and Live URL prefix.','Upload the domain verification file. Google Pay merchant ID is optional.'],{kind:'payform',title:'Connect Adyen',caption:'The connect window in Payment services.',fields:['API key','Client key','Merchant account','Management API key','Live URL prefix','Google Pay merchant ID|optional'],file:'Adyen domain verification file'}],
-            ['Set up Braintree','Buyers can pay by card, Apple Pay, and Google Pay.',['Paste the Public key, Private key, and Merchant ID. Google merchant ID is optional.','Upload the domain verification file. After you connect, copy the webhook URL into the Braintree dashboard.'],{kind:'payform',title:'Connect Braintree',caption:'The connect window in Payment services.',fields:['Public key','Private key','Merchant ID','Google merchant ID|optional'],file:'Braintree domain verification file',webhook:true}],
-            ['Set up Mollie','Buyers can pay by card and Apple Pay.',['Paste the API key and Profile ID, then upload the domain verification file.'],{kind:'payform',title:'Connect Mollie',caption:'The connect window in Payment services.',fields:['API key','Profile ID'],file:'Mollie domain verification file'}],
-            ['Set up Oceanpayment','Buyers can pay by card and Google Pay. Google Pay appears under Cards and supports subscriptions and additional charges. Apple Pay is not integrated.',['Enter the card account, terminal, secure code, and public key. The Google Pay account, terminal, secure code, and public key are optional.','After you connect, copy the webhook URL into the Oceanpayment dashboard.'],{kind:'payform',title:'Connect Oceanpayment',caption:'The connect window in Payment services.',fields:['Card account','Card terminal','Card secure code','Card public key','Google Pay account|optional','Google Pay terminal|optional','Google Pay secure code|optional','Google Pay public key|optional'],webhook:true}]
+            ['Open Payment services','In BestCheckout, open Payment services. Connect one card processor, then add PayPal or Klarna if you use them.',['The page shows the methods buyers will see.','Switching the card processor changes those methods. PayPal Wallet and Klarna stay as they are.','Use Sandbox for a test payment. Switch to Live before real orders.'],{kind:'paypage',caption:'Example with Stripe active. PayPal and Klarna connect beside it.'}]
           ],
-          related:['connect-shopify','first-flow']
+          related:['shop-pay','connect-shopify','first-flow']
+        },
+        'shop-pay': {
+          group:'Payment services', title:'Set up Shop Pay', action:'Open payment services', href:'../#/settings/payments',
+          summary:'Shop Pay on BestCheckout runs through a separate Shop Pay wallet store. Create that store with Shopify, allow your checkout domain, then paste its credentials into BestCheckout.',
+          callout:['Yes, you need a separate wallet store','The Shop Pay on your current Shopify store only works on Shopify Checkout. To show Shop Pay on another checkout, Shopify requires a new store made for Shop Pay. You do not move products or your storefront, and your current store keeps its Shop Pay.'],
+          sections:[
+            ['Before you start','Check these first. Shopify reviews each wallet store application.',[
+              'Set your checkout domain in BestCheckout. You add it to Shop Pay in step 3.',
+              'Your business must be eligible for Shopify Payments.',
+              'Shopify lists the full requirements in <a href="https://help.shopify.com/en/manual/payments/shop-pay/shop-pay-on-any-platform" target="_blank" rel="noopener">Shop Pay on any platform</a>.'
+            ]],
+            ['1. Open Shop Pay in BestCheckout','Go to Settings → Payment services. Under Independent payment methods, find Shop Pay and select Connect.',[
+              'Keep this window open. You fill in the four fields in step 5.',
+              'Shop Pay runs beside the card processor. It is hidden on subscription checkouts.'
+            ],{kind:'payform',noMode:true,title:'Connect Shop Pay',caption:'The connect window in Payment services.',desc:'Shop Pay wallet via a dedicated Shopify Wallet store. Runs alongside the card processor and is hidden on subscription checkouts.',fields:['Wallet store domain','Shop Pay client ID','Storefront API','Admin API']}],
+            ['2. Create a Shop Pay wallet store','Open <a href="https://www.shopify.com/solutions/shop-pay/enterprise" target="_blank" rel="noopener">Shop Pay for any platform</a>, select Add Shop Pay, and complete the sign-up.',[
+              'This creates a new store. Your existing Shopify store cannot be used here.',
+              'Write down the new store\'s myshopify.com address, such as your-wallet.myshopify.com. This is the Wallet store domain.'
+            ]],
+            ['3. Allow your checkout domain','In the wallet store admin, open Shop → Settings. Under Allowed origins, select Add domain URL and enter your BestCheckout checkout domain.',[
+              'Enter the full address, including https://, such as https://checkout.yourstore.com.',
+              'If you use more than one checkout domain, add each one.'
+            ],{kind:'shoppay-admin',focus:'origins',caption:'Wallet store admin → Shop → Settings. Allowed origins.'}],
+            ['4. Copy the credentials','On the same page, find Integrate Shop Pay. Copy the Client ID, Admin API, and Storefront API values.',[
+              'Copy the Admin API value as soon as you see it. Shopify shows it only once.',
+              'Shop ID is not needed.'
+            ],{kind:'shoppay-admin',focus:'creds',caption:'Wallet store admin → Shop → Settings. Integrate Shop Pay.'}],
+            ['5. Paste them into BestCheckout','Go back to the Connect Shop Pay window, fill in each field, and select Connect.',[
+              '<b>Wallet store domain</b>: the wallet store address, such as your-wallet.myshopify.com. Do not use your storefront domain.',
+              '<b>Shop Pay client ID</b>: Client ID.',
+              '<b>Storefront API</b>: Storefront API.',
+              '<b>Admin API</b>: Admin API.',
+              'After you connect, open a published checkout page and check that the Shop Pay button appears.'
+            ]],
+            ['Common questions','',[
+              '<b>My store already has Shop Pay. Do I still need a wallet store?</b> Yes. That Shop Pay only works on Shopify Checkout. Shop Pay on BestCheckout needs its own wallet store.',
+              '<b>Does my current store change?</b> No. Shop Pay keeps working on Shopify Checkout as before.',
+              '<b>Where is the payment recorded?</b> Shop Pay payments are recorded in the wallet store. BestCheckout still writes the order back to your main Shopify store.',
+              '<b>Why is Shop Pay missing on a subscription checkout?</b> Shop Pay is hidden on subscription checkouts.'
+            ]]
+          ],
+          related:['payment-services','checkout-domain','first-flow']
         },
         'checkout-domain': {group:'Getting started',title:'Set your checkout domain',action:'Open checkout domain',href:'../#/settings/domains',summary:'Use a branded, secure address for Checkout, Upsell, Downsell and Thank you pages while your Shopify storefront keeps its existing domain.',sections:[
           ['Choose the checkout address','Enter the subdomain customers should see after leaving your Shopify storefront.',['Your Shopify storefront URL does not change.','One checkout domain is used throughout the full purchase flow.'],{kind:'domain-choose',caption:'The window for choosing the checkout address.'}],
@@ -980,10 +1075,16 @@
           callout:['Your data reaches your AI provider','Once a tool is connected, shop data and the actions you ask for are sent to that AI provider.'],
           sections:[
             ['Open AI & MCP','In BestCheckout, click AI & MCP in the top right. Copy the connection address for every tool. Copy the access token only for Claude Code, Codex, Cursor, Gemini CLI, and similar tools.',['The token belongs to the signed-in staff member, not the shop selected in the header.','The assistant can only do what this account can do in each shop.'],{kind:'mcp',caption:'The AI & MCP page opened from the top right.'}],
-            ['Claude Code, Codex, Cursor, Gemini CLI, and others','These tools accept a Bearer token. You paste both values in the tool.',['Copy the address and the token from AI & MCP.','Add an MCP server and paste the address as the server URL.','Paste the token as the Authorization Bearer header. Do not put it in the URL.']],
-            ['Claude.ai on the web','There is no BestCheckout app to install. Add a custom connector with the address only.',['Open Customize → Connectors → Add custom connector.','Paste <code>https://mcp.bestcheckout.com</code>. Leave token or request-header fields empty.','Click Add, then Connect. When the browser opens BestCheckout, sign in and approve.']],
-            ['ChatGPT on the web','ChatGPT on the web cannot paste a BestCheckout token. Add an MCP app, then sign in.',['Open Settings → Security and login and turn on Developer mode.','Open Plugins, click +, and paste <code>https://mcp.bestcheckout.com</code>.','Choose OAuth. Do not enter an API key or the access token.','When ChatGPT opens BestCheckout, sign in and approve.']],
-            ['Limit shops or rotate','Use Shop access to choose which shops the token can access. Rotate the token if it may have been exposed.',['Rotating stops the old token immediately. Update it in Claude Code, Codex, Cursor, Gemini CLI, or similar tools if they still use it.','Claude.ai and ChatGPT on the web keep using the signed-in BestCheckout account, not the copied token.']]
+            ['Choose how to connect','Tools that run on your computer use the address and the token. Claude.ai and ChatGPT on the web use the address, then a BestCheckout sign-in.',[],{kind:'mcp-ways'}],
+            ['Claude Code','Run this command in a terminal, or add the server to .mcp.json in your project.',['Replace YOUR_TOKEN with the full token. It starts with bcmcp_.','In .mcp.json, use ${BESTCHECKOUT_MCP_TOKEN} so the token is not shared through Git. Set that environment variable in the shell that starts Claude Code.','Claude Code does not read .env files for this. If the variable is not set, paste the token itself.','Run /mcp in Claude Code. bestcheckout should show as connected.'],null,codeBlock('Terminal','claude mcp add --transport http bestcheckout https://mcp.bestcheckout.com/mcp --header "Authorization: Bearer YOUR_TOKEN"')+codeBlock('.mcp.json','{\n  "mcpServers": {\n    "bestcheckout": {\n      "type": "http",\n      "url": "https://mcp.bestcheckout.com/mcp",\n      "headers": {\n        "Authorization": "Bearer ${BESTCHECKOUT_MCP_TOKEN}"\n      }\n    }\n  }\n}')],
+            ['Codex','Codex reads the token from an environment variable. Set it, then add the server.',['Set the variable in the shell that starts Codex. In Windows PowerShell, use $env:BESTCHECKOUT_MCP_TOKEN = "YOUR_TOKEN".','You can also add the server to ~/.codex/config.toml.'],null,codeBlock('Terminal','export BESTCHECKOUT_MCP_TOKEN="YOUR_TOKEN"\ncodex mcp add bestcheckout --url https://mcp.bestcheckout.com/mcp --bearer-token-env-var BESTCHECKOUT_MCP_TOKEN')+codeBlock('~/.codex/config.toml','[mcp_servers.bestcheckout]\nurl = "https://mcp.bestcheckout.com/mcp"\nbearer_token_env_var = "BESTCHECKOUT_MCP_TOKEN"')],
+            ['Cursor','Add the server to ~/.cursor/mcp.json, or to .cursor/mcp.json in one project.',['Replace YOUR_TOKEN with the full token.','Do not add a project file that holds the token to Git.','In Cursor\'s MCP settings, check that bestcheckout is turned on.'],null,codeBlock('~/.cursor/mcp.json','{\n  "mcpServers": {\n    "bestcheckout": {\n      "url": "https://mcp.bestcheckout.com/mcp",\n      "headers": {\n        "Authorization": "Bearer YOUR_TOKEN"\n      }\n    }\n  }\n}')],
+            ['Gemini CLI','Add the server to ~/.gemini/settings.json.',['Use httpUrl, not url.','Replace YOUR_TOKEN with the full token.','Run /mcp in Gemini CLI to check the connection.'],null,codeBlock('~/.gemini/settings.json','{\n  "mcpServers": {\n    "bestcheckout": {\n      "httpUrl": "https://mcp.bestcheckout.com/mcp",\n      "headers": {\n        "Authorization": "Bearer YOUR_TOKEN"\n      }\n    }\n  }\n}')],
+            ['Other MCP tools','Any tool that accepts a remote MCP server and a request header works the same way.',['Copy the address and the token from AI & MCP.','Add an MCP server and paste the address as the server URL.','Paste the token as the Authorization Bearer header. Do not put it in the URL.']],
+            ['Claude.ai on the web','There is no BestCheckout app to install. Add a custom connector with the address only.',['Open Customize → Connectors → Add custom connector.','Paste <code>https://mcp.bestcheckout.com/mcp</code>. Leave token or request-header fields empty.','Click Add, then Connect. When the browser opens BestCheckout, sign in and approve.','The Claude desktop app uses the same connectors as Claude.ai.']],
+            ['ChatGPT on the web','ChatGPT on the web cannot paste a BestCheckout token. Add an MCP app, then sign in.',['Open Settings → Security and login and turn on Developer mode.','Open Plugins, click +, and paste <code>https://mcp.bestcheckout.com/mcp</code>.','Choose OAuth. Do not enter an API key or the access token.','When ChatGPT opens BestCheckout, sign in and approve.']],
+            ['If it does not connect','Most problems come from a token the tool did not send.',['<b>A browser opens and asks you to sign in, again and again.</b> The tool did not send a valid token, so it fell back to sign-in. Check the points below, then restart the tool.','The address ends with /mcp.','The header name is Authorization. The value is Bearer, one space, then the full token, with no extra spaces or line breaks.','If you use an environment variable, set it in the shell that starts the tool. A .env file is not read automatically.','After Rotate token, the old token stops working. Paste the new one.','To check, ask the assistant which BestCheckout shops it can access.']],
+            ['Limit shops or rotate','Use Shop access to choose which shops the token can access. Rotate the token if it may have been exposed.',['Rotating stops the old token immediately. Update it in Claude Code, Codex, Cursor, Gemini CLI, or similar tools if they still use it.','Claude.ai and ChatGPT on the web keep using the signed-in BestCheckout account, not the copied token.','Do not share the token in a screenshot, chat, or Git repository. If you did, rotate it.']]
           ],related:['connection-sync','roles','overview']}
       };
 
@@ -1002,6 +1103,64 @@
 
       if (window.HELP_DYNAMIC) Object.keys(window.HELP_DYNAMIC).forEach(function (key) { guides[key] = window.HELP_DYNAMIC[key]; });
 
+      /* Payment services chapter. To add a company, add one entry here. */
+      var paymentProviders = [
+        {key:'payment-stripe',type:'card',name:'Stripe',logo:'stripe.svg',summary:'Buyers can pay by card, Apple Pay, Google Pay, Link, Amazon Pay, and Klarna where that Stripe account offers it.',steps:['Paste the Publishable Key and Secret Key from the Stripe dashboard.'],form:{title:'Connect Stripe account',desc:'Allows users to pay with Card, Apple Pay, Google Pay, Link, Amazon Pay, and Klarna (where available).',fields:['Publishable Key','Secret Key']},
+          sections:[
+            ['1. Open Stripe in BestCheckout','Go to Settings → Payment services. Under Card processor, select Stripe, then select Connect.',['Keep this window open. You paste the keys in step 4.'],'FORM'],
+            ['2. Switch to your live account','Sign in to the <a href="https://dashboard.stripe.com" target="_blank" rel="noopener">Stripe dashboard</a>. If the top bar says Sandbox, select <b>Switch to live account</b> at the top right.',['Sandbox keys start with pk_test_ and sk_test_. They cannot take real payments.','To run a test payment first, copy the sandbox keys and choose Sandbox in BestCheckout. Switch to live keys and Live before real orders.'],{kind:'stripe-sandbox',caption:'Stripe dashboard in Sandbox. Switch to live account is at the top right.'}],
+            ['3. Open API keys','At the bottom left, select <b>Developers</b>, then select <b>API keys</b>.',[],{kind:'stripe-keys',caption:'Stripe dashboard → Developers → API keys. Keys are masked in this example.'}],
+            ['4. Paste the keys and connect','Under Standard keys, copy each key and paste it into the Connect Stripe account window.',['<b>Publishable key</b> (starts with pk_live_) → Publishable Key.','<b>Secret key</b> (starts with sk_live_) → Secret Key.','Choose Live, then select Connect.','Keep the Secret key private. Do not share it in email or chat.']],
+            ['Before you go live','Only one card processor is active at a time.',['Switching the card processor changes the payment methods buyers see.','After you connect, open a published checkout page and check that card payments appear.']]
+          ]},
+        {key:'payment-airwallex',type:'card',name:'Airwallex',logo:'airwallex.svg',summary:'Buyers can pay by card, Apple Pay, and Google Pay.',steps:['Paste the App Key and Client ID from Airwallex.','Upload the domain verification ZIP. Only a .zip up to 1 MB is accepted.'],form:{title:'Connect Airwallex developer account',desc:'Allows users to pay with Visa, Master Card, American Express, Discover, Diners Club, JCB, Apple Pay, Google Pay',fields:['App Key','Client ID'],file:'Airwallex domain verification file|Upload ZIP|Only .zip files up to 1MB are supported.'}},
+        {key:'payment-checkoutcom',type:'card',name:'Checkout.com',logo:'checkoutcom.svg',summary:'Buyers can pay by card, Apple Pay, and Google Pay.',steps:['Paste the Secret key, Public key, and Client ID. Processing channel ID is optional.','Upload the domain verification file. OAuth client ID and OAuth client secret are optional.'],form:{title:'Connect Checkout.com',fields:['Secret key','Public key','Client ID','Processing channel ID|optional','OAuth client ID|optional','OAuth client secret|optional'],file:'Checkout.com domain verification file'}},
+        {key:'payment-nmi',type:'card',name:'NMI',logo:'nmi.webp',summary:'Buyers can pay by card. Apple Pay and Google Pay appear under Cards. Those wallets do not support subscriptions or additional charges.',steps:['Paste the Security key and Tokenization key. Webhook secret and Merchant V4 API key are optional.','Upload the NMI domain verification file. After you connect, copy the webhook URL into the NMI dashboard.'],form:{title:'Connect NMI',fields:['Security key','Tokenization key','Webhook secret|optional','Merchant V4 API key|optional'],file:'NMI domain verification file',webhook:true}},
+        {key:'payment-adyen',type:'card',name:'Adyen',logo:'adyen.svg',summary:'Buyers can pay by card, Apple Pay, and Google Pay.',steps:['Paste the API key, Client key, Merchant account, Management API key, and Live URL prefix.','Upload the domain verification file. Google Pay merchant ID is optional.'],form:{title:'Connect Adyen',fields:['API key','Client key','Merchant account','Management API key','Live URL prefix','Google Pay merchant ID|optional'],file:'Adyen domain verification file'}},
+        {key:'payment-braintree',type:'card',name:'Braintree',logo:'braintree.svg',summary:'Buyers can pay by card, Apple Pay, and Google Pay.',steps:['Paste the Public key, Private key, and Merchant ID. Google merchant ID is optional.','Upload the domain verification file. After you connect, copy the webhook URL into the Braintree dashboard.'],form:{title:'Connect Braintree',fields:['Public key','Private key','Merchant ID','Google merchant ID|optional'],file:'Braintree domain verification file',webhook:true}},
+        {key:'payment-mollie',type:'card',name:'Mollie',logo:'mollie.svg',summary:'Buyers can pay by card and Apple Pay.',steps:['Paste the API key and Profile ID, then upload the domain verification file.'],form:{title:'Connect Mollie',fields:['API key','Profile ID'],file:'Mollie domain verification file'}},
+        {key:'payment-oceanpayment',type:'card',name:'Oceanpayment',logo:'oceanpayment.svg',summary:'Buyers can pay by card and Google Pay. Google Pay appears under Cards and supports subscriptions and additional charges. Apple Pay is not integrated.',steps:['Enter the card account, terminal, secure code, and public key. The Google Pay account, terminal, secure code, and public key are optional.','After you connect, copy the webhook URL into the Oceanpayment dashboard.'],form:{title:'Connect Oceanpayment',fields:['Card account','Card terminal','Card secure code','Card public key','Google Pay account|optional','Google Pay terminal|optional','Google Pay secure code|optional','Google Pay public key|optional'],webhook:true}},
+        {key:'payment-paypal',type:'wallet',name:'PayPal',logo:'paypal-logo.svg',summary:'PayPal Wallet runs beside the card processor. The same account can also take cards, Apple Pay, and Google Pay when PayPal enables them.',steps:['Paste the Client ID and Secret key, then upload the domain verification file.','Venmo appears for buyers in the United States only when this PayPal account has Venmo enabled.'],form:{title:'Connect Paypal developer account',desc:'Allows users to pay with Visa, Master Card, American Express, Discover, Diners Club, JCB, Apple Pay, Google Pay',fields:['Client ID','Secret key'],file:'PayPal domain verification file'}},
+        {key:'shop-pay',type:'wallet',name:'Shop Pay',mark:'shop'},
+        {key:'payment-klarna',type:'wallet',name:'Klarna',logo:'klarna.svg',summary:'A direct Klarna account runs beside the card processor. Checkout uses it so buyers do not see Klarna twice.',steps:['Enter the API username, API password, and region: EU, NA, or OC.'],form:{title:'Connect Klarna',fields:['API username (UID)','API password','Region (EU / NA / OC)']}}
+      ];
+      var paymentGroups = [['card','Card processors','Only one card processor is active at a time.'],['wallet','Independent payment methods','Runs beside the card processor']];
+      paymentProviders.forEach(function (p) {
+        if (!p.summary) return;
+        var form = {kind:'payform',caption:'The connect window in Payment services.'};
+        Object.keys(p.form).forEach(function (k) { form[k] = p.form[k]; });
+        var last = p.type === 'card'
+          ? ['Use Sandbox for a test payment. Switch to Live before real orders.','Only one card processor is active at a time.','Switching the card processor changes the payment methods buyers see.']
+          : ['Use Sandbox for a test payment. Switch to Live before real orders.','This method runs beside the card processor and stays on when you switch it.'];
+        var custom = p.sections && p.sections.map(function (s) { return s[3] === 'FORM' ? [s[0], s[1], s[2], form] : s; });
+        guides[p.key] = {
+          group:'Payment services', title:'Set up ' + p.name, action:'Open payment services', href:'../#/settings/payments', summary:p.summary,
+          sections:custom || [
+            ['1. Open Payment services', p.type === 'card' ? 'In BestCheckout, go to Settings → Payment services. Under Card processor, select this company, then select Connect.' : 'In BestCheckout, go to Settings → Payment services. Under Independent payment methods, find this company and select Connect.', []],
+            ['2. Enter the connection details', 'Copy each value from this company\'s dashboard and paste it into the connect window.', p.steps, form],
+            ['3. Test, then go live', 'Run a test payment before you take real orders.', last]
+          ],
+          related:['payment-services','checkout-domain','first-flow']
+        };
+      });
+      function paymentMark(p) {
+        return p.mark ? '<span class="guide-shopmark is-lg" aria-hidden="true">' + p.mark + '<b>Pay</b></span>' : '<img src="../settings/assets/payments/' + p.logo + '" alt="" aria-hidden="true">';
+      }
+      function payLinksHtml() {
+        return '<div class="guide-paylinks">' + paymentGroups.map(function (g) {
+          var items = paymentProviders.filter(function (p) { return p.type === g[0]; }).map(function (p) {
+            return '<a class="guide-paylink" href="#guide=' + p.key + '" data-related-guide="' + p.key + '" aria-label="' + t('Set up ' + p.name) + '" title="' + t('Set up ' + p.name) + '">' + paymentMark(p) + '<i aria-hidden="true">→</i></a>';
+          }).join('');
+          return '<div class="guide-paylinks-group"><b>' + t(g[1]) + '</b><small>' + t(g[2]) + '</small><div class="guide-paylinks-grid">' + items + '</div></div>';
+        }).join('') + '</div>';
+      }
+      (function () {
+        var tree = document.querySelector('[data-payment-tree]');
+        if (!tree) return;
+        tree.innerHTML = paymentProviders.map(function (p) {
+          return '<button class="tree-link" type="button" data-guide="' + p.key + '">' + p.name + '</button>';
+        }).join('');
+      }());
       var article = document.querySelector('[data-guide-article]');
       var breadcrumbs = document.querySelector('[data-breadcrumbs]');
       var toc = document.querySelector('[data-article-toc]');
@@ -1020,7 +1179,7 @@
         function can(text) { return '<li><i>' + check + '</i><span>' + t(text) + '</span></li>'; }
         function card(title, body) { return '<div class="cko-mcp-card"><strong>' + t(title) + '</strong><p>' + t(body) + '</p></div>'; }
         return '<div class="cko cko-mcp"><div class="cko-mcp-title">AI &amp; MCP</div>' +
-          '<div class="cko-mcp-card"><strong>' + t('Connection address') + '</strong><div class="cko-mcp-url"><code>https://mcp.bestcheckout.com</code><em>' + t('Copy') + '</em></div></div>' +
+          '<div class="cko-mcp-card"><strong>' + t('Connection address') + '</strong><div class="cko-mcp-url"><code>https://mcp.bestcheckout.com/mcp</code><em>' + t('Copy') + '</em></div></div>' +
           '<div class="cko-mcp-card"><strong>' + t('Access token') + '</strong><div class="cko-mcp-url"><code>bcmcp_live_••••••••</code><em>' + t('Copy') + '</em><em>' + t('Rotate token') + '</em></div><small>' + t('All shops') + ' · ' + t('Shop access') + '</small></div>' +
           card('Claude Code, Codex, Cursor, Gemini CLI, and others', 'Copy the address and the token above, add an MCP server in the tool, paste the address as the server URL, and paste the token as the Authorization Bearer header.') +
           card('Claude.ai on the web', 'Open Customize → Connectors → Add custom connector, paste the address, click Add, leave token or header fields empty, then click Connect and sign in to BestCheckout to approve.') +
@@ -1240,8 +1399,42 @@
         }
         var hook = media.webhook ? '<p class="guide-payhook">' + t(typeof media.webhook === 'string' ? media.webhook : 'After you connect, copy the webhook URL into this company dashboard.') + '</p>' : '';
         var desc = media.desc ? '<p class="guide-paydesc">' + t(media.desc) + '</p>' : '';
-        var mode = '<div class="guide-paymode"><span>' + t('Mode') + '</span><div class="guide-paymode-row"><label><i class="on"></i>' + t('Live') + '</label><label><i></i>' + t('Sandbox') + '</label></div><p>' + t('Sandbox is for test payments only. Bind the payment provider\'s sandbox merchant account. Switch to Live before accepting real customer payments.') + '</p></div>';
+        var mode = media.noMode ? '' : '<div class="guide-paymode"><span>' + t('Mode') + '</span><div class="guide-paymode-row"><label><i class="on"></i>' + t('Live') + '</label><label><i></i>' + t('Sandbox') + '</label></div><p>' + t('Sandbox is for test payments only. Bind the payment provider\'s sandbox merchant account. Switch to Live before accepting real customer payments.') + '</p></div>';
         return '<div class="guide-payform"><div class="guide-payform-h"><span>' + t(media.title) + '</span><i aria-hidden="true">&times;</i></div><div class="guide-payform-body">' + desc + fields + file + hook + mode + '</div><div class="guide-payfoot"><span>' + t('Cancel') + '</span><b>' + t('Connect') + '</b></div></div>';
+      }
+      function stripeSandboxHtml() {
+        return '<div class="guide-stripe"><div class="guide-stripe-bar"><b>Sandbox</b><span>' + t('You\'re testing in a sandbox. Changes you make here don\'t affect real customers or payments.') + '</span><em class="is-hot">Switch to live account</em></div>' +
+          '<div class="guide-stripe-body"><div class="guide-stripe-nav"><i>Home</i><i>Balances</i><i>Transactions</i><i>Customers</i><i>Payments</i><i class="is-dev">Developers</i></div><div class="guide-stripe-main"><strong>Today</strong><div class="guide-stripe-line"></div><div class="guide-stripe-line is-short"></div></div></div></div>';
+      }
+      function stripeKeysHtml() {
+        function row(name, value) { return '<div class="guide-stripe-key"><span>' + name + '</span><code>' + value + '</code></div>'; }
+        return '<div class="guide-stripe"><div class="guide-stripe-body"><div class="guide-stripe-nav"><i>Home</i><i>Payments</i><div class="guide-stripe-menu"><i>Webhooks</i><i>Events</i><i class="is-hot">API keys</i></div><i class="is-dev is-hot">Developers</i></div>' +
+          '<div class="guide-stripe-main"><strong>Developers</strong><div class="guide-stripe-tabs"><b>API keys</b><span>Access policies</span></div><div class="guide-stripe-card"><b>Standard keys</b>' +
+          row('Publishable key', 'pk_live_51Ab••••••••••••••••') + row('Secret key', 'sk_live_51Ab••••••••••••••••') + '</div></div></div></div>';
+      }
+      function codeBlock(label, code) {
+        return '<div class="guide-codebox"><div class="guide-codehead"><span>' + escHtml(label) + '</span><button type="button" data-copy-code>' + t('Copy') + '</button></div><pre class="guide-code"><code>' + escHtml(code) + '</code></pre></div>';
+      }
+      function mcpWaysHtml() {
+        var rows = [
+          ['Claude Code', 'Address and token', '.mcp.json or claude mcp add'],
+          ['Codex', 'Address and token', '~/.codex/config.toml or codex mcp add'],
+          ['Cursor', 'Address and token', '~/.cursor/mcp.json'],
+          ['Gemini CLI', 'Address and token', '~/.gemini/settings.json'],
+          ['Claude.ai and the Claude desktop app', 'Address, then sign in', 'Customize → Connectors'],
+          ['ChatGPT on the web', 'Address, then sign in', 'Settings → Security and login → Developer mode']
+        ];
+        return '<table class="guide-table"><thead><tr><th>' + t('Tool') + '</th><th>' + t('What you need') + '</th><th>' + t('Where to set it up') + '</th></tr></thead><tbody>' +
+          rows.map(function (r) { return '<tr><td>' + t(r[0]) + '</td><td>' + t(r[1]) + '</td><td>' + t(r[2]) + '</td></tr>'; }).join('') + '</tbody></table>';
+      }
+      function shopPayAdminHtml(focus) {
+        var origins = '<div class="guide-spa-card' + (focus === 'origins' ? ' is-focus' : '') + '"><b>Allowed origins</b><p>' + t('Use this allow-list to choose the origins where the Shop Pay component is permitted to render.') + '</p>' +
+          '<div class="guide-spa-list"><div><i aria-hidden="true">◎</i>https://checkout.yourstore.com</div><div class="is-add"><i aria-hidden="true">⊕</i>' + t('Add domain URL') + '</div></div></div>';
+        function cred(label, value, note, hot) { return '<div class="guide-spa-cred' + (hot ? ' is-hot' : '') + '"><span>' + label + '</span><code>' + value + '</code>' + (note ? '<small>' + t(note) + '</small>' : '') + '</div>'; }
+        var creds = '<div class="guide-spa-card' + (focus === 'creds' ? ' is-focus' : '') + '"><b>Integrate Shop Pay</b><p>' + t('Use the documentation and your API credentials to add Shop Pay.') + '</p><div class="guide-spa-grid">' +
+          cred('Shop ID', '1234••••••', '', false) + cred('Client ID', 'a1b2••••-••••-••••-c3d4e', '', true) +
+          cred('Admin API', '••••••••••••1a2b', 'You can\'t view this again.', true) + cred('Storefront API', '••••••••••••••••', '', true) + '</div></div>';
+        return '<div class="guide-spa"><div class="guide-spa-h"><span class="guide-shopmark">shop</span>Shop</div>' + (focus === 'creds' ? creds : origins + creds) + '</div>';
       }
       function payPageHtml() {
         var cards = payLogosHtml('visa.svg|Visa|card,mastercard.svg|Mastercard|card,amex.svg|American Express|card,unionpay.svg|UnionPay|card');
@@ -1253,6 +1446,7 @@
           '<div class="guide-payline"><span>' + t('Express checkout') + '</span>' + express + '</div></div>' +
           '<div class="guide-payblock"><b>' + t('Independent payment methods') + '</b>' +
           '<div class="guide-payindep"><img src="../settings/assets/payments/paypal-logo.svg" alt="PayPal"><div><strong>PayPal Wallet</strong><small>' + t('Runs beside the card processor') + '</small></div><em>' + t('Connect') + '</em></div>' +
+          '<div class="guide-payindep"><span class="guide-shopmark" aria-label="Shop Pay">shop</span><div><strong>Shop Pay</strong><small>' + t('Runs beside the card processor') + '</small></div><em>' + t('Connect') + '</em></div>' +
           '<div class="guide-payindep"><img src="../settings/assets/payments/klarna.svg" alt="Klarna"><div><strong>' + t('Klarna direct account') + '</strong><small>' + t('Runs beside the card processor') + '</small></div><em>' + t('Connect') + '</em></div></div></div>';
       }
       function domainChooseHtml() {
@@ -1285,6 +1479,11 @@
         if (media.kind === 'flow-paths') return flowPathsHtml();
         if (media.kind === 'email') return '<figure class="guide-screenshot"><div class="guide-frame">' + emailShotHtml(media.variant) + '</div><figcaption>' + t(media.caption) + '</figcaption></figure>';
         if (media.kind === 'paylogos') return '<div class="guide-paylogos">' + payLogosHtml(media.items) + '</div>';
+        if (media.kind === 'paylinks') return payLinksHtml();
+        if (media.kind === 'mcp-ways') return mcpWaysHtml();
+        if (media.kind === 'stripe-sandbox') return '<figure class="guide-screenshot"><div class="guide-frame">' + stripeSandboxHtml() + '</div><figcaption>' + t(media.caption) + '</figcaption></figure>';
+        if (media.kind === 'stripe-keys') return '<figure class="guide-screenshot"><div class="guide-frame">' + stripeKeysHtml() + '</div><figcaption>' + t(media.caption) + '</figcaption></figure>';
+        if (media.kind === 'shoppay-admin') return '<figure class="guide-screenshot"><div class="guide-frame">' + shopPayAdminHtml(media.focus) + '</div><figcaption>' + t(media.caption) + '</figcaption></figure>';
         if (media.kind === 'payform') return '<figure class="guide-screenshot"><div class="guide-frame">' + payFormHtml(media) + '</div><figcaption>' + t(media.caption) + '</figcaption></figure>';
         if (media.kind === 'paypage') return '<figure class="guide-screenshot"><div class="guide-frame">' + payPageHtml() + '</div><figcaption>' + t(media.caption) + '</figcaption></figure>';
         if (media.kind === 'domain-choose') return '<figure class="guide-screenshot"><div class="guide-frame">' + domainChooseHtml() + '</div><figcaption>' + t(media.caption) + '</figcaption></figure>';
@@ -1410,6 +1609,14 @@
       mobileToggle.onclick = function () { var open = sidebar.classList.toggle('is-open'); mobileToggle.setAttribute('aria-expanded', String(open)); };
       window.addEventListener('hashchange', function () { var match = location.hash.match(/^#guide=([\w-]+)/); if (match) renderGuide(match[1], false); });
       window.addEventListener('resize', fitCheckoutPreviews);
+      document.addEventListener('click', function (event) {
+        var button = event.target.closest && event.target.closest('[data-copy-code]');
+        if (!button) return;
+        var code = button.closest('.guide-codebox').querySelector('code').textContent;
+        try { navigator.clipboard.writeText(code); } catch (error) {}
+        button.textContent = t('Copied'); button.classList.add('is-done');
+        setTimeout(function () { button.textContent = t('Copy'); button.classList.remove('is-done'); }, 1600);
+      });
       function translateStatic(root) {
         if (!PACK || !root) return;
         var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
