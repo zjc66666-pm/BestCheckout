@@ -241,7 +241,7 @@
   var accountModal = null;
   var lastShopHash = '#/home';
   var restoreShopView = false;
-  var MCP_URL = 'https://mcp.bestcheckout.com';
+  var MCP_URL = 'https://mcp.bestcheckout.com/mcp';
   var mcpToken = { value: 'bcmcp_live_7k9m2q4x8n3p', shops: 'all', lastUsed: '2 hours ago' };
   var MCP_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
   function shellEsc(s) {

@@ -56,6 +56,11 @@
     .guide-md code,.guide-section code{padding:1px 5px;border-radius:4px;background:#edf2f8;color:#24344c;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
     .guide-code{overflow:auto;margin:14px 0;padding:14px 16px;border-radius:8px;background:#0f1728;color:#e8eef7;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
     .guide-code code{padding:0;background:transparent;color:inherit;font:inherit}
+    .guide-codebox{margin:14px 0}
+    .guide-codebox .guide-code{margin:0;border-radius:0 0 8px 8px;white-space:pre}
+    .guide-codehead{display:flex;align-items:center;justify-content:space-between;padding:6px 10px 6px 16px;border-radius:8px 8px 0 0;background:#1b2538;color:#a9b6cc;font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    .guide-codehead button{height:24px;padding:0 9px;border:1px solid #3a4763;border-radius:6px;background:transparent;color:#e8eef7;font:600 11.5px/1 inherit;cursor:pointer}
+    .guide-codehead button.is-done{border-color:#2f9e6a;color:#7ee2ad}
     .guide-table{width:100%;margin:14px 0;border-collapse:collapse;font-size:13.5px;line-height:1.5}
     .guide-table th,.guide-table td{padding:8px 10px;border:1px solid #e3e9f1;text-align:left;vertical-align:top}
     .guide-table th{background:#f6f8fb}
@@ -713,11 +718,11 @@
   </div>
   <footer class="help-footer"><span>BestCheckout Help Center</span> &nbsp;·&nbsp; <a href="../?rev=20260824webpnav1#/landing">BestCheckout website</a> &nbsp;·&nbsp; <a href="../app/#/home">Merchant account</a></footer>
 
-  <script src="zh.js?v=20261218-stripe1"></script>
-  <script src="nl.js?v=20261218-stripe1"></script>
-  <script src="fr.js?v=20261218-stripe1"></script>
-  <script src="vi.js?v=20261218-stripe1"></script>
-  <script src="dynamic-guides.js?v=20261218-stripe1"></script>
+  <script src="zh.js?v=20261218-mcp1"></script>
+  <script src="nl.js?v=20261218-mcp1"></script>
+  <script src="fr.js?v=20261218-mcp1"></script>
+  <script src="vi.js?v=20261218-mcp1"></script>
+  <script src="dynamic-guides.js?v=20261218-mcp1"></script>
   <script>
     (function () {
       'use strict';
@@ -896,7 +901,7 @@
               ['Staff','Create a staff account with email, name, and role. The account is Active or Inactive. There is no invite code.']
             ]],
             ['AI & MCP','One connection address. Claude Code, Codex, Cursor, and Gemini CLI also use an access token. Claude.ai and ChatGPT on the web sign in to BestCheckout. The assistant can only do what that account can do, and only in the shops you allow.',[
-              ['Connection address','Every tool uses this address: https://mcp.bestcheckout.com.','mock:mcp'],
+              ['Connection address','Every tool uses this address: https://mcp.bestcheckout.com/mcp.','mock:mcp'],
               ['Access token','Claude Code, Codex, Cursor, Gemini CLI, and similar tools paste this token as the Authorization Bearer header. Do not put it in the URL.'],
               ['Claude.ai on the web','There is no BestCheckout app to install. Add a custom connector with the address only.'],
               ['ChatGPT on the web','ChatGPT on the web cannot paste a BestCheckout token. Add an MCP app, then sign in.'],
@@ -1070,10 +1075,16 @@
           callout:['Your data reaches your AI provider','Once a tool is connected, shop data and the actions you ask for are sent to that AI provider.'],
           sections:[
             ['Open AI & MCP','In BestCheckout, click AI & MCP in the top right. Copy the connection address for every tool. Copy the access token only for Claude Code, Codex, Cursor, Gemini CLI, and similar tools.',['The token belongs to the signed-in staff member, not the shop selected in the header.','The assistant can only do what this account can do in each shop.'],{kind:'mcp',caption:'The AI & MCP page opened from the top right.'}],
-            ['Claude Code, Codex, Cursor, Gemini CLI, and others','These tools accept a Bearer token. You paste both values in the tool.',['Copy the address and the token from AI & MCP.','Add an MCP server and paste the address as the server URL.','Paste the token as the Authorization Bearer header. Do not put it in the URL.']],
-            ['Claude.ai on the web','There is no BestCheckout app to install. Add a custom connector with the address only.',['Open Customize → Connectors → Add custom connector.','Paste <code>https://mcp.bestcheckout.com</code>. Leave token or request-header fields empty.','Click Add, then Connect. When the browser opens BestCheckout, sign in and approve.']],
-            ['ChatGPT on the web','ChatGPT on the web cannot paste a BestCheckout token. Add an MCP app, then sign in.',['Open Settings → Security and login and turn on Developer mode.','Open Plugins, click +, and paste <code>https://mcp.bestcheckout.com</code>.','Choose OAuth. Do not enter an API key or the access token.','When ChatGPT opens BestCheckout, sign in and approve.']],
-            ['Limit shops or rotate','Use Shop access to choose which shops the token can access. Rotate the token if it may have been exposed.',['Rotating stops the old token immediately. Update it in Claude Code, Codex, Cursor, Gemini CLI, or similar tools if they still use it.','Claude.ai and ChatGPT on the web keep using the signed-in BestCheckout account, not the copied token.']]
+            ['Choose how to connect','Tools that run on your computer use the address and the token. Claude.ai and ChatGPT on the web use the address, then a BestCheckout sign-in.',[],{kind:'mcp-ways'}],
+            ['Claude Code','Run this command in a terminal, or add the server to .mcp.json in your project.',['Replace YOUR_TOKEN with the full token. It starts with bcmcp_.','In .mcp.json, use ${BESTCHECKOUT_MCP_TOKEN} so the token is not shared through Git. Set that environment variable in the shell that starts Claude Code.','Claude Code does not read .env files for this. If the variable is not set, paste the token itself.','Run /mcp in Claude Code. bestcheckout should show as connected.'],null,codeBlock('Terminal','claude mcp add --transport http bestcheckout https://mcp.bestcheckout.com/mcp --header "Authorization: Bearer YOUR_TOKEN"')+codeBlock('.mcp.json','{\n  "mcpServers": {\n    "bestcheckout": {\n      "type": "http",\n      "url": "https://mcp.bestcheckout.com/mcp",\n      "headers": {\n        "Authorization": "Bearer ${BESTCHECKOUT_MCP_TOKEN}"\n      }\n    }\n  }\n}')],
+            ['Codex','Codex reads the token from an environment variable. Set it, then add the server.',['Set the variable in the shell that starts Codex. In Windows PowerShell, use $env:BESTCHECKOUT_MCP_TOKEN = "YOUR_TOKEN".','You can also add the server to ~/.codex/config.toml.'],null,codeBlock('Terminal','export BESTCHECKOUT_MCP_TOKEN="YOUR_TOKEN"\ncodex mcp add bestcheckout --url https://mcp.bestcheckout.com/mcp --bearer-token-env-var BESTCHECKOUT_MCP_TOKEN')+codeBlock('~/.codex/config.toml','[mcp_servers.bestcheckout]\nurl = "https://mcp.bestcheckout.com/mcp"\nbearer_token_env_var = "BESTCHECKOUT_MCP_TOKEN"')],
+            ['Cursor','Add the server to ~/.cursor/mcp.json, or to .cursor/mcp.json in one project.',['Replace YOUR_TOKEN with the full token.','Do not add a project file that holds the token to Git.','In Cursor\'s MCP settings, check that bestcheckout is turned on.'],null,codeBlock('~/.cursor/mcp.json','{\n  "mcpServers": {\n    "bestcheckout": {\n      "url": "https://mcp.bestcheckout.com/mcp",\n      "headers": {\n        "Authorization": "Bearer YOUR_TOKEN"\n      }\n    }\n  }\n}')],
+            ['Gemini CLI','Add the server to ~/.gemini/settings.json.',['Use httpUrl, not url.','Replace YOUR_TOKEN with the full token.','Run /mcp in Gemini CLI to check the connection.'],null,codeBlock('~/.gemini/settings.json','{\n  "mcpServers": {\n    "bestcheckout": {\n      "httpUrl": "https://mcp.bestcheckout.com/mcp",\n      "headers": {\n        "Authorization": "Bearer YOUR_TOKEN"\n      }\n    }\n  }\n}')],
+            ['Other MCP tools','Any tool that accepts a remote MCP server and a request header works the same way.',['Copy the address and the token from AI & MCP.','Add an MCP server and paste the address as the server URL.','Paste the token as the Authorization Bearer header. Do not put it in the URL.']],
+            ['Claude.ai on the web','There is no BestCheckout app to install. Add a custom connector with the address only.',['Open Customize → Connectors → Add custom connector.','Paste <code>https://mcp.bestcheckout.com/mcp</code>. Leave token or request-header fields empty.','Click Add, then Connect. When the browser opens BestCheckout, sign in and approve.','The Claude desktop app uses the same connectors as Claude.ai.']],
+            ['ChatGPT on the web','ChatGPT on the web cannot paste a BestCheckout token. Add an MCP app, then sign in.',['Open Settings → Security and login and turn on Developer mode.','Open Plugins, click +, and paste <code>https://mcp.bestcheckout.com/mcp</code>.','Choose OAuth. Do not enter an API key or the access token.','When ChatGPT opens BestCheckout, sign in and approve.']],
+            ['If it does not connect','Most problems come from a token the tool did not send.',['<b>A browser opens and asks you to sign in, again and again.</b> The tool did not send a valid token, so it fell back to sign-in. Check the points below, then restart the tool.','The address ends with /mcp.','The header name is Authorization. The value is Bearer, one space, then the full token, with no extra spaces or line breaks.','If you use an environment variable, set it in the shell that starts the tool. A .env file is not read automatically.','After Rotate token, the old token stops working. Paste the new one.','To check, ask the assistant which BestCheckout shops it can access.']],
+            ['Limit shops or rotate','Use Shop access to choose which shops the token can access. Rotate the token if it may have been exposed.',['Rotating stops the old token immediately. Update it in Claude Code, Codex, Cursor, Gemini CLI, or similar tools if they still use it.','Claude.ai and ChatGPT on the web keep using the signed-in BestCheckout account, not the copied token.','Do not share the token in a screenshot, chat, or Git repository. If you did, rotate it.']]
           ],related:['connection-sync','roles','overview']}
       };
 
@@ -1168,7 +1179,7 @@
         function can(text) { return '<li><i>' + check + '</i><span>' + t(text) + '</span></li>'; }
         function card(title, body) { return '<div class="cko-mcp-card"><strong>' + t(title) + '</strong><p>' + t(body) + '</p></div>'; }
         return '<div class="cko cko-mcp"><div class="cko-mcp-title">AI &amp; MCP</div>' +
-          '<div class="cko-mcp-card"><strong>' + t('Connection address') + '</strong><div class="cko-mcp-url"><code>https://mcp.bestcheckout.com</code><em>' + t('Copy') + '</em></div></div>' +
+          '<div class="cko-mcp-card"><strong>' + t('Connection address') + '</strong><div class="cko-mcp-url"><code>https://mcp.bestcheckout.com/mcp</code><em>' + t('Copy') + '</em></div></div>' +
           '<div class="cko-mcp-card"><strong>' + t('Access token') + '</strong><div class="cko-mcp-url"><code>bcmcp_live_••••••••</code><em>' + t('Copy') + '</em><em>' + t('Rotate token') + '</em></div><small>' + t('All shops') + ' · ' + t('Shop access') + '</small></div>' +
           card('Claude Code, Codex, Cursor, Gemini CLI, and others', 'Copy the address and the token above, add an MCP server in the tool, paste the address as the server URL, and paste the token as the Authorization Bearer header.') +
           card('Claude.ai on the web', 'Open Customize → Connectors → Add custom connector, paste the address, click Add, leave token or header fields empty, then click Connect and sign in to BestCheckout to approve.') +
@@ -1401,6 +1412,21 @@
           '<div class="guide-stripe-main"><strong>Developers</strong><div class="guide-stripe-tabs"><b>API keys</b><span>Access policies</span></div><div class="guide-stripe-card"><b>Standard keys</b>' +
           row('Publishable key', 'pk_live_51Ab••••••••••••••••') + row('Secret key', 'sk_live_51Ab••••••••••••••••') + '</div></div></div></div>';
       }
+      function codeBlock(label, code) {
+        return '<div class="guide-codebox"><div class="guide-codehead"><span>' + escHtml(label) + '</span><button type="button" data-copy-code>' + t('Copy') + '</button></div><pre class="guide-code"><code>' + escHtml(code) + '</code></pre></div>';
+      }
+      function mcpWaysHtml() {
+        var rows = [
+          ['Claude Code', 'Address and token', '.mcp.json or claude mcp add'],
+          ['Codex', 'Address and token', '~/.codex/config.toml or codex mcp add'],
+          ['Cursor', 'Address and token', '~/.cursor/mcp.json'],
+          ['Gemini CLI', 'Address and token', '~/.gemini/settings.json'],
+          ['Claude.ai and the Claude desktop app', 'Address, then sign in', 'Customize → Connectors'],
+          ['ChatGPT on the web', 'Address, then sign in', 'Settings → Security and login → Developer mode']
+        ];
+        return '<table class="guide-table"><thead><tr><th>' + t('Tool') + '</th><th>' + t('What you need') + '</th><th>' + t('Where to set it up') + '</th></tr></thead><tbody>' +
+          rows.map(function (r) { return '<tr><td>' + t(r[0]) + '</td><td>' + t(r[1]) + '</td><td>' + t(r[2]) + '</td></tr>'; }).join('') + '</tbody></table>';
+      }
       function shopPayAdminHtml(focus) {
         var origins = '<div class="guide-spa-card' + (focus === 'origins' ? ' is-focus' : '') + '"><b>Allowed origins</b><p>' + t('Use this allow-list to choose the origins where the Shop Pay component is permitted to render.') + '</p>' +
           '<div class="guide-spa-list"><div><i aria-hidden="true">◎</i>https://checkout.yourstore.com</div><div class="is-add"><i aria-hidden="true">⊕</i>' + t('Add domain URL') + '</div></div></div>';
@@ -1454,6 +1480,7 @@
         if (media.kind === 'email') return '<figure class="guide-screenshot"><div class="guide-frame">' + emailShotHtml(media.variant) + '</div><figcaption>' + t(media.caption) + '</figcaption></figure>';
         if (media.kind === 'paylogos') return '<div class="guide-paylogos">' + payLogosHtml(media.items) + '</div>';
         if (media.kind === 'paylinks') return payLinksHtml();
+        if (media.kind === 'mcp-ways') return mcpWaysHtml();
         if (media.kind === 'stripe-sandbox') return '<figure class="guide-screenshot"><div class="guide-frame">' + stripeSandboxHtml() + '</div><figcaption>' + t(media.caption) + '</figcaption></figure>';
         if (media.kind === 'stripe-keys') return '<figure class="guide-screenshot"><div class="guide-frame">' + stripeKeysHtml() + '</div><figcaption>' + t(media.caption) + '</figcaption></figure>';
         if (media.kind === 'shoppay-admin') return '<figure class="guide-screenshot"><div class="guide-frame">' + shopPayAdminHtml(media.focus) + '</div><figcaption>' + t(media.caption) + '</figcaption></figure>';
@@ -1582,6 +1609,14 @@
       mobileToggle.onclick = function () { var open = sidebar.classList.toggle('is-open'); mobileToggle.setAttribute('aria-expanded', String(open)); };
       window.addEventListener('hashchange', function () { var match = location.hash.match(/^#guide=([\w-]+)/); if (match) renderGuide(match[1], false); });
       window.addEventListener('resize', fitCheckoutPreviews);
+      document.addEventListener('click', function (event) {
+        var button = event.target.closest && event.target.closest('[data-copy-code]');
+        if (!button) return;
+        var code = button.closest('.guide-codebox').querySelector('code').textContent;
+        try { navigator.clipboard.writeText(code); } catch (error) {}
+        button.textContent = t('Copied'); button.classList.add('is-done');
+        setTimeout(function () { button.textContent = t('Copy'); button.classList.remove('is-done'); }, 1600);
+      });
       function translateStatic(root) {
         if (!PACK || !root) return;
         var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
