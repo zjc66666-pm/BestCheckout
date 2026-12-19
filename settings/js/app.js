@@ -4245,14 +4245,18 @@
   function pCardAccts() {
     const list = (D.payments.accounts || []).slice();
     const pc = pPaypalCards();
-    if (pc) list.push(pc);
+    if (pc) list.unshift(pc);   // the main PayPal account sorts before PayPal 2
     return list.map((a, i) => ({ a, i })).sort((x, y) => (pRank(x.a.key) - pRank(y.a.key)) || (x.i - y.i)).map((x) => x.a);
   }
   function pAcct(id) { return pCardAccts().find((a) => a.id === id) || null; }
-  function pInstCount(key) { return (D.payments.accounts || []).filter((x) => x.key === key).length; }
+  function pInstCount(key) { return (D.payments.accounts || []).filter((x) => x.key === key).length + (key === 'paypal_cards' && pPaypalCards() ? 1 : 0); }
+  // An extra PayPal account (PayPal 2 …) takes cards and also brings its own PayPal button and Venmo.
+  const pIsExtraPaypal = (a) => !!a && a.key === 'paypal_cards' && a.id !== 'paypal_cards';
+  const pInstName = (key) => { const inst = pInst(key); return inst ? inst.name : (key === 'paypal_cards' ? 'PayPal' : key); };
   function pAcctChip(a, hh) {
     const inst = pInst(a.key);
-    const showName = !!PAY_MARK[a.key] || (inst && a.name !== inst.name) || pInstCount(a.key) > 1;
+    // The main PayPal account is the PayPal logo alone; extra PayPal accounts add their name.
+    const showName = a.key === 'paypal_cards' ? a.name !== 'PayPal' : (!!PAY_MARK[a.key] || (inst && a.name !== inst.name) || pInstCount(a.key) > 1);
     return pLogo(a, hh || 15) + (showName && (a.logo || PAY_MARK[a.key]) ? '<span class="acct-nm i18n-skip">' + esc(a.name) + '</span>' : '');
   }
 
@@ -4646,7 +4650,7 @@
         if (on) return '<span class="pchip on"><span class="pchip-name">' + pAcctChip(p) + dot + '</span>' + cog + '</span>';
         return '<span class="pchip"><button class="pchip-name" data-setproc="' + esc(p.id) + '" title="' + esc(pL('Set as default', '设为默认')) + '">' + pAcctChip(p) + dot + '</button>' + cog + '</span>';
       }).join('') +
-      ((D.payments.accounts || []).length ? '<button class="add" data-another-acct>+ ' + T('Another account', '再连一个账户') + '</button>' : '') +
+      (accts.length ? '<button class="add" data-another-acct>+ ' + T('Another account', '再连一个账户') + '</button>' : '') +
       left.map((p) => '<button class="add" data-cfg="' + p.key + '">+ ' + esc(p.name) + '</button>').join('') + '</div>';
     if (!a) {
       return '<div class="panel card-pad"><div class="slot-head"><span class="slot-title">Cards &amp; Express processor</span>' + picker + '</div>' +
@@ -4719,12 +4723,16 @@
         : '';
     };
     const venmoOn = pp.connected && (pp.capabilities || {}).venmo === 'enabled';
+    const ppExtras = (D.payments.accounts || []).filter(pIsExtraPaypal);
+    const ppExtraNote = ppExtras.length ? '<div class="dnote i18n-skip">' + esc(pL(
+      'Buyers whose cards go to ' + ppExtras.map((x) => x.name).join(' or ') + ' get the PayPal button and Venmo from that account, with its caps and country setting. Everyone else gets them from this account.',
+      '银行卡走 ' + ppExtras.map((x) => x.name).join(' 或 ') + ' 的买家，PayPal 按钮和 Venmo 也来自那个账户，按它的额度和国家设置。其他买家看到的来自这个账户。')) + '</div>' : '';
     const venmoNote = pp.connected
       ? (venmoOn
         ? '<div class="dnote">Venmo is included with this PayPal account and appears for buyers in the United States. It is not a separate connection.</div>'
         : '<div class="dnote">Venmo is not enabled on this PayPal account, so it does not appear for buyers.</div>')
       : '<div class="dnote">Venmo appears for buyers in the United States after this PayPal account is connected and Venmo is enabled. It is not a separate connection.</div>';
-    html += '<div class="panel imeth paypal-method"><div class="imeth-head"><span class="lg">' + payImg('paypal-logo.svg', 24) + '</span><div><div class="nm">PayPal Wallet</div><div class="sub">Independent wallet, self-settling · runs alongside the card processor</div></div><div class="right">' + (pp.connected ? pStateTag(pp) : '') + pMethPill(pp.connected) + (pp.connected ? '<button class="set-prim" data-cfg="paypal">Manage</button>' : '<button class="btn btn-primary" data-cfg="paypal">Connect</button>') + '</div></div>' + ruleLine('paypal') + venmoNote + '</div>';
+    html += '<div class="panel imeth paypal-method"><div class="imeth-head"><span class="lg">' + payImg('paypal-logo.svg', 24) + '</span><div><div class="nm">PayPal Wallet</div><div class="sub">Independent wallet, self-settling · runs alongside the card processor</div></div><div class="right">' + (pp.connected ? pStateTag(pp) : '') + pMethPill(pp.connected) + (pp.connected ? '<button class="set-prim" data-cfg="paypal">Manage</button>' : '<button class="btn btn-primary" data-cfg="paypal">Connect</button>') + '</div></div>' + ruleLine('paypal') + ppExtraNote + venmoNote + '</div>';
     // Shop Pay, Klarna, Amazon Pay and Sezzle each connect the merchant's own account (order follows live admin).
     const row = (key, logo, name, sub, note) => {
       const on = pWalletOn(key);
@@ -4803,14 +4811,18 @@
     // Amazon Pay through the card account steps aside wherever the own Amazon Pay account shows.
     const fromAcct = a ? pExpressFor(a) : [];
     // A country limit on the own Amazon Pay account also hides the card account's Amazon Pay there.
+    // When an extra PayPal account takes this buyer's cards, the page loads that PayPal account, so its button replaces the main one.
+    const ppAlt = pIsExtraPaypal(a) ? a : null;
+    const ppBtn = ppAlt ? pRuleAllows(ppAlt, country) : (pp.connected && !pCapWhy(pp) && !ruledOut.paypal);
     const express = fromAcct.filter((id) => (id !== 'klarna' || (klarnaHere && !k.directConnected)) && (id !== 'amazonpay' || (!amazonOption && !ruledOut.amazonpay)));
     return {
       r, a, ccy, express, ledger, ruledOut,
       amazonRuled: !!ruledOut.amazonpay && fromAcct.indexOf('amazonpay') >= 0,
       amazonDeferred: amazonOption && fromAcct.indexOf('amazonpay') >= 0,
       underCard: a ? pUnderCard(a) : [],
-      hasPaypal: pp.connected && !pCapWhy(pp) && !ruledOut.paypal,
-      venmoOn: pp.connected && !pCapWhy(pp) && !ruledOut.paypal && (pp.capabilities || {}).venmo === 'enabled' && country === 'United States',
+      hasPaypal: ppBtn,
+      venmoOn: ppBtn && (pp.capabilities || {}).venmo === 'enabled' && country === 'United States',
+      ppFrom: ppAlt, ppAltRuled: !!ppAlt && !pRuleAllows(ppAlt, country),
       klarnaDirect, klarnaHere, klarnaCcyBlocked,
       qr: q && !q.why ? q : null,
       qrSkipped: q && q.why ? q : null,
@@ -4864,7 +4876,7 @@
       // Stripe draws its wallets in one Express Checkout Element that spans the row.
       tiles.push(a && a.key === 'stripe' ? '<div class="grp">' + w + '</div>' : w);
     }
-    if (!tiles.length && !methods.length) return '<div class="muted" style="text-align:center;padding:24px 0;font-size:13px">' + T('No payment method for this buyer.', '这位买家没有可用的支付方式。') + '</div>';
+    if (!tiles.length && !methods.length) return '<div class="muted" style="text-align:center;padding:24px 0;font-size:13px">' + T('No payment method can take a new checkout for this buyer, so the buyer can\'t enter checkout.', '这位买家没有能接新结账的支付方式，进不了结账。') + '</div>';
     const sel = methods.some((x) => x.id === pPvSel) ? pPvSel : (methods[0] ? methods[0].id : '');
     let html = '<div class="ckx i18n-skip">';
     if (tiles.length) html += '<div class="ckx-exh">Express checkout</div><div class="ckx-ex">' + tiles.join('') + '</div>' + (methods.length ? '<div class="ckx-or">OR</div>' : '');
@@ -4926,7 +4938,7 @@
       add('Split by percentage. This preview shows the largest share, ' + r.pick.share + '%. The rest goes to ' + r.pick.others.map((o) => o.a.name + ' ' + o.share + '%').join(', ') + '.',
         '按比例分配。预览展示最大份额 ' + r.pick.share + '%，其余分给 ' + r.pick.others.map((o) => o.a.name + ' ' + o.share + '%').join('、') + '。');
     }
-    if (!a) add('No card account can take this checkout. Buyers can\'t pay by card.', '没有银行卡账户能接这笔结账，买家无法用银行卡付款。');
+    if (!a) add('No card account can take a new checkout here, so card payment isn\'t shown.', '没有银行卡账户能接新结账，这里不展示银行卡。');
     if (a) {
       const ex = s.express.map((id) => ({ applepay: 'Apple Pay', googlepay: 'Google Pay', link: 'Link', amazonpay: 'Amazon Pay', klarna: 'Klarna' }[id] || id));
       if (ex.length) add(ex.join(', ') + (ex.length > 1 ? ' follow ' : ' follows ') + a.name + '.', ex.join('、') + ' 跟随 ' + a.name + '。');
@@ -4936,18 +4948,20 @@
     }
     if (s.qr) add(s.qr.label + ' uses ' + s.qr.acct.name + ', whichever account takes cards.', s.qr.label + ' 走 ' + s.qr.acct.name + '，不跟随银行卡账户。');
     if (s.qrSkipped) add(pWhySentence(s.qrSkipped.acct) + ' ' + pL(s.qrSkipped.label + ' is hidden.', s.qrSkipped.label + ' 暂不展示。'), pWhySentence(s.qrSkipped.acct) + ' ' + pL(s.qrSkipped.label + ' is hidden.', s.qrSkipped.label + ' 暂不展示。'));
+    if (s.ppFrom && !s.ppAltRuled) add('The PayPal button' + (s.venmoOn ? ' and Venmo come' : ' comes') + ' from ' + s.ppFrom.name + ', the PayPal account that takes this buyer\'s cards.', 'PayPal 按钮' + (s.venmoOn ? '和 Venmo ' : '') + '来自 ' + s.ppFrom.name + '，即接这位买家银行卡的 PayPal 账户。');
+    if (s.ppAltRuled) add('The PayPal button from ' + s.ppFrom.name + ' is hidden here by its country setting.', '按 ' + s.ppFrom.name + ' 的国家设置，这里不出它的 PayPal 按钮。');
     if (s.venmoOn) add('Venmo is included for buyers in the United States.', '美国买家同时可见 Venmo。');
     // Independent methods that are connected but hidden for this buyer.
     const P = D.payments;
     const capped = (key) => pWalletOn(key) && pCapWhy(PAY_WALLET[key].holder());
     ['paypal', 'shoppay', 'klarna_direct', 'amazonpay', 'sezzle'].forEach((key) => {
-      if (!capped(key)) return;
+      if (!capped(key) || (key === 'paypal' && s.ppFrom)) return;
       const w = pWalletAcct(key);
       lines.push('<p>' + esc(pWhySentence(w) + ' ' + pL(w.name + ' is hidden.', w.name + ' 暂不展示。')) + '</p>');
     });
     // Hidden by the merchant's own country setting. When a cap also applies, the cap line above is enough.
     ['paypal', 'shoppay', 'klarna_direct', 'amazonpay', 'sezzle'].forEach((key) => {
-      if (capped(key) || !s.ruledOut[key]) return;
+      if (capped(key) || !s.ruledOut[key] || (key === 'paypal' && s.ppFrom)) return;
       const n = PAY_WALLET[key].name;
       const inEn = /^(United |Netherlands|Philippines|Czech Republic)/.test(country) ? 'the ' + country : country;
       add(n + ' is hidden for buyers in ' + inEn + ' by your country setting.' + (key === 'amazonpay' && s.amazonRuled ? ' Amazon Pay from ' + a.name + ' is hidden too.' : ''),
@@ -5143,8 +5157,8 @@
       one('cap', 'Monthly cap (USD)', '月额度（USD）', 'monthVolume', 'Used this month: ', '本月已用：') + '</div>' +
       '<div data-perr="cap" style="min-height:18px;font-size:12px;color:var(--err);margin-top:3px"></div>' +
       '<div class="muted" style="font-size:12px;line-height:1.55">' + esc(pL(
-        'Leave empty for no cap. A cap only stops new checkouts. Upsells on an approved order and renewals already on this account continue here.',
-        '留空表示不限额。额度只拦新结账；已批准订单的追加扣款和已在这个账户上的续费仍走这里。')) + '</div></div>';
+        'Leave empty for no cap. Caps are checked when a buyer opens checkout: once one is reached, new buyers don\'t see this account\'s methods. Buyers already in checkout can still pay, even if this takes it over the cap. Upsells on an approved order and renewals already on this account continue here.',
+        '留空表示不限额。额度在买家进入结账时判断：用满后，新进入的买家看不到这个账户的支付方式。已经进入结账的买家照常付款，即使这笔付完会超出额度。已批准订单的追加扣款和已在这个账户上的续费仍走这里。')) + '</div></div>';
   }
   function pReadCaps(m) {
     const out = {}; let bad = false;
@@ -5242,9 +5256,11 @@
     let account = isCard && acctId ? pAcct(acctId) : null;
     const connected = isCard ? !!account : pIsConnected(key);
     const inst = pInst(key);
+    const instName = pInstName(key);
+    const ppExtra = key === 'paypal_cards';
     const holder = isCard ? account : wallet.holder();
     const nth = pInstCount(key);
-    const name = isCard ? (account ? account.name : (inst ? inst.name : key)) : pEntName(key);
+    const name = isCard ? (account ? account.name : instName) : pEntName(key);
     const draft = {
       qrMethods: account ? (account.qrMethods || []).slice() : [], domainFile: account ? account.domainFile : '',
       currencies: ((holder && holder.currencies) || []).slice(),
@@ -5253,11 +5269,11 @@
         return { mode: r ? r.mode : 'all', countries: r ? r.countries.slice() : [], q: '' };
       })(),
     };
-    const spec = PAY_FORMS[key] || { fields: [{ k: 'k1', label: 'API key' }, { k: 'k2', label: 'Secret' }] };
+    const spec = PAY_FORMS[ppExtra ? 'paypal' : key] || { fields: [{ k: 'k1', label: 'API key' }, { k: 'k2', label: 'Secret' }] };
     let body = '';
     if (spec.desc) body += '<div class="muted" style="font-size:13px;margin-bottom:12px;line-height:1.5">' + esc(spec.desc) + '</div>';
     if (isCard) {
-      const defName = account ? account.name : (nth ? (inst ? inst.name : key) + ' ' + (nth + 1) : (inst ? inst.name : key));
+      const defName = account ? account.name : (nth ? instName + ' ' + (nth + 1) : instName);
       body += '<div class="i18n-skip" style="margin-bottom:4px"><div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:6px">' + esc(pL('Account name', '账户名称')) + ' <span style="color:var(--err)">*</span></div>' +
         '<input class="input" data-acct-name value="' + esc(defName) + '" placeholder="' + esc(pL('Please enter an account name', '请输入账户名称')) + '">' +
         '<div class="muted" style="font-size:12px;line-height:1.5;margin-top:4px">' + esc(pL('Shown in Payments and card routing. Buyers do not see it.', '只在支付服务和银行卡分配里显示，买家看不到。')) + '</div>' +
@@ -5302,7 +5318,7 @@
     if (spec.currencies) body += pCcyField(spec.currencies);
     body += pCapFields(holder);
     // Independent methods can be limited by buyer country. Card accounts use country overrides instead.
-    if (wallet) {
+    if (wallet || ppExtra) {
       const RULE_NOTE = {
         paypal: ['Applies to the PayPal button and Venmo. Card payments through PayPal follow card routing; to move them in these countries, add a country override.',
           '作用于 PayPal 按钮和 Venmo。经 PayPal 处理的银行卡按银行卡分配走；要让这些国家的银行卡也不走 PayPal，请添加国家例外。'],
@@ -5311,6 +5327,8 @@
         amazonpay: ['Applies to Buy Now and Amazon Pay under the card option. Amazon Pay from the card account (Stripe) is hidden in the same countries.',
           '作用于 Buy Now 和卡选项下方的 Amazon Pay。银行卡账户（Stripe）的 Amazon Pay 在这些国家同样隐藏。'],
       };
+      if (ppExtra) RULE_NOTE.paypal_cards = ['Applies to this account\'s PayPal button and Venmo. They show only to buyers whose cards go to this account; other buyers get them from your main PayPal account.',
+        '作用于这个账户的 PayPal 按钮和 Venmo。它们只对银行卡走这个账户的买家展示；其他买家看到的来自主 PayPal 账户。'];
       const note = RULE_NOTE[key] || ['Buyers outside these settings don\'t see ' + name + ' at checkout.', '不符合这里设置的买家，结账时看不到 ' + name + '。'];
       body += pRuleField(pL(note[0], note[1]));
     }
@@ -5396,10 +5414,10 @@
         if (isCard) {
           if (!account) {
             account = Object.assign({
-              id: 'acc_' + key + '_' + Date.now().toString(36), key, name: acctName, logo: inst ? inst.logo : '',
+              id: 'acc_' + key + '_' + Date.now().toString(36), key, name: acctName, logo: inst ? inst.logo : (ppExtra ? 'paypal-logo.svg' : ''),
               mode, qrMethods: qr || [], domainFile: draft.domainFile || '',
               dailyCap: caps.dailyCap, cap: caps.cap, todayVolume: 0, monthVolume: 0,
-            }, picked, spec.currencies ? { currencies: draft.currencies.slice() } : {});
+            }, picked, spec.currencies ? { currencies: draft.currencies.slice() } : {}, ppExtra ? { countryRule: { mode: draft.rule.mode, countries: draft.rule.mode === 'all' ? [] : draft.rule.countries.slice() } } : {});
             D.payments.accounts.push(account);
             joined = pJoinDefault(account.id, mode, key);
           } else {
@@ -5407,6 +5425,7 @@
             if (qr) account.qrMethods = qr;
             if (draft.domainFile) account.domainFile = draft.domainFile;
             if (spec.currencies) account.currencies = draft.currencies.slice();
+            if (ppExtra) account.countryRule = { mode: draft.rule.mode, countries: draft.rule.mode === 'all' ? [] : draft.rule.countries.slice() };
             Object.assign(account, picked);
           }
         } else {
@@ -5441,8 +5460,8 @@
       },
       onExtra: (m, close) => cancelConnection(m, close),
     });
-    if (wallet) dlg.m.classList.add('rt-modal');
-    const ruleCheck = wallet ? pBindRule(dlg.m, draft) : null;
+    if (wallet || ppExtra) dlg.m.classList.add('rt-modal');
+    const ruleCheck = (wallet || ppExtra) ? pBindRule(dlg.m, draft) : null;
     // 输入即清除该字段错误；文件选择仅更新原型展示
     dlg.m.querySelectorAll('[data-pf], [data-acct-name]').forEach((inp) => inp.oninput = () => { const err = dlg.m.querySelector('[data-perr="' + (inp.dataset.pf || 'acctname') + '"]'); if (err) err.textContent = ''; inp.style.borderColor = ''; });
     pBindCcy(dlg.m, draft);
@@ -5461,13 +5480,13 @@
   // Pick which connected institution gets another account.
   function pOpenAnother() {
     const keys = [];
-    (D.payments.accounts || []).forEach((a) => { if (keys.indexOf(a.key) < 0) keys.push(a.key); });
+    pCardAccts().forEach((a) => { if (keys.indexOf(a.key) < 0) keys.push(a.key); });
     keys.sort((x, y) => pRank(x) - pRank(y));
     const body = '<div class="muted i18n-skip" style="font-size:13px;line-height:1.55;margin-bottom:12px">' + esc(pL(
       'Connect a second account at an institution you already use, for example a Stripe account for another region. It gets its own credentials and caps.',
       '在已经在用的机构再连一个账户，比如另一个地区的 Stripe 账户。新账户有自己的凭证和额度。')) + '</div>' +
       // A wordmark logo (or the text fallback) already names the institution; only a square mark needs the name beside it.
-      '<div class="rt-inst">' + keys.map((k) => { const p = pInst(k) || { key: k, name: k }; return '<button type="button" data-pick-inst="' + esc(k) + '" aria-label="' + esc(p.name) + '">' + pLogo(p, 18) + (PAY_MARK[k] && !p.logo ? '<span class="nm i18n-skip">' + esc(p.name) + '</span>' : '') + '<span class="muted i18n-skip">' + esc(pL(pInstCount(k) + ' connected', '已连 ' + pInstCount(k) + ' 个')) + '</span></button>'; }).join('') + '</div>';
+      '<div class="rt-inst">' + keys.map((k) => { const p = pInst(k) || (k === 'paypal_cards' ? { key: k, name: 'PayPal', logo: 'paypal-logo.svg' } : { key: k, name: k }); return '<button type="button" data-pick-inst="' + esc(k) + '" aria-label="' + esc(p.name) + '">' + pLogo(p, 18) + (PAY_MARK[k] && !p.logo ? '<span class="nm i18n-skip">' + esc(p.name) + '</span>' : '') + '<span class="muted i18n-skip">' + esc(pL(pInstCount(k) + ' connected', '已连 ' + pInstCount(k) + ' 个')) + '</span></button>'; }).join('') + '</div>';
     const dlg = modal({ title: pL('Connect another account', '再连一个账户'), width: 520, okText: pL('Close', '关闭'), hideCancel: true, body, onOk: (m, close) => close() });
     dlg.m.querySelectorAll('[data-pick-inst]').forEach((b) => b.onclick = () => { dlg.m.closest('.modal-backdrop').remove(); pOpenConnect(b.dataset.pickInst, null); });
   }
