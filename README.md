@@ -73,4 +73,5 @@ python -m http.server 4200 --bind 127.0.0.1
 
 - 仓库：`zjc66666-pm/BestCheckout`
 - 分支：`main`
-- GitHub Pages：`https://zjc66666-pm.github.io/BestCheckout/`
+- 线上地址（Cloudflare Pages，推送 `main` 后自动发布）：`https://bestcheckout.zjcwork.com/`
+- 商家后台：`https://bestcheckout.zjcwork.com/app/`
