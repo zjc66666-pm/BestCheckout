@@ -7211,8 +7211,7 @@
       link(site + 'accept-invite?token=' + encodeURIComponent(staffInviteToken(live)), 'Invitation page') +
       link(site + 'accept-invite?token=' + encodeURIComponent(staffInviteToken(expired)), 'Expired link') +
       link(site + 'accept-invite?token=' + encodeURIComponent(staffInviteToken(live, { c: 1 })), 'Canceled link') +
-      link(site + 'accept-invite?token=' + encodeURIComponent(staffInviteToken(live, { u: 1 })), 'Already accepted') +
-      link(site + 'accept-invite?token=' + encodeURIComponent(staffInviteToken(live, { r: 1 })), 'Registered elsewhere') +
+      link(site + 'accept-invite?token=' + encodeURIComponent(staffInviteToken(live, { u: 1 })), 'Already has access') +
     '</div>';
   }
   function staffRowsHtml() {

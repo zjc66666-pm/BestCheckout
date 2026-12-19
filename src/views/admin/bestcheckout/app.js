@@ -36,7 +36,7 @@ import { renderActivity } from './pages/activity.js?rev=20260720-standalone-port
 import { renderSettings } from './pages/settings.js?rev=20260720-standalone-portal-v150';
 import { renderEditor, mountEditor } from './pages/editor.js?rev=20260719-preview-session-v92';
 import { renderAbandonedCheckouts, renderOrders } from './pages/orders.js?rev=20260825-abandoned1';
-import { renderConnectShopify, renderForgotPasswordCode, renderInstallEmailPage, renderOauthConsent, renderPasswordResetEmailPage, renderSignIn, renderSignUp, renderSignupVerificationEmailPage, renderStaffAddedEmailPage, renderStaffInvite, renderStaffInviteEmailPage, staffInviteState } from './pages/auth.js?rev=20261220-staffinvite2';
+import { renderConnectShopify, renderForgotPasswordCode, renderInstallEmailPage, renderOauthConsent, renderPasswordResetEmailPage, renderSignIn, renderSignUp, renderSignupVerificationEmailPage, renderStaffAddedEmailPage, renderStaffInvite, renderStaffInviteEmailPage, staffInviteState } from './pages/auth.js?rev=20261220-staffinvite3';
 import { renderHelpCenter } from './pages/help.js?rev=20261121-acct68';
 import { renderAboutSite, renderLookbookSite, renderMarketingSite } from './pages/website.js?rev=20261121-acct68';
 import {

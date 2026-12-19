@@ -686,8 +686,7 @@ window.I18N.extend({
   "Already registered": "已注册账号",
   "Expired link": "过期链接",
   "Canceled link": "已取消链接",
-  "Already accepted": "已接受邀请",
-  "Registered elsewhere": "已自行注册",
+  "Already has access": "已有权限",
   "Prototype only · registered emails: existing staff, sunba@outlook.com (signed up after the invitation expired) and any @lavenderlabs.co address.": "仅原型 · 视为已注册的邮箱：现有员工、sunba@outlook.com（邀请过期后自行注册）及任意 @lavenderlabs.co 邮箱。",
 
   // ===================== DOMAINS =====================

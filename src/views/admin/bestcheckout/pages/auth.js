@@ -138,11 +138,9 @@ export function renderStaffInvite(token) {
   if (result.status === 'expired') {
     return authLayout('Invitation', 'This invitation has expired', 'Invitations are valid for 7 days. Ask the ' + store + ' admin to send a new one to ' + email + '.', '');
   }
-  if (result.status === 'accepted') {
-    return authLayout('Invitation', 'You’ve already accepted this invitation', 'Sign in with ' + email + ' to open ' + store + '.', '<div class="portal-reset-actions"><button type="button" class="portal-submit" data-route="sign-in">Sign in ' + icon('arrow', 16) + '</button></div>');
-  }
-  if (result.status === 'registered') {
-    return authLayout('Invitation', 'You already have a BestCheckout account', 'Sign in with ' + email + ' to join ' + store + '.', '<div class="portal-reset-actions"><button type="button" class="portal-submit" data-route="sign-in">Sign in ' + icon('arrow', 16) + '</button></div>');
+  // Already accepted, or the email signed up on its own and was added automatically: same next step.
+  if (result.status === 'accepted' || result.status === 'registered') {
+    return authLayout('Invitation', 'You already have access to ' + store, 'Sign in with ' + email + ' to open it.', '<div class="portal-reset-actions"><button type="button" class="portal-submit" data-route="sign-in">Sign in ' + icon('arrow', 16) + '</button></div>');
   }
   const form = '<form class="portal-form" id="portal-staff-invite-form" novalidate>'
     + '<input type="hidden" name="inviteToken" value="' + escapeHtml(String(token || '')) + '" />'
