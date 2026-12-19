@@ -2872,7 +2872,7 @@
         '<td class="sub-ct-next">' + (c.next ? contractDate(c.next) : '<span class="muted">—</span>') + '</td>' +
         '<td class="num">' + contractMoney(c.amount) + '</td>' +
         '<td>' + contractPill(c.status) + '</td>' +
-        '<td style="text-align:center" data-stop><button class="bn-act" data-view-ct="' + esc(c.id) + '" title="View" aria-label="View">' + I.eye + '</button></td>' +
+        '<td style="text-align:center" data-stop><button class="bn-act icon-tip" data-view-ct="' + esc(c.id) + '" aria-label="View contract">' + I.eye + '</button></td>' +
       '</tr>').join('');
     let pagerNums = '';
     const pagerItem = (label, page, opts) => {
@@ -3375,7 +3375,7 @@
         '<td class="sub-offer" data-tip="' + esc(intervalDiscountTitle(p)).replace(/\n/g, '&#10;') + '">' + intervalDiscountCell(p) + '</td>' +
         '<td class="sub-vis">' + visibilityPills(p) + '</td>' +
         '<td>' + statusCell + '</td>' +
-        '<td style="text-align:center;white-space:nowrap" data-stop><button class="bn-act" data-view="' + esc(planKey(p)) + '" title="View" aria-label="View">' + I.eye + '</button></td>' +
+        '<td style="text-align:center;white-space:nowrap" data-stop><button class="bn-act icon-tip" data-view="' + esc(planKey(p)) + '" aria-label="View subscription">' + I.eye + '</button></td>' +
       '</tr>';
     }).join('');
     paint(
@@ -6848,9 +6848,10 @@
   // ===========================================================================
   // ===========================================================================
   // V1.129 Staff and permissions — Roles + Staff (replaces the earlier stubs).
-  // BestCheckout staff are created in this admin. There is no invite or access-code
-  // flow, so accounts are Active or Inactive only. Mock data is module-scoped so
-  // the CRUD flows mutate and re-render in place.
+  // Adding staff is an invitation (PRD: BestCheckout：Staff 邀请与账号激活 v2).
+  // Email already has a BestCheckout account -> Active + "added" email.
+  // No account -> Invited + invitation email (7 days). Inactive only via Edit staff.
+  // Mock data is module-scoped so the CRUD flows mutate and re-render in place.
   // ===========================================================================
   const ROLE_NAMES = ['Administrator', 'Operations Specialist', 'Customer Service Representative', 'Order Specialist'];
   const PERM_TREE = [
@@ -6860,7 +6861,7 @@
     { title: 'Bundles', children: ['Bundle list', 'Create bundle', 'Edit bundle'] },
     { title: 'Subscriptions', children: ['Subscription list', 'Create subscription', 'Edit subscription', 'Contract list', 'Contract detail', 'Cancel contract', 'Retry payment'] },
     { title: 'Orders', children: ['Order list', 'Order detail', 'Refund', 'Note'] },
-    { title: 'Settings', children: ['Shopify connection', 'Checkout domain', 'Payment services', 'Ad data', 'Klaviyo', 'Email notifications', 'Languages', 'Roles', 'Staff'] },
+    { title: 'Settings', children: ['Shopify connection', 'Checkout domain', 'Payment services', 'Integrations', 'Email notifications', 'Languages', 'Roles', 'Staff'] },
   ];
   const ALL_LEAVES = PERM_TREE.reduce((a, p) => a.concat(p.children), []);
   let rolesData = [
@@ -6869,15 +6870,29 @@
     { role: 'Customer Service Representative', desc: 'Handles order questions and refunds', members: 1, perms: ['Order list', 'Order detail', 'Note', 'Refund'] },
     { role: 'Order Specialist', desc: '', members: 1, perms: ['Order list', 'Order detail', 'Note'] },
   ];
+  const STAFF_DAY_MS = 24 * 60 * 60 * 1000;
+  const STAFF_INVITE_DAYS = 7;
+  const staffExpiresIn = (days) => Date.now() + days * STAFF_DAY_MS;
   let staffData = [
+    { email: 'zhaoqi@gmail.com', role: ['Order Specialist'], name: 'Zhao Qi', status: 'Invited', expiresAt: staffExpiresIn(5) },
+    { email: 'sunba@outlook.com', role: ['Customer Service Representative'], name: 'Sun Ba', status: 'Invited', expiresAt: staffExpiresIn(-2) },
     { email: 'zhangsan@gmail.com', role: ['Administrator'], name: 'Zhang San', status: 'Active' },
     { email: 'lisi@gmail.com', role: ['Operations Specialist'], name: 'Li Si', status: 'Inactive' },
     { email: 'wangwu@gmail.com', role: ['Customer Service Representative'], name: 'Wang Wu', status: 'Active' },
     { email: 'liuma@gmail.com', role: ['Order Specialist'], name: 'Liu Ma', status: 'Active' },
     { email: 'chenliu@gmail.com', role: ['Administrator'], name: 'Chen Liu', status: 'Inactive' },
   ];
-  const STAFF_PILL = { 'Active': 'pill-green', 'Inactive': 'pill-gray' };
-  const ALL_STATUSES = ['Active', 'Inactive'];
+  const STAFF_PILL = { 'Active': 'pill-green', 'Invited': 'pill-yellow', 'Inactive': 'pill-gray' };
+  const ALL_STATUSES = ['Active', 'Invited', 'Inactive'];
+  // Prototype stand-in for the SSO account lookup: these emails (and any @lavenderlabs.co address)
+  // already have a BestCheckout account; every other email gets an invitation.
+  const STAFF_REGISTERED = ['zhangsan@gmail.com', 'lisi@gmail.com', 'wangwu@gmail.com', 'liuma@gmail.com', 'chenliu@gmail.com', 'hello@lavenderlabs.co',
+    // Signed up on their own after the invitation expired, so Resend grants access directly.
+    'sunba@outlook.com'];
+  const staffHasAccount = (email) => { const e = String(email || '').trim().toLowerCase(); return STAFF_REGISTERED.indexOf(e) >= 0 || /@lavenderlabs\.co$/.test(e); };
+  const staffStoreName = () => (window.SITE && window.SITE.store) || 'a BestCheckout store';
+  const staffFmtDate = (ms) => new Date(ms).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  const SP_SEND = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4Z"/></svg>';
 
   // inline svgs scoped to these pages
   const SP_X = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
@@ -6899,7 +6914,7 @@
   .sp-dd { position: relative; }
   .sp-dd-btn { display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border: 1px solid var(--ctl); border-radius: 8px; background: #fff; font-size: 13px; color: var(--ink); cursor: pointer; }
   .sp-dd-btn svg { color: var(--ink-muted); }
-  .sp-dd-menu { position: absolute; top: 42px; left: 0; min-width: 200px; background: #fff; border: 1px solid var(--hair); border-radius: 8px; box-shadow: var(--float-shadow); padding: 6px; z-index: 50; }
+  .sp-dd-menu { position: absolute; top: 42px; left: 0; min-width: 100%; width: max-content; background: #fff; border: 1px solid var(--hair); border-radius: 8px; box-shadow: var(--float-shadow); padding: 6px; z-index: 50; }
   .sp-dd-menu[hidden] { display: none; }
   .sp-opt { display: flex; align-items: center; gap: 9px; padding: 7px 8px; border-radius: 6px; font-size: 13px; color: var(--ink-body); cursor: pointer; }
   .sp-opt:hover { background: var(--panel); }
@@ -6909,6 +6924,9 @@
   .sp-chip { display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px; border-radius: 6px; background: #eef2ff; color: #33415c; font-size: 12.5px; }
   .sp-chip button { display: inline-flex; border: 0; background: none; color: #7587b0; cursor: pointer; padding: 0; }
   .sp-ellip { display: inline-block; max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }
+  .sp-card .tbl tbody tr:last-child td { border-bottom: 0; }
+  .sp-td-fill { max-width: 0; }
+  .sp-td-fill .sp-ellip { max-width: 100%; }
   .sp-foot { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-top: 1px solid var(--hair); }
   .sp-empty { padding: 56px 0; text-align: center; color: var(--ink-muted); font-size: 13px; }
   .sp-icon-btn { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 7px; border: 0; background: transparent; color: var(--ink-muted); cursor: pointer; }
@@ -6943,11 +6961,19 @@
   .sp-ms { position: relative; }
   .sp-ms-list { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 30; background: #fff; border: 1px solid var(--hair); border-radius: 8px; padding: 4px; box-shadow: 0 8px 24px rgba(15,23,42,.12); max-height: 220px; overflow: auto; }
   .sp-ms-list[hidden] { display: none; }
+  .sp-ms-list.sp-ms-list-float { position: fixed; right: auto; z-index: 80; }
   .sp-ms-list .chk { display: flex; width: 100%; padding: 7px 10px; border-radius: 6px; box-sizing: border-box; }
   .sp-ms-list .chk:hover { background: #f5f6f8; }
   /* radio (Active/Inactive) */
   .sp-radio { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-body); cursor: pointer; margin-right: 28px; }
   .sp-radio input { width: 15px; height: 15px; accent-color: var(--brand); }
+  .sp-status-cell { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .sp-status-sub { font-size: 12px; color: var(--ink-muted); }
+  .sp-status-sub.expired { color: var(--err); }
+  .sp-readonly { display: flex; align-items: center; min-height: 24px; font-size: 13px; color: var(--ink-body); }
+  .sp-proto { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: -6px 0 14px; padding: 8px 12px; border: 1px dashed #c9d2e3; border-radius: 8px; background: #f8fafc; color: var(--ink-muted); font-size: 12px; }
+  .sp-proto a { color: var(--brand); text-decoration: none; font-weight: 600; }
+  .sp-proto a:hover { text-decoration: underline; }
   `;
 
   function spPager() {
@@ -7021,19 +7047,44 @@
   }
   function wireRoleSelect(m) {
     const box = m.querySelector('[data-ms-box]'), list = m.querySelector('[data-ms-list]');
-    const toggle = () => { if (list.hasAttribute('hidden')) list.removeAttribute('hidden'); else list.setAttribute('hidden', ''); };
+    // Float the list on the overlay layer so the modal body's scroll area can't clip it.
+    const layer = m.closest('.modal-backdrop') || document.body;
+    layer.appendChild(list);
+    list.classList.add('sp-ms-list-float');
+    m.__roleList = list;
+    const place = () => {
+      const r = box.getBoundingClientRect();
+      const h = Math.min(list.scrollHeight, 240);
+      const below = window.innerHeight - r.bottom - 8;
+      const top = below >= h || below >= r.top ? r.bottom + 4 : Math.max(8, r.top - 4 - h);
+      list.style.left = r.left + 'px';
+      list.style.top = top + 'px';
+      list.style.width = r.width + 'px';
+    };
+    const open = () => { list.removeAttribute('hidden'); place(); };
+    const close = () => list.setAttribute('hidden', '');
+    const toggle = () => { if (list.hasAttribute('hidden')) open(); else close(); };
     box.onclick = toggle;
-    m.addEventListener('click', (e) => { if (!e.target.closest('.sp-ms')) list.setAttribute('hidden', ''); });
+    const onDown = (e) => {
+      if (!list.isConnected) { document.removeEventListener('mousedown', onDown, true); return; }
+      if (!list.contains(e.target) && !box.contains(e.target)) close();
+    };
+    document.addEventListener('mousedown', onDown, true);
+    const onMove = () => { if (!list.isConnected) { window.removeEventListener('resize', onMove); return; } if (!list.hasAttribute('hidden')) place(); };
+    window.addEventListener('resize', onMove);
+    const body = m.querySelector('.modal-body'); if (body) body.addEventListener('scroll', onMove);
+    m.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
     const redraw = () => {
       const sel = collectRoles(m);
       box.innerHTML = (sel.length
         ? '<div class="sp-ms-val">' + sel.map((r) => '<span class="sp-ms-tag">' + esc(r) + '</span>').join('') + '</div>'
         : '<span class="sp-ms-ph">Select role</span>') + '<span style="color:var(--ink-muted);flex:none">' + SP_CARET + '</span>';
       box.onclick = toggle;
+      if (!list.hasAttribute('hidden')) place();
     };
-    m.querySelectorAll('[data-role]').forEach((c) => c.addEventListener('change', redraw));
+    list.querySelectorAll('[data-role]').forEach((c) => c.addEventListener('change', redraw));
   }
-  function collectRoles(m) { return Array.from(m.querySelectorAll('[data-role]:checked')).map((c) => c.value); }
+  function collectRoles(m) { return Array.from((m.__roleList || m).querySelectorAll('[data-role]:checked')).map((c) => c.value); }
   function setErr(m, key, msg) {
     const el = m.querySelector('[data-err="' + key + '"]'); if (el) el.textContent = msg || '';
   }
@@ -7049,7 +7100,7 @@
         '<td style="font-weight:500;color:var(--ink)">' + esc(r.role) + '</td>' +
         '<td class="muted">' + desc + '</td>' +
         '<td>' + r.members + '</td>' +
-        '<td><div class="flex" style="gap:2px"><button class="sp-icon-btn" data-edit title="Edit">' + I.pencil + '</button><button class="sp-icon-btn danger" data-del title="Delete">' + I.trash + '</button></div></td>' +
+        '<td><div class="flex" style="gap:2px"><button class="sp-icon-btn icon-tip" data-edit aria-label="Edit">' + I.pencil + '</button><button class="sp-icon-btn icon-tip danger" data-del aria-label="Delete">' + I.trash + '</button></div></td>' +
       '</tr>';
     }).join('');
   }
@@ -7130,9 +7181,39 @@
     const val = staffField === 'Email' ? s.email : staffField === 'Name' ? s.name : s.role.join(', ');
     return String(val).toLowerCase().indexOf(q) >= 0;
   }
-  function staffActions() {
-    return '<button class="sp-icon-btn" data-edit title="Edit">' + I.pencil + '</button>' +
-      '<button class="sp-icon-btn danger" data-del title="Delete">' + I.trash + '</button>';
+  function staffActions(s) {
+    return '<button class="sp-icon-btn icon-tip" data-edit aria-label="Edit">' + I.pencil + '</button>' +
+      (s.status === 'Invited' ? '<button class="sp-icon-btn icon-tip" data-resend aria-label="Resend invitation">' + SP_SEND + '</button>' : '') +
+      '<button class="sp-icon-btn icon-tip danger" data-del aria-label="' + (s.status === 'Invited' ? 'Cancel invitation' : 'Delete') + '">' + I.trash + '</button>';
+  }
+  function staffStatusCell(s) {
+    const pill = '<span class="pill ' + STAFF_PILL[s.status] + '"><span class="dot"></span>' + s.status + '</span>';
+    if (s.status !== 'Invited') return pill;
+    const expired = s.expiresAt < Date.now();
+    const sub = expired ? '<span class="sp-status-sub expired">Expired</span>' : '<span class="sp-status-sub">Expires ' + staffFmtDate(s.expiresAt) + '</span>';
+    return '<div class="sp-status-cell">' + pill + sub + '</div>';
+  }
+  // Prototype-only: links into the website for the emails and the invitation page.
+  function staffInviteToken(s, extra) {
+    const payload = Object.assign({ e: s.email, s: staffStoreName(), x: s.expiresAt }, extra || {});
+    const json = JSON.stringify(payload);
+    return 'demo.' + btoa(unescape(encodeURIComponent(json))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function staffProtoHtml() {
+    const live = staffData.find((x) => x.status === 'Invited' && x.expiresAt >= Date.now()) || { email: 'new.hire@example.com', expiresAt: staffExpiresIn(STAFF_INVITE_DAYS) };
+    const expired = staffData.find((x) => x.status === 'Invited' && x.expiresAt < Date.now()) || { email: live.email, expiresAt: staffExpiresIn(-1) };
+    const active = staffData.find((x) => x.status === 'Active') || { email: 'hello@lavenderlabs.co' };
+    const site = '../#/';
+    const link = (href, label) => '<a href="' + href + '" target="_blank" rel="noopener">' + label + '</a>';
+    return '<div class="sp-proto"><span>Prototype only · registered emails: existing staff, sunba@outlook.com (signed up after the invitation expired) and any @lavenderlabs.co address.</span>' +
+      link(site + 'staff-invite-email-preview?token=' + encodeURIComponent(staffInviteToken(live)), 'Invitation email') +
+      link(site + 'staff-added-email-preview?email=' + encodeURIComponent(active.email) + '&store=' + encodeURIComponent(staffStoreName()), 'Added-to-store email') +
+      link(site + 'accept-invite?token=' + encodeURIComponent(staffInviteToken(live)), 'Invitation page') +
+      link(site + 'accept-invite?token=' + encodeURIComponent(staffInviteToken(expired)), 'Expired link') +
+      link(site + 'accept-invite?token=' + encodeURIComponent(staffInviteToken(live, { c: 1 })), 'Canceled link') +
+      link(site + 'accept-invite?token=' + encodeURIComponent(staffInviteToken(live, { u: 1 })), 'Already accepted') +
+      link(site + 'accept-invite?token=' + encodeURIComponent(staffInviteToken(live, { r: 1 })), 'Registered elsewhere') +
+    '</div>';
   }
   function staffRowsHtml() {
     const list = staffData.filter(staffMatch);
@@ -7142,10 +7223,10 @@
       const name = s.name ? esc(s.name) : '<span class="muted">- -</span>';
       return '<tr data-email="' + esc(s.email) + '">' +
         '<td>' + esc(s.email) + '</td>' +
-        '<td><span class="sp-ellip" title="' + esc(roleTxt) + '">' + esc(roleTxt) + '</span></td>' +
+        '<td class="sp-td-fill"><span class="sp-ellip" title="' + esc(roleTxt) + '">' + esc(roleTxt) + '</span></td>' +
         '<td>' + name + '</td>' +
-        '<td><span class="pill ' + STAFF_PILL[s.status] + '"><span class="dot"></span>' + s.status + '</span></td>' +
-        '<td><div class="flex" style="gap:2px">' + staffActions() + '</div></td>' +
+        '<td>' + staffStatusCell(s) + '</td>' +
+        '<td><div class="flex" style="gap:2px">' + staffActions(s) + '</div></td>' +
       '</tr>';
     }).join('');
   }
@@ -7164,20 +7245,27 @@
   }
   function wireStaffRows(scope) {
     scope.querySelectorAll('#sp-sbody [data-edit]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); openStaffModal('edit', b.closest('tr').getAttribute('data-email')); });
-    scope.querySelectorAll('#sp-sbody [data-del]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); deleteStaff(b.closest('tr').getAttribute('data-email')); });
+    scope.querySelectorAll('#sp-sbody [data-del]').forEach((b) => b.onclick = (e) => {
+      e.stopPropagation();
+      const email = b.closest('tr').getAttribute('data-email');
+      const s = staffData.find((x) => x.email === email);
+      if (s && s.status === 'Invited') cancelInvitation(email); else deleteStaff(email);
+    });
+    scope.querySelectorAll('#sp-sbody [data-resend]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); resendInvitation(b.closest('tr').getAttribute('data-email')); });
   }
   function renderStaff() {
     paint('<style>' + SP_STYLES + '</style>' +
       '<div class="sp-wrap">' +
         '<div class="sp-head"><div><div class="page-title">Staff</div><div class="sp-sub">Add team members in BestCheckout and manage their access.</div></div>' +
           '<div class="sp-actions"><button class="btn btn-primary" data-add>Add staff</button></div></div>' +
+        staffProtoHtml() +
         '<div class="sp-card">' +
           '<div class="sp-filter">' +
-            '<div class="sp-search"><select id="sp-field" class="filter-select sp-field-sel"><option>Email</option><option>Role</option><option>Name</option></select><input id="sp-staff-q" placeholder="Search"/></div>' +
+            '<div class="sp-search"><select id="sp-field" class="filter-select sp-field-sel" data-ui-match-width><option>Email</option><option>Role</option><option>Name</option></select><input id="sp-staff-q" placeholder="Search"/></div>' +
             '<div class="sp-dd"><button class="sp-dd-btn" id="sp-status-btn">Status' + SP_CARET + '</button><div class="sp-dd-menu" id="sp-status-menu" hidden></div></div>' +
           '</div>' +
           '<div class="sp-chips" id="sp-schips"></div>' +
-          '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Email</th><th style="width:230px">Role</th><th style="width:130px">Name</th><th style="width:150px">Status</th><th style="width:110px">Action</th></tr></thead><tbody id="sp-sbody"></tbody></table></div>' +
+          '<div class="tbl-wrap"><table class="tbl"><thead><tr><th style="width:220px">Email</th><th>Role</th><th style="width:130px">Name</th><th style="width:1%">Status</th><th style="width:124px">Action</th></tr></thead><tbody id="sp-sbody"></tbody></table></div>' +
           '<div class="sp-foot"><span class="muted">Total ' + staffData.length + ' records</span>' + spPager() + '</div>' +
         '</div>' +
       '</div>', false);
@@ -7215,8 +7303,13 @@
     const selectedRoles = isAdd ? [] : s.role.slice();
     const roleField = '<div class="sp-field"><label class="sp-label">Role</label>' + roleSelectHtml(selectedRoles) + '<div class="sp-err" data-err="s-role"></div></div>';
     const nameField = '<div class="sp-field"><label class="sp-label">Name</label><div class="sp-input-wrap"><input id="s-name" class="sp-input" maxlength="100" placeholder="Please enter full name. Example: John Smith" value="' + esc(s ? s.name : '') + '"/><span class="sp-cnt" id="s-name-cnt">0/100</span></div><div class="sp-err" data-err="s-name"></div></div>';
-    const currentStatus = s ? s.status : 'Active';
-    const statusField = '<div class="sp-field"><label class="sp-label">Status</label><div style="display:flex;align-items:center"><label class="sp-radio"><input type="radio" name="s-status" value="Active"' + (currentStatus === 'Active' ? ' checked' : '') + '/> Active</label><label class="sp-radio"><input type="radio" name="s-status" value="Inactive"' + (currentStatus !== 'Active' ? ' checked' : '') + '/> Inactive</label></div></div>';
+    // Add staff has no Status: adding is an invitation. Invited staff show a read-only status.
+    let statusField = '';
+    if (s && s.status === 'Invited') {
+      statusField = '<div class="sp-field"><label class="sp-label">Status</label><div class="sp-readonly">' + staffStatusCell(s) + '</div></div>';
+    } else if (s) {
+      statusField = '<div class="sp-field"><label class="sp-label">Status</label><div style="display:flex;align-items:center"><label class="sp-radio"><input type="radio" name="s-status" value="Active"' + (s.status === 'Active' ? ' checked' : '') + '/> Active</label><label class="sp-radio"><input type="radio" name="s-status" value="Inactive"' + (s.status !== 'Active' ? ' checked' : '') + '/> Inactive</label></div></div>';
+    }
     const body = emailField + roleField + nameField + statusField;
     const ref = modal({
       title, width: 560, okText: isAdd ? 'Add' : 'Update', body,
@@ -7239,12 +7332,17 @@
         if (!name) { setErr(m, 's-name', 'Please enter name'); nameEl.classList.add('err'); ok = false; }
         if (!roles.length) { setErr(m, 's-role', 'Please select role'); ok = false; }
         if (!ok) return;
-        const status = (m.querySelector('input[name="s-status"]:checked') || { value: 'Active' }).value;
         if (isAdd) {
-          staffData.unshift({ email: emailVal, role: roles, name, status });
-          toast('Add staff successfully');
+          // Same toast either way: don't tell the merchant whether the email already has an account.
+          const registered = staffHasAccount(emailVal);
+          staffData.unshift(registered
+            ? { email: emailVal, role: roles, name, status: 'Active' }
+            : { email: emailVal, role: roles, name, status: 'Invited', expiresAt: staffExpiresIn(STAFF_INVITE_DAYS) });
+          toast('Staff added. We sent an email to ' + emailVal + '.');
         } else {
-          s.role = roles; s.name = name; s.status = status;
+          s.role = roles; s.name = name;
+          // Active <-> Inactive only changes access; no email. Invited status can't be edited here.
+          if (s.status !== 'Invited') s.status = (m.querySelector('input[name="s-status"]:checked') || { value: s.status }).value;
           toast('Update staff successfully');
         }
         close(); renderStaff();
@@ -7253,6 +7351,30 @@
     wireRoleSelect(ref.m);
     if (ref.m.querySelector('#s-email-cnt')) wireCounter(ref.m, 's-email');
     wireCounter(ref.m, 's-name');
+  }
+  function resendInvitation(email) {
+    const s = staffData.find((x) => x.email === email);
+    if (!s) return;
+    if (staffHasAccount(email)) {
+      // The email now has a BestCheckout account: grant access and send the added-to-store email instead.
+      s.status = 'Active';
+      delete s.expiresAt;
+      toast(email + ' already has a BestCheckout account and now has access.');
+      renderStaff();
+      return;
+    }
+    s.expiresAt = staffExpiresIn(STAFF_INVITE_DAYS);
+    toast('Invitation sent to ' + email);
+    renderStaff();
+  }
+  function cancelInvitation(email) {
+    const ref = modal({
+      title: 'Cancel invitation?', width: 460, okText: 'Cancel invitation', danger: true,
+      body: '<div class="muted" style="font-size:13.5px;line-height:1.6">' + esc(email) + ' won\'t be able to use this invitation to join ' + esc(staffStoreName()) + '.</div>',
+      onOk: (m, close) => { close(); staffData = staffData.filter((x) => x.email !== email); toast('Invitation canceled'); renderStaff(); },
+    });
+    const keep = ref.m.querySelector('[data-cancel]');
+    if (keep) keep.textContent = 'Keep invitation';
   }
   function deleteStaff(email) {
     confirm({
@@ -9512,179 +9634,805 @@
   // Meta, GA4 and GTM map to separate BestShopio configuration APIs. Runtime
   // storefront detection is deliberately kept outside saved credentials.
   // ===========================================================================
-  function renderAdvertisingAnalyticsV2() {
-    const a = D.advertisingAnalytics;
-    const localize = (text) => {
-      const i18n = window.I18N;
-      return i18n && i18n.lang === 'zh' && typeof i18n.t === 'function'
-        ? i18n.t(text)
-        : text;
-    };
-    const values = (list) => [...new Set((list || []).map((value) => String(value || '').trim()).filter(Boolean))];
-    const meta = a.meta || {};
-    const ga4 = a.ga4 || {};
-    const gtm = a.gtm || {};
-    const metaIds = values(meta.detection && meta.detection.pixelIds);
-    const ga4Ids = values(ga4.detection && ga4.detection.measurementIds);
-    const gtmIds = values(gtm.detection && gtm.detection.containerIds);
-    const metaConfig = meta.config || { pixelId: '', accessToken: '', enabled: false };
-    const ga4Config = ga4.config || { measurementId: '', apiSecret: '', enabled: false };
-    const single = (list) => list.length === 1 ? list[0] : '';
-    const metaDetected = single(metaIds);
-    const ga4Detected = single(ga4Ids);
-    const metaMatch = Boolean(metaDetected && metaConfig.pixelId && metaConfig.pixelId === metaDetected);
-    const ga4Match = Boolean(ga4Detected && ga4Config.measurementId === ga4Detected);
-    const metaBrowser = Boolean(metaIds.length);
-    const metaServer = Boolean(metaConfig.enabled && metaConfig.accessToken && metaMatch);
-    const ga4Browser = Boolean(ga4Ids.length);
-    const ga4Server = Boolean(ga4Config.enabled && ga4Browser && ga4Config.apiSecret && ga4Match);
-    const gtmBrowser = Boolean(gtmIds.length);
-    const detectTone = (ids) => ids.length ? 'detected' : 'neutral';
-    const detectLabel = (ids) => ids.length ? 'Detected' : 'Not detected';
-    const status = (label, tone) => '<span class="aa-status ' + (tone || 'neutral') + '"><i></i>' + esc(localize(label)) + '</span>';
-    const toolCard = (opts) =>
-      '<section class="aa-tool-card">' +
-        '<header><span class="aa-tool-icon ' + esc(opts.kind) + '">' + opts.icon + '</span><div><h2>' + esc(localize(opts.title)) + '</h2><p>' + esc(localize(opts.description)) + '</p></div>' + status(opts.detectLabel, opts.detectTone) + '</header>' +
-        '<div class="aa-connector-row' + (opts.action ? '' : ' no-action') + '"><span class="aa-connector-badge ' + esc(opts.kind) + '">' + esc(opts.badge) + '</span><div class="aa-connector-copy"><strong>' + esc(localize(opts.connectorTitle)) + '</strong><small>' + opts.summary + '</small></div><div class="aa-connector-state">' + status(opts.deliveryLabel, opts.deliveryTone) + '</div>' + (opts.action ? '<button class="btn btn-default" type="button" data-aa-v2="' + esc(opts.action) + '">' + esc(localize(opts.actionLabel)) + '</button>' : '') + '</div>' +
-      '</section>';
-    const idsText = (ids) => ids.join(', ') || '—';
-    const metaCredentialStatus = metaServer ? 'Access token configured' : metaIds.length > 1 ? 'A unique storefront Pixel is required before server events can be enabled.' : metaConfig.accessToken ? 'Needs confirmation' : 'CAPI not configured';
-    const ga4CredentialStatus = ga4Server ? 'API secret configured' : ga4Ids.length > 1 ? 'A unique Measurement ID is required before GA4 server events can be enabled.' : ga4Config.apiSecret ? 'Needs confirmation' : 'API secret not configured';
-    const metaSummary = '<span>' + esc(localize('Storefront Pixel ID')) + '</span>: <b>' + esc(idsText(metaIds)) + '</b><em>·</em>' + esc(localize(metaCredentialStatus));
-    const ga4Summary = '<span>' + esc(localize('Storefront Measurement ID')) + '</span>: <b>' + esc(idsText(ga4Ids)) + '</b><em>·</em>' + esc(localize(ga4CredentialStatus));
-    const gtmSummary = '<span>' + esc(localize('Storefront Container ID')) + '</span>: <b>' + esc(idsText(gtmIds)) + '</b>';
-    const metaCard = toolCard({
-      kind: 'meta',
-      icon: I.facebook,
-      badge: 'Meta',
+  // ===================== INTEGRATIONS =====================
+  // One place for every external tool that receives BestCheckout events: ad
+  // and analytics tags (Meta, GA4, GTM, Trybe), Klaviyo, and custom pixels.
+  // Tag rows follow the live Ad data item model: one row per destination ID,
+  // detected rows cannot be deleted, and only one row per channel may hold a
+  // server credential (the Primary row used for server Purchase).
+  let igSub = '';
+  const IG_LIMITS = { meta: 10, ga4: 10, gtm: 10, trybe: 2 };
+  const IG_TRYBE_MANUAL_LIMIT = 1;
+  const IG_TRYBE_PIXEL = /\b(px_[a-zA-Z0-9_-]{6,})\b/;
+  const IG_PIXEL_TEMPLATE = [
+    '// Step 1: Paste JavaScript only, without <script> tags.',
+    '// Initialize your tracking tool or add standalone code here.',
+    '',
+    '// Step 2 (optional): Uncomment the next 3 lines to log all standard events.',
+    "// analytics.subscribe('all_standard_events', (event) => {",
+    '  // console.log(event.name);',
+    '// });',
+    '// To track purchases only, replace all_standard_events with purchase.',
+  ].join('\n');
+  const IG_ICON = {
+    meta: () => I.facebook,
+    ga4: () => I.google,
+    gtm: () => svg('<path d="M12 3 3 12l9 9 9-9z"/><circle cx="12" cy="12" r="2.4"/>', 18),
+    trybe: () => '<span class="ig-glyph">T</span>',
+    klaviyo: () => '<svg viewBox="0 0 116 77" width="20" height="13" aria-hidden="true"><path fill="#fff" d="M0 0h116L92 38.5 116 77H0z"/></svg>',
+    pixels: () => '<span class="ig-glyph ig-glyph-code">&lt;/&gt;</span>',
+    aimerce: () => '<span class="ig-glyph">A</span>',
+  };
+  const IG_TAGS = {
+    meta: {
       title: 'Meta Pixel & Conversions API',
-      description: 'Send checkout browser events through the detected Pixel. Add an access token for Conversions API.',
-      connectorTitle: 'Meta tracking',
-      detectLabel: detectLabel(metaIds),
-      detectTone: detectTone(metaIds),
-      summary: metaSummary,
-      deliveryLabel: metaServer ? 'Browser and server events active' : metaBrowser ? 'Browser events active' : (metaIds.length ? 'Needs confirmation' : 'Not configured'),
-      deliveryTone: metaServer || metaBrowser ? 'active' : (metaIds.length ? 'attention' : 'neutral'),
-      action: metaDetected ? 'meta' : '',
-      actionLabel: metaConfig.accessToken ? 'Update access token' : 'Add access token',
-    });
-    const ga4Card = toolCard({
-      kind: 'ga4',
-      icon: I.google,
-      badge: 'GA4',
+      desc: 'Send checkout browser events to every listed Pixel. Manually add an Access Token on one Pixel to enable Conversions API as Primary. Tokens are never auto-detected.',
+      idLabel: 'Pixel ID', nameLabel: 'Pixel name', credLabel: 'Conversions API', unit: 'Pixel', units: 'Pixels',
+      addLabel: 'Add Pixel', addTitle: 'Add Pixel', editTitle: 'Edit Pixel item',
+      namePh: 'Please enter a pixel name', idPh: 'Paste Pixel ID', idErr: 'Please enter a Pixel ID.',
+      credHelp: 'Paste an Access Token to also send completed purchases (Purchase) from the server. Leave blank to keep browser events only.',
+      credPh: 'Paste access token',
+      empty: 'No Pixel detected on your Shopify storefront. Add one manually.',
+      deleteTitle: 'Delete this Pixel?', deleteBody: 'This Pixel will be removed from the list. Checkout events will no longer be sent to this ID.',
+    },
+    ga4: {
       title: 'Google Analytics 4',
-      description: 'Send checkout events directly to GA4. Add an API secret for Measurement Protocol.',
-      connectorTitle: 'GA4 tracking',
-      detectLabel: detectLabel(ga4Ids),
-      detectTone: detectTone(ga4Ids),
-      summary: ga4Summary,
-      deliveryLabel: ga4Server ? 'Browser and server events active' : ga4Browser ? 'Browser events active' : (ga4Ids.length ? 'Needs confirmation' : 'Not configured'),
-      deliveryTone: ga4Server || ga4Browser ? 'active' : (ga4Ids.length ? 'attention' : 'neutral'),
-      action: ga4Detected ? 'ga4' : '',
-      actionLabel: ga4Config.apiSecret ? 'Update API secret' : 'Add API secret',
-    });
-    const gtmCard = toolCard({
-      kind: 'gtm',
-      icon: I.google,
-      badge: 'GTM',
+      desc: 'Send checkout browser events to every listed Measurement ID. Manually add an API secret on one Measurement ID to enable Measurement Protocol as Primary. Secrets are never auto-detected.',
+      idLabel: 'Measurement ID', nameLabel: 'Measurement name', credLabel: 'Measurement Protocol', unit: 'Measurement ID', units: 'Measurement IDs',
+      addLabel: 'Add Measurement ID', addTitle: 'Add Measurement ID', editTitle: 'Edit Measurement ID item',
+      namePh: 'Please enter a measurement name', idPh: 'G-XXXXXXXX', idErr: 'Please enter a Measurement ID.',
+      credHelp: 'Paste an API Secret to also send completed purchases (purchase) from the server. Leave blank to keep browser events only.',
+      credPh: 'Paste API secret',
+      empty: 'No Measurement ID detected on your Shopify storefront. Add one manually.',
+      deleteTitle: 'Delete this Measurement ID?', deleteBody: 'This Measurement ID will be removed from the list. Checkout events will no longer be sent to this ID.',
+    },
+    gtm: {
       title: 'Google Tag Manager',
-      description: 'Send checkout events to the detected GTM container.',
-      connectorTitle: 'GTM tracking',
-      detectLabel: detectLabel(gtmIds),
-      detectTone: detectTone(gtmIds),
-      summary: gtmSummary,
-      deliveryLabel: gtmBrowser ? 'Browser events active' : (gtmIds.length ? 'Needs confirmation' : 'Not configured'),
-      deliveryTone: gtmBrowser ? 'active' : (gtmIds.length ? 'attention' : 'neutral'),
-      action: '',
-      actionLabel: '',
-    });
-    const eventRows = (a.events || []).map((event) =>
-      '<tr><td><code>' + esc(event.id) + '</code><span>' + esc(event.label) + '</span></td><td>' + esc(event.meta) + '</td><td><code>' + esc(event.ga4) + '</code></td><td><code>' + esc(event.gtm) + '</code></td></tr>'
-    ).join('');
-    const styles =
-      '.aa-page{display:grid;gap:16px;max-width:1080px}.aa-page>.flex:first-child{margin-bottom:0}.aa-config-stack{display:grid;gap:14px}.aa-tool-card{overflow:hidden;border:1px solid var(--hair);border-radius:12px;background:#fff}.aa-tool-card>header{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:start;padding:17px 18px 14px;border-bottom:1px solid #eef1f4}.aa-tool-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:10px}.aa-tool-icon.meta{color:#1466d9;background:#eaf2ff}.aa-tool-icon.ga4{color:#d97706;background:#fff4df}.aa-tool-icon.gtm{color:#246fdb;background:#edf5ff}.aa-tool-card h2{margin:0;color:var(--ink);font-size:16px;line-height:1.35}.aa-tool-card header p{margin:4px 0 0;color:var(--ink-muted);font-size:12px;line-height:1.5}.aa-status{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:999px;color:#6b7280;background:#f4f5f7;font-size:11px;font-weight:700;white-space:nowrap}.aa-status i{width:6px;height:6px;border-radius:50%;background:#8a94a6}.aa-status.active{color:#167447;background:#e6f6ec}.aa-status.active i{background:#1a9b56}.aa-status.detected{color:#185e9d;background:#eaf4ff}.aa-status.detected i{background:#3585d6}.aa-status.attention{color:#aa5410;background:#fff0df}.aa-status.attention i{background:#d97706}.aa-detection{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 18px;border-bottom:1px solid #eef1f4;background:#fbfcfd}.aa-detection>div:first-child{display:grid;gap:2px}.aa-detection span{color:var(--ink);font-size:12px;font-weight:650}.aa-detection small{color:var(--ink-muted);font-size:11px}.aa-detect-tags{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}.aa-detect-tag{padding:4px 7px;border:1px solid #d9e8fb;border-radius:6px;color:#245c9e;background:#f3f8ff;font:600 11px/1.2 ui-monospace,Menlo,Consolas,monospace}.aa-detect-empty{color:var(--ink-muted)!important;font-weight:500!important}.aa-connector-row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:12px;align-items:center;margin:14px 18px;padding:12px 14px;border-radius:9px;background:#f6f8fb}.aa-connector-row.no-action{grid-template-columns:auto minmax(0,1fr) auto}.aa-connector-badge{display:grid;place-items:center;min-width:40px;height:32px;padding:0 8px;border-radius:7px;font-size:12px;font-weight:750}.aa-connector-badge.meta{color:#1466d9;background:#eaf2ff}.aa-connector-badge.ga4{color:#bc7500;background:#fff1cf}.aa-connector-badge.gtm{color:#fff;background:#246fdb}.aa-connector-copy{display:grid;min-width:0;gap:3px}.aa-connector-copy strong{color:var(--ink);font-size:13px}.aa-connector-copy small{display:flex;flex-wrap:wrap;gap:4px;color:var(--ink-muted);font-size:12px;line-height:1.4}.aa-connector-copy small b{color:var(--ink);font-weight:650}.aa-connector-copy small em{font-style:normal;color:#aab2bd}.aa-connector-row .btn{height:32px;font-size:12px}.aa-event-coverage{overflow:hidden;border:1px solid var(--hair);border-radius:12px;background:#fff}.aa-event-coverage-head{display:grid;gap:3px;padding:16px 18px}.aa-event-coverage-head strong{color:var(--ink);font-size:14px}.aa-event-coverage-head small{color:var(--ink-muted);font-size:12px;line-height:1.45}.aa-event-note{display:flex;gap:10px;margin:0 18px 14px;padding:10px 11px;border:1px solid #dbe8fb;border-radius:8px;color:#365675;background:#f7faff;font-size:12px;line-height:1.5}.aa-event-note svg{flex:none;margin-top:1px}.aa-event-note-copy{display:grid;gap:5px;min-width:0}.aa-event-note-copy p{margin:0}.aa-event-table{width:100%;border-collapse:collapse;border-top:1px solid #edf0f3}.aa-event-table th,.aa-event-table td{padding:10px 16px;border-bottom:1px solid #edf0f3;color:var(--ink-body);font-size:12px;text-align:left;vertical-align:top}.aa-event-table th{color:var(--ink-muted);background:#fafbfc;font-size:11px;font-weight:650}.aa-event-table td:first-child{display:grid;gap:4px}.aa-event-table code{width:max-content;max-width:100%;overflow:hidden;padding:2px 4px;border-radius:4px;color:#3e5774;background:#eff3f7;font:11px/1.25 ui-monospace,Menlo,Consolas,monospace;text-overflow:ellipsis;white-space:nowrap}.aa-token-field{display:grid;gap:7px;margin-top:14px;color:var(--ink);font-size:12px;font-weight:650}.aa-token-field .input{width:100%;height:38px}@media(max-width:700px){.aa-tool-card>header{grid-template-columns:40px minmax(0,1fr)}.aa-tool-card>header .aa-status{grid-column:2}.aa-detection{align-items:flex-start;display:grid}.aa-detect-tags{justify-content:flex-start}.aa-connector-row{grid-template-columns:auto minmax(0,1fr)}.aa-connector-row.no-action{grid-template-columns:auto minmax(0,1fr)}.aa-connector-state{grid-column:2}.aa-connector-row .btn{grid-column:1/-1;width:100%}.aa-event-table th,.aa-event-table td{padding:9px 11px}.aa-event-table th:nth-child(2),.aa-event-table td:nth-child(2){display:none}}';
-    paint(
-      '<style>' + styles + '.aa-token-field .input{font-weight:400}.aa-token-field .input::placeholder{font-weight:400}.aa-detected-source{display:grid;gap:7px;margin:0 0 14px;padding:12px 13px;border:1px solid #e1e8f0;border-radius:9px;background:#f8fafc}.aa-detected-source-label{color:var(--ink-muted);font-size:11px;font-weight:650}.aa-detected-source-details{display:flex;align-items:center;gap:10px;min-width:0}.aa-detected-source-details strong{color:var(--ink);font-size:13px}.aa-detected-source-id{display:flex;align-items:center;gap:5px;margin-left:auto;min-width:0;color:var(--ink-muted);font-size:11px}.aa-detected-source-id code{overflow:hidden;padding:3px 6px;border:1px solid #dfe7f0;border-radius:5px;color:#344054;background:#fff;font:600 11px/1.2 ui-monospace,Menlo,Consolas,monospace;text-overflow:ellipsis;white-space:nowrap}@media(max-width:520px){.aa-detected-source-details{align-items:flex-start;flex-wrap:wrap}.aa-detected-source-id{flex-basis:100%;margin-left:0}}@media(max-width:700px){.aa-event-coverage .tbl-wrap{overflow-x:auto}.aa-event-table{min-width:720px}.aa-event-table th:nth-child(2),.aa-event-table td:nth-child(2){display:table-cell}}</style>' +
-      '<div class="aa-page">' +
-        pageHead('Advertising & analytics', 'BestCheckout automatically sends checkout events to tags detected on your Shopify storefront.') +
-        '<div class="aa-config-stack">' + metaCard + ga4Card + gtmCard + '</div>' +
-        '<section class="aa-event-coverage"><div class="aa-event-coverage-head"><strong>' + esc(localize('What BestCheckout sends')) + '</strong><small>' + esc(localize('Once a tag is detected, BestCheckout automatically sends the checkout events shown below. You never need to configure events one by one.')) + '</small></div><div class="aa-event-note">' + I.info + '<div class="aa-event-note-copy"><p>' + esc(localize('Browser events: Detected Meta Pixel, GA4, and GTM tags receive the matching browser events in the table.')) + '</p><p>' + esc(localize('Server Purchase: After you save a Meta access token or GA4 API secret, BestCheckout also sends completed purchases (Purchase) from the server; other checkout events stay browser-only. Within each destination, browser and server copies of the same order are counted once. Meta, GA4, and GTM each receive their own events.')) + '</p></div></div><div class="tbl-wrap"><table class="aa-event-table"><thead><tr><th>BestCheckout event</th><th>Meta</th><th>GA4</th><th>GTM</th></tr></thead><tbody>' + eventRows + '</tbody></table></div></section>' +
-      '</div>',
-      false
-    );
+      desc: 'Send checkout browser events to every listed GTM container.',
+      idLabel: 'Container ID', nameLabel: 'Container name', credLabel: '', unit: 'container', units: 'containers',
+      addLabel: 'Add Container', addTitle: 'Add Container', editTitle: 'Edit Container item',
+      note: 'Keep one primary GTM container to avoid duplicate Meta, GA4, or Ads tags.',
+      namePh: 'Please enter a container name', idPh: 'GTM-XXXXXX', idErr: 'Please enter a Container ID.',
+      empty: 'No GTM container detected on your Shopify storefront. Add one manually.',
+      deleteTitle: 'Delete this Container?', deleteBody: 'This Container will be removed from the list. Checkout events will no longer be sent to this ID.',
+    },
+    trybe: {
+      title: 'Trybe Pixel & Orders API',
+      desc: 'Install Trybe on Shopify first. BestCheckout cannot detect the Pixel or Orders API key from the Shopify install. Go to Trybe and add a Pixel manually.',
+      idLabel: 'Pixel code', nameLabel: 'Name', credLabel: 'Orders API', unit: 'Pixel', units: 'Pixels',
+      addLabel: 'Add Trybe Pixel', addTitle: 'Add Trybe Pixel', editTitle: 'Edit Trybe Pixel item',
+      namePh: 'Enter a name', snippet: true,
+      snippetPh: 'Paste the Trybe Pixel JavaScript from the Brand Portal', snippetErr: 'Paste the Trybe Pixel JavaScript snippet',
+      credHelp: 'Paste the private Orders API key manually so BestCheckout can also send completed purchases to Trybe from the server. This key is never auto-detected.',
+      credPh: 'Paste the Orders API key from Trybe Brand Portal',
+      empty: 'No Trybe Pixel yet. Add the Pixel you created for BestCheckout in Trybe.',
+      deleteTitle: 'Delete this Trybe Pixel?', deleteBody: 'This Trybe Pixel will be removed from the list. Checkout events will no longer be sent to this Pixel.',
+      noDetect: true,
+    },
+  };
 
-    const field = (label, attr, value, placeholder, opts) =>
-      '<label class="aa-token-field"><span>' + esc(localize(label)) + (opts && opts.optional ? ' <b class="muted" style="font-weight:500">(' + esc(localize('Optional')) + ')</b>' : '') + '</span><input class="input" type="' + ((opts && opts.secret) ? 'password' : 'text') + '" autocomplete="off" spellcheck="false" ' + ((opts && opts.readOnly) ? 'readonly ' : '') + attr + ' placeholder="' + esc(placeholder) + '" value="' + esc(value || '') + '" /></label>';
-    const detectionInfo = (detectedTag, identifierLabel, ids) =>
-      '<div class="aa-detected-source">' +
-        '<span class="aa-detected-source-label">' + esc(localize('Detected from your Shopify storefront')) + '</span>' +
-        '<div class="aa-detected-source-details"><strong>' + esc(localize(detectedTag)) + '</strong><span class="aa-detected-source-id"><span>' + esc(localize(identifierLabel)) + '</span><code>' + esc(ids.join(', ') || localize('No tag detected on your Shopify storefront')) + '</code></span></div>' +
-      '</div>';
-    const openMeta = () => {
-      if (!metaDetected) {
-        toast(localize('A unique storefront Pixel is required before server events can be enabled.'), 'warning');
+  const IG_STYLES =
+    '.ig-page{display:grid;gap:16px;max-width:1080px}.ig-page>.flex{margin-bottom:0}' +
+    '.ig-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.ig-head a{color:var(--brand)}.ig-head a:hover{text-decoration:underline}' +
+    '.ig-card>.ig-scroll:first-child .ig-table{border-top:0}.ig-card>.ig-empty:first-child{border-top:0}.ig-card>.ig-note:first-child{margin-top:14px}' +
+    '.ig-card{overflow:hidden;border:1px solid var(--hair);border-radius:12px;background:#fff}' +
+    '.ig-card-head{display:grid;gap:3px;padding:16px 18px 12px}.ig-card-head strong{color:var(--ink);font-size:14px}.ig-card-head small{color:var(--ink-muted);font-size:12px;line-height:1.5}' +
+    '.ig-link{padding:0;border:0;background:none;color:var(--brand);font:inherit;cursor:pointer}.ig-link:hover{text-decoration:underline}' +
+    '.ig-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;gap:14px;align-items:center;width:100%;padding:13px 18px;border:0;border-top:1px solid #eef1f4;background:#fff;text-align:left;cursor:pointer}.ig-row:hover{background:#fafbfc}' +
+    '.ig-row-copy{display:grid;gap:3px;min-width:0}.ig-row-copy strong{color:var(--ink);font-size:13.5px}.ig-row-copy small{color:var(--ink-muted);font-size:12px;line-height:1.45}' +
+    '.ig-row-meta{display:flex;flex-wrap:wrap;gap:4px;color:var(--ink-body);font-size:12px}.ig-row-meta em{font-style:normal;color:#aab2bd}' +
+    '.ig-row .btn{height:32px;font-size:12px}' +
+    '.ig-ico{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;flex:none}.ig-ico.meta{color:#1466d9;background:#eaf2ff}.ig-ico.ga4{color:#d97706;background:#fff4df}.ig-ico.gtm{color:#246fdb;background:#edf5ff}.ig-ico.trybe{color:#0f8a6a;background:#e7f7f1}.ig-ico.klaviyo{background:#111827}.ig-ico.pixels{color:#475467;background:#f2f4f7}.ig-ico.aimerce{color:#5b47d6;background:#efecff}' +
+    '.ig-step{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;padding:12px 18px;border-top:1px solid #eef1f4}.ig-step-copy{display:grid;gap:3px;min-width:0}.ig-step-copy strong{color:var(--ink);font-size:13px}.ig-step-copy small{color:var(--ink-muted);font-size:12px;line-height:1.5}.ig-step-copy .ig-step-meta{color:var(--ink-body)}' +
+    '.ig-step-dot{display:grid;place-items:center;width:20px;height:20px;margin-top:1px;border:1.5px solid #cfd5dd;border-radius:50%;color:#fff}.ig-step-dot.ok{border-color:#1a9b56;background:#1a9b56}' +
+    '.ig-toggle-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:16px 18px 14px}.ig-toggle-head>div{display:grid;gap:3px}.ig-toggle-head strong{color:var(--ink);font-size:14px}.ig-toggle-head small{max-width:720px;color:var(--ink-muted);font-size:12px;line-height:1.5}' +
+    '.ig-switch{flex:none;padding:0;border:0;background:none;cursor:pointer}.ig-plain{color:var(--ink-muted);font-size:12px}' +
+    '.ig-foot-note{padding:11px 18px;border-top:1px solid #edf0f3;color:var(--ink-muted);font-size:12px;line-height:1.5}' +
+    '.ig-list{margin:0;padding:0 18px 6px;list-style:none}.ig-list li{display:grid;gap:3px;padding:10px 0;border-top:1px solid #eef1f4;color:var(--ink-muted);font-size:12px;line-height:1.5}.ig-list li strong{color:var(--ink);font-size:13px}.ig-list li>span,.ig-list li>code{display:inline}.ig-list code{font:11.5px ui-monospace,Menlo,Consolas,monospace;color:#344054}' +
+    '.ig-glyph{font-weight:800;font-size:16px;line-height:1}.ig-glyph-code{font:700 13px/1 ui-monospace,Menlo,Consolas,monospace}' +
+    '.ig-status{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:999px;color:#6b7280;background:#f4f5f7;font-size:11px;font-weight:700;white-space:nowrap}.ig-status i{width:6px;height:6px;border-radius:50%;background:#8a94a6}.ig-status.active{color:#167447;background:#e6f6ec}.ig-status.active i{background:#1a9b56}.ig-status.detected{color:#185e9d;background:#eaf4ff}.ig-status.detected i{background:#3585d6}' +
+    '.ig-tool{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:start;padding:17px 18px 15px}.ig-tool h2{margin:0;color:var(--ink);font-size:16px;line-height:1.35}.ig-tool p{margin:4px 0 0;color:var(--ink-muted);font-size:12px;line-height:1.5}.ig-tool-actions{display:flex;align-items:center;gap:10px}.ig-tool-actions .btn{height:32px;font-size:12.5px}' +
+    '.ig-table{width:100%;border-collapse:collapse;border-top:1px solid var(--hair)}.ig-table th,.ig-table td{padding:12px 16px;border-bottom:1px solid var(--hair);color:var(--ink-body);font-size:13px;text-align:left;vertical-align:middle}.ig-table th{color:var(--ink);background:#f6f8fb;font-size:13px;font-weight:600;white-space:nowrap}.ig-table tbody tr:hover td{background:#fafbfc}.ig-table tbody tr:last-child td{border-bottom:0}.ig-table td.ig-act,.ig-table th.ig-act{text-align:right;white-space:nowrap}' +
+    '.ig-table code,.ig-mono{font:12px/1.3 ui-monospace,Menlo,Consolas,monospace;color:#344054}' +
+    '.ig-primary{display:inline-flex;align-items:center;margin-right:6px;padding:2px 7px;border-radius:999px;color:#185e9d;background:#eaf4ff;font-size:11px;font-weight:700}' +
+    '.ig-icon-btn{display:inline-grid;place-items:center;width:28px;height:28px;margin-left:4px;padding:0;border:0;border-radius:6px;background:none;color:#667085;cursor:pointer}.ig-icon-btn:hover{background:#f2f4f7;color:var(--ink)}.ig-icon-btn[disabled]{opacity:.35;cursor:not-allowed;background:none}' +
+    '.ig-text-btn{padding:4px 6px;border:0;border-radius:6px;background:none;color:var(--brand);font-size:12.5px;font-weight:600;cursor:pointer}.ig-text-btn:hover{background:#eef4ff}' +
+    '.ig-empty{padding:18px;border-top:1px solid #eef1f4;color:var(--ink-muted);font-size:12.5px}' +
+    '.ig-note{display:flex;gap:10px;margin:0 18px 14px;padding:10px 11px;border:1px solid #dbe8fb;border-radius:8px;color:#365675;background:#f7faff;font-size:12px;line-height:1.5}.ig-note svg{flex:none;margin-top:1px}.ig-note-copy{display:grid;gap:5px;min-width:0}.ig-note-copy p{margin:0}' +
+    '.ig-note.warn{border-color:#ffd8a8;color:#8a4b0a;background:#fff8ef}' +
+    '.ig-events code{display:inline-block;max-width:100%;overflow:hidden;padding:2px 4px;border-radius:4px;background:#eff3f7;color:#3e5774;font-size:11px;text-overflow:ellipsis;white-space:nowrap}.ig-events td:first-child{display:grid;gap:4px}.ig-events td{vertical-align:top}' +
+    '.ig-scroll{overflow-x:auto}' +
+    '.ig-field{display:grid;gap:7px;margin-top:14px;color:var(--ink);font-size:12.5px;font-weight:650}.ig-field:first-child{margin-top:0}.ig-field .input,.ig-field textarea{width:100%;font-weight:400}.ig-field .input{height:38px}.ig-field textarea{min-height:110px;padding:9px 11px;border:1px solid var(--hair);border-radius:8px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;resize:vertical}' +
+    '.ig-req{color:var(--err);font-weight:600}.ig-help{margin-top:-2px;color:var(--ink-muted);font-size:12px;font-weight:400;line-height:1.5}' +
+    '.ig-invalid,.ig-field .ig-invalid{border-color:var(--err)!important}.ig-err{margin-top:-2px;color:var(--err);font-size:12px;font-weight:400}' +
+    '.ig-field-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;color:var(--ink);font-size:12.5px;font-weight:650}.ig-field-head a{color:var(--brand);font-size:12px;font-weight:600}' +
+    '.ig-warn{display:flex;gap:8px;margin-top:8px;padding:9px 11px;border:1px solid #ffd8a8;border-radius:8px;color:#8a4b0a;background:#fff8ef;font-size:12px;line-height:1.5}.ig-warn[hidden]{display:none}' +
+    '.ig-code{display:grid;grid-template-columns:34px minmax(0,1fr);margin-top:8px;border:1px solid var(--hair);border-radius:8px;overflow:hidden;background:#fff}.ig-code.ig-invalid{border-color:var(--err)}' +
+    '.ig-gutter{padding:9px 6px 9px 0;overflow:hidden;background:#fafbfc;color:#98a2b3;font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;text-align:right;white-space:pre;user-select:none}' +
+    '.ig-code textarea{width:100%;min-height:280px;padding:9px 10px;border:0;outline:0;resize:vertical;color:#1f2937;font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto}' +
+    '.ig-check{display:inline-flex;align-items:center;gap:7px;color:var(--ink);font-size:13px;cursor:pointer}.ig-check input{width:15px;height:15px;margin:0;accent-color:var(--brand)}' +
+    '@media(max-width:700px){.ig-head{flex-wrap:wrap}.ig-head>.flex:last-child{margin-left:44px}.ig-row{grid-template-columns:40px minmax(0,1fr);row-gap:8px}.ig-row .ig-status{grid-column:2;justify-self:start}.ig-row .btn{grid-column:2;justify-self:start}.ig-tool{grid-template-columns:40px minmax(0,1fr)}.ig-tool-actions{grid-column:1/-1;flex-wrap:wrap}.ig-table{min-width:640px}.ig-table th,.ig-table td{padding:10px 12px}}';
+
+  if (window.I18N && window.I18N.extend) {
+    window.I18N.extend({
+      'Integrations': '集成',
+      'Connect the advertising, analytics, and marketing tools that receive BestCheckout events.': '连接接收 BestCheckout 事件的广告、分析和营销工具。',
+      'Advertising and analytics': '广告与分析',
+      'If no tags are detected, go to': '如果没有检测到标签，请前往',
+      'and click Sync now to refresh detection.': '并点击 Sync now 重新检测。',
+      'Email marketing': '邮件营销',
+      'Send checkout and subscription events to your email platform for flows and segments.': '把结账和订阅事件发送到邮件平台，用于自动化流程和分群。',
+      'Custom code': '自定义代码',
+      'Send events to tools that are not listed here.': '把事件发送到此处未列出的工具。',
+      'Customer events': '客户事件',
+      'Not set up': '未设置',
+      'Meta Pixel & Conversions API': 'Meta Pixel 与 Conversions API',
+      'Google Analytics 4': 'Google Analytics 4',
+      'Google Tag Manager': 'Google Tag Manager',
+      'Trybe Pixel & Orders API': 'Trybe Pixel 与 Orders API',
+      'Send checkout browser events to every listed Pixel. Manually add an Access Token on one Pixel to enable Conversions API as Primary. Tokens are never auto-detected.': '浏览器结账事件会发送到列表中的每个 Pixel。在其中一个 Pixel 上手动填写 Access Token，即可将其设为主凭证并启用 Conversions API。Token 不会被自动检测。',
+      'Send checkout browser events to every listed Measurement ID. Manually add an API secret on one Measurement ID to enable Measurement Protocol as Primary. Secrets are never auto-detected.': '浏览器结账事件会发送到列表中的每个 Measurement ID。在其中一个 Measurement ID 上手动填写 API secret，即可将其设为主凭证并启用 Measurement Protocol。Secret 不会被自动检测。',
+      'Send checkout browser events to every listed GTM container.': '浏览器结账事件会发送到列表中的每个 GTM Container。',
+      'Install Trybe on Shopify first. BestCheckout cannot detect the Pixel or Orders API key from the Shopify install.': '请先在 Shopify 安装 Trybe。BestCheckout 无法从 Shopify 安装中检测 Pixel 或 Orders API key。',
+      'Go to': '前往',
+      'and add a Pixel manually.': '并手动添加 Pixel。',
+      'Pixel name': 'Pixel 名称',
+      'Measurement ID': 'Measurement ID',
+      'Measurement name': 'Measurement 名称',
+      'Measurement Protocol': 'Measurement Protocol',
+      'Container name': 'Container 名称',
+      'Pixel code': 'Pixel 代码',
+      'Orders API': 'Orders API',
+      'Add Pixel': '添加 Pixel',
+      'Add Measurement ID': '添加 Measurement ID',
+      'Add Container': '添加 Container',
+      'Add Trybe Pixel': '添加 Trybe Pixel',
+      'Edit Pixel item': '编辑 Pixel',
+      'Edit Measurement ID item': '编辑 Measurement ID',
+      'Edit Container item': '编辑 Container',
+      'Edit Trybe Pixel item': '编辑 Trybe Pixel',
+      'Keep one primary GTM container to avoid duplicate Meta, GA4, or Ads tags.': '建议只保留一个主 GTM Container，避免 Meta、GA4 或 Ads 标签重复触发。',
+      'Please enter a pixel name': '请输入 Pixel 名称',
+      'Paste Pixel ID': '粘贴 Pixel ID',
+      'Please enter a Pixel ID.': '请输入 Pixel ID。',
+      'Please enter a measurement name': '请输入 Measurement 名称',
+      'Please enter a Measurement ID.': '请输入 Measurement ID。',
+      'Please enter a container name': '请输入 Container 名称',
+      'Enter a name': '输入名称',
+      'Pixel snippet': 'Pixel 代码片段',
+      'Paste the Trybe Pixel JavaScript from the Brand Portal': '粘贴 Brand Portal 中的 Trybe Pixel JavaScript',
+      'Paste the Trybe Pixel JavaScript snippet': '请粘贴 Trybe Pixel JavaScript 代码片段',
+      'Paste an Access Token to also send completed purchases (Purchase) from the server. Leave blank to keep browser events only.': '填写 Access Token 后，已完成的购买（Purchase）也会从服务端发送。留空则只发送浏览器事件。',
+      'Paste access token': '粘贴 access token',
+      'Paste an API Secret to also send completed purchases (purchase) from the server. Leave blank to keep browser events only.': '填写 API Secret 后，已完成的购买（purchase）也会从服务端发送。留空则只发送浏览器事件。',
+      'Paste API secret': '粘贴 API secret',
+      'Paste the private Orders API key manually so BestCheckout can also send completed purchases to Trybe from the server. This key is never auto-detected.': '手动粘贴私密的 Orders API key，BestCheckout 即可从服务端向 Trybe 发送已完成的购买。此 key 不会被自动检测。',
+      'Paste the Orders API key from Trybe Brand Portal': '粘贴 Trybe Brand Portal 中的 Orders API key',
+      'Detected from your Shopify storefront. To change this ID, update the tag on your storefront and sync again.': '此 ID 从 Shopify 店铺前台检测得到。如需修改，请先更新店铺前台的标签，再重新同步。',
+      'Detected rows cannot be deleted': '检测到的条目不能删除',
+      'No Pixel detected on your Shopify storefront. Add one manually.': 'Shopify 店铺前台未检测到 Pixel。请手动添加。',
+      'No Measurement ID detected on your Shopify storefront. Add one manually.': 'Shopify 店铺前台未检测到 Measurement ID。请手动添加。',
+      'No GTM container detected on your Shopify storefront. Add one manually.': 'Shopify 店铺前台未检测到 GTM Container。请手动添加。',
+      'No Trybe Pixel yet. Add the Pixel you created for BestCheckout in Trybe.': '还没有 Trybe Pixel。请添加你在 Trybe 中为 BestCheckout 创建的 Pixel。',
+      'Delete this Pixel?': '删除这个 Pixel？',
+      'This Pixel will be removed from the list. Checkout events will no longer be sent to this ID.': '此 Pixel 将从列表中移除，结账事件不会再发送到这个 ID。',
+      'Delete this Measurement ID?': '删除这个 Measurement ID？',
+      'This Measurement ID will be removed from the list. Checkout events will no longer be sent to this ID.': '此 Measurement ID 将从列表中移除，结账事件不会再发送到这个 ID。',
+      'Delete this Container?': '删除这个 Container？',
+      'This Container will be removed from the list. Checkout events will no longer be sent to this ID.': '此 Container 将从列表中移除，结账事件不会再发送到这个 ID。',
+      'Delete this Trybe Pixel?': '删除这个 Trybe Pixel？',
+      'This Trybe Pixel will be removed from the list. Checkout events will no longer be sent to this Pixel.': '此 Trybe Pixel 将从列表中移除，结账事件不会再发送到这个 Pixel。',
+      'This channel has reached its item limit': '此渠道的条目数已达上限',
+      'This ID is already listed': '此 ID 已在列表中',
+      'Only one Primary credential is supported per channel': '每个渠道只支持一个主凭证',
+      'Snippet must include a Pixel code (px_...)': '代码片段必须包含 Pixel 代码（px_...）',
+      'Browser events: Detected Meta Pixel, GA4, GTM, and Trybe tags receive the matching browser events in the table.': '浏览器事件：检测到的 Meta Pixel、GA4、GTM 和 Trybe 标签会收到表格中对应的浏览器事件。',
+      'Trybe events: Product Viewed, Add to Cart, and Checkout. Product Viewed and Add to Cart stay on the Shopify storefront. BestCheckout maps purchase to Checkout on the thank-you page; begin_checkout has no Trybe mapping. When an Orders API key is saved, completed orders are also submitted via the Orders API.': 'Trybe 事件：Product Viewed、Add to Cart 和 Checkout。Product Viewed 和 Add to Cart 仍由 Shopify 店铺前台发送。BestCheckout 在感谢页把 purchase 映射为 Checkout；begin_checkout 没有 Trybe 映射。保存 Orders API key 后，已完成订单还会通过 Orders API 提交。',
+      'Browser events go to every listed ID. Server Purchase uses only the Primary combination with a saved credential.': '浏览器事件发送到列表中的每个 ID。服务端 Purchase 只使用已保存凭证的主凭证组合。',
+      'Server credentials (Access Token, API Secret, Orders API key) are always entered manually. Detection only finds destination IDs.': '服务端凭证（Access Token、API Secret、Orders API key）始终需要手动填写。检测只会找到目标 ID。',
+      'BestCheckout event': 'BestCheckout 事件',
+      'Checkout started': '开始结账',
+      'Contact information': '联系信息',
+      'Shipping information': '配送信息',
+      'Payment information': '支付信息',
+      'Post-purchase offer accepted': '接受购后优惠',
+      'Post-purchase offer declined': '拒绝购后优惠',
+      'Subscribe to checkout and post-purchase events with JavaScript.': '用 JavaScript 订阅结账和购后事件。',
+      'Learn more about pixels': '了解像素',
+      'Add custom pixel': '添加自定义像素',
+      'Edit custom pixel': '编辑自定义像素',
+      'If you already send events to a destination through Integrations (Meta, GA4, GTM or Trybe, for example), do not send them there again with a custom pixel. Purchases could be counted twice.': '如果已通过集成（例如 Meta、GA4、GTM 或 Trybe）向某个目标发送事件，请不要再用自定义像素重复发送，否则购买可能被重复计算。',
+      'No custom pixels yet.': '还没有自定义像素。',
+      'Enable': '启用',
+      'Disable': '停用',
+      'Pixel enabled': '像素已启用',
+      'Pixel disabled': '像素已停用',
+      'Pixel saved and enabled': '像素已保存并启用',
+      'Pixel saved and disabled': '像素已保存，当前为停用状态',
+      'Delete this custom pixel?': '删除这个自定义像素？',
+      'The pixel stops running on checkout and post-purchase pages, and its code is removed.': '该像素将停止在结账页和购后页运行，代码也会被删除。',
+      'Available events': '可用事件',
+      'Use the same syntax for every event:': '所有事件都使用相同的写法：',
+      ". Use the BestCheckout ID below, not the provider's event name.": '。请使用下方的 BestCheckout ID，而不是服务商的事件名。',
+      'Event name / ID': '事件名称 / ID',
+      'When it fires': '触发时机',
+      'Commonly used fields': '常用字段',
+      'Offer displayed': '展示优惠',
+      'Offer accepted': '接受优惠',
+      'Offer declined': '拒绝优惠',
+      'Purchase completed': '完成购买',
+      'The buyer successfully opens checkout. Once per checkout session. The event does not fire if checkout fails to open.': '买家成功打开结账页时触发，每个结账会话一次。结账页打开失败时不会触发。',
+      'Contact information is validated and saved. Typing or failing validation does not count. has_email only indicates whether an email address was provided.': '联系信息校验通过并保存时触发。仅输入或校验失败不算。has_email 只表示是否填写了邮箱。',
+      'A shipping method is saved successfully. Entering an address alone does not select a shipping method.': '成功保存配送方式时触发。只填写地址不算选择了配送方式。',
+      'A payment method is saved successfully. This does not confirm payment. Use purchase for completed sales.': '成功保存支付方式时触发，不代表已付款。完成的销售请用 purchase。',
+      'A post-purchase offer is rendered and visible. Preloading is not a view. The quoted amount is not revenue.': '购后优惠渲染并可见时触发。预加载不算展示，报价金额不是收入。',
+      'The buyer accepts the offer and the request to add the purchase succeeds. Acceptance does not confirm payment. A failed payment is not a sale.': '买家接受优惠且追加购买请求成功时触发。接受不代表已付款，付款失败不算销售。',
+      'The buyer declines and proceeds or completes the offer flow. Closing a page is not a decline. Do not subtract the offer value from revenue.': '买家拒绝并继续或完成优惠流程时触发。关闭页面不算拒绝。不要从收入中扣除优惠金额。',
+      'Payment succeeds and an order number is available, including post-purchase sales. Deduplicate each sale by its own event_id. Acceptance is not payment. The amount for an additional purchase excludes the original order total.': '付款成功且已有订单号时触发，包括购后追加销售。每笔销售按各自的 event_id 去重。接受不等于付款。追加购买的金额不含原订单金额。',
+      'Offer view fields plus post_purchase_offer_action': '优惠展示字段，加上 post_purchase_offer_action',
+      'This is an advanced feature that requires JavaScript knowledge.': '这是高级功能，需要具备 JavaScript 知识。',
+      'Tracking code': '跟踪代码',
+      'View event reference ↗': '查看事件参考 ↗',
+      "This pixel isn't subscribed to any events. It won't track customer activity until you subscribe to an event.": '此像素尚未订阅任何事件。订阅事件前，它不会跟踪客户活动。',
+      'Connect pixel': '连接像素',
+      'Enter a pixel name.': '请输入像素名称。',
+      'Enter tracking code.': '请输入跟踪代码。',
+      'Aimerce': 'Aimerce',
+      'Aimerce sends Purchase from your Shopify orders to Meta, Google, TikTok and other ad platforms.': 'Aimerce 会根据 Shopify 订单，向 Meta、Google、TikTok 等广告平台发送 Purchase。',
+      'View on Shopify App Store': '在 Shopify App Store 查看',
+      'How BestCheckout works with Aimerce': 'BestCheckout 如何配合 Aimerce',
+      "Aimerce keeps each visitor's session on the Shopify cart. BestCheckout carries it to the order, so Aimerce can match the purchase to the ad click.": 'Aimerce 把每位访客的会话记在 Shopify 购物车上。BestCheckout 会把它带到订单上，让 Aimerce 能把购买匹配到广告点击。',
+      'Aimerce on your Shopify storefront': 'Shopify 店铺前台已装 Aimerce',
+      'Install Aimerce on Shopify, then go to': '请先在 Shopify 安装 Aimerce，再前往',
+      'and click Sync now.': '并点击 Sync now。',
+      'Aimerce session on orders': '订单带上 Aimerce 会话',
+      'BestCheckout copies cart attributes, including aimPK, to every order it creates in Shopify. This is always on.': 'BestCheckout 会把购物车属性（包括 aimPK）写入它在 Shopify 创建的每一笔订单。此功能始终开启。',
+      'Last seen on order': '最近一次出现在订单',
+      'Not seen yet. Place a test order from your Shopify storefront to check.': '还没有出现。请从 Shopify 店铺前台下一笔测试单来检查。',
+      'Purchase sent by Aimerce': 'Purchase 由 Aimerce 发送',
+      'Purchase sent by BestCheckout': 'Purchase 由 BestCheckout 发送',
+      'On. BestCheckout no longer sends Purchase to Meta or GA4.': '已开启。BestCheckout 不再向 Meta 或 GA4 发送 Purchase。',
+      'Off. Turn it on below so each order is counted once.': '未开启。请在下方开启，让每笔订单只计算一次。',
+      'Aimerce also sends Purchase for every BestCheckout order. Turn this on so BestCheckout stops sending its own Purchase to Meta and GA4. Other checkout events keep going.': 'Aimerce 也会为每笔 BestCheckout 订单发送 Purchase。开启后，BestCheckout 将停止向 Meta 和 GA4 发送自己的 Purchase，其他结账事件照常发送。',
+      'If you uninstall Aimerce, turn this off first. Otherwise Meta and GA4 will not receive Purchase from your checkout.': '如果要卸载 Aimerce，请先关闭此开关，否则 Meta 和 GA4 将收不到结账的 Purchase。',
+      'Destination': '目标',
+      'Event': '事件',
+      'Sent by': '发送方',
+      'Sent by Aimerce': '由 Aimerce 发送',
+      'Sent by BestCheckout': '由 BestCheckout 发送',
+      'Unchanged. Your container decides.': '不变，由你的容器配置决定。',
+      'Unchanged. Your code decides.': '不变，由你的代码决定。',
+      'Google Tag Manager and custom pixels still receive purchase. If they also send Purchase to Meta or GA4, remove those tags so orders are not counted twice.': 'Google Tag Manager 和自定义像素仍会收到 purchase。如果它们也向 Meta 或 GA4 发送 Purchase，请移除这些标签，避免订单被重复计算。',
+      'Good to know': '注意事项',
+      'Checkout events': '结账事件',
+      'BestCheckout still sends Checkout started and Payment information. Aimerce expects a third-party checkout to send these itself.': 'BestCheckout 仍会发送开始结账和支付信息事件。Aimerce 要求第三方结账自己发送这些事件。',
+      'Upsells added to the original order': '追加到原订单的 upsell',
+      'Aimerce sends Purchase when the order is created, so an upsell added afterward is not included. Aimerce support can delay sending by up to 30 minutes to include it.': 'Aimerce 在订单创建时就发送 Purchase，之后追加的 upsell 金额不会计入。可以联系 Aimerce 支持开启最多延迟 30 分钟发送，把它算进去。',
+      'Upsells placed as separate orders': '单独成单的 upsell',
+      'Aimerce sends one Purchase for each order. Each order counts toward your Aimerce plan.': 'Aimerce 会为每一笔订单各发送一次 Purchase，每笔订单都占用 Aimerce 套餐的订单额度。',
+      'Subscription renewals': '订阅续费',
+      'Renewal orders are tagged': '续费订单带有标签',
+      '. If renewals appear as Purchase in Meta, ask Aimerce support to exclude this tag.': '。如果续费单在 Meta 中被计为 Purchase，请让 Aimerce 支持排除这个标签。',
+      'Visitors without an Aimerce session': '没有 Aimerce 会话的访客',
+      'If a shopper blocks Aimerce, the order still reaches Aimerce, but it can only be matched by email, so attribution is weaker.': '如果买家拦截了 Aimerce，订单仍会到达 Aimerce，但只能通过邮箱匹配，归因效果会变差。',
+      'Let Aimerce send Purchase?': '改由 Aimerce 发送 Purchase？',
+      'Turn on': '开启',
+      'Turn off': '关闭',
+      'BestCheckout will stop sending Purchase to Meta (Pixel and Conversions API) and purchase to GA4 (gtag and Measurement Protocol). Other checkout events continue. Keep this on only while Aimerce is installed and active.': 'BestCheckout 将停止向 Meta（Pixel 和 Conversions API）发送 Purchase，并停止向 GA4（gtag 和 Measurement Protocol）发送 purchase，其他结账事件照常发送。只在 Aimerce 已安装并正常运行时开启。',
+      'Aimerce was not detected on your Shopify storefront. BestCheckout will stop sending Purchase to Meta (Pixel and Conversions API) and purchase to GA4 (gtag and Measurement Protocol). Other checkout events continue. Keep this on only while Aimerce is installed and active.': '未在 Shopify 店铺前台检测到 Aimerce。BestCheckout 将停止向 Meta（Pixel 和 Conversions API）发送 Purchase，并停止向 GA4（gtag 和 Measurement Protocol）发送 purchase，其他结账事件照常发送。只在 Aimerce 已安装并正常运行时开启。',
+      'Send Purchase from BestCheckout again?': '恢复由 BestCheckout 发送 Purchase？',
+      'BestCheckout will send Purchase to Meta and GA4 again. If Aimerce is still installed, each order will be counted twice.': 'BestCheckout 将重新向 Meta 和 GA4 发送 Purchase。如果 Aimerce 仍在使用，每笔订单会被计算两次。',
+      'Purchase is now sent by Aimerce': 'Purchase 已改由 Aimerce 发送',
+      'Purchase is now sent by BestCheckout': 'Purchase 已恢复由 BestCheckout 发送',
+      'Purchase sent by Aimerce is on: BestCheckout does not send Purchase to Meta or GA4.': '已开启"Purchase 由 Aimerce 发送"：BestCheckout 不会向 Meta 或 GA4 发送 Purchase。',
+      'Purchase sent by Aimerce is on, so BestCheckout does not send Purchase to Meta. Other checkout events still go to every listed Pixel.': '已开启"Purchase 由 Aimerce 发送"，BestCheckout 不会向 Meta 发送 Purchase。其他结账事件仍会发送到列表中的每个 Pixel。',
+      'Purchase sent by Aimerce is on, so BestCheckout does not send purchase to GA4. Other checkout events still go to every listed Measurement ID.': '已开启"Purchase 由 Aimerce 发送"，BestCheckout 不会向 GA4 发送 purchase。其他结账事件仍会发送到列表中的每个 Measurement ID。',
+      'Manage Aimerce': '管理 Aimerce',
+    });
+  }
+
+  if (window.I18N && window.I18N.addRules) {
+    const igUnits = { Pixel: 'Pixel', Pixels: 'Pixel', 'Measurement ID': 'Measurement ID', 'Measurement IDs': 'Measurement ID', container: 'Container', containers: 'Container' };
+    window.I18N.addRules([
+      { re: /^(\d+) (Pixels?|Measurement IDs?|containers?)$/, zh: function (m) { return m[1] + ' 个 ' + igUnits[m[2]]; } },
+      { re: /^(\d+) enabled$/, zh: function (m) { return m[1] + ' 个已启用'; } },
+      { re: /^(\d+) disabled$/, zh: function (m) { return m[1] + ' 个已停用'; } },
+      { re: /^(Conversions API|Measurement Protocol|Orders API) (on|off)$/, zh: function (m) { return m[1] + (m[2] === 'on' ? ' 已开启' : ' 未开启'); } },
+    ]);
+  }
+  function igState() {
+    const a = D.advertisingAnalytics || (D.advertisingAnalytics = {});
+    a.items = a.items || {};
+    ['meta', 'ga4', 'gtm', 'trybe'].forEach((ch) => { a.items[ch] = a.items[ch] || []; });
+    a.customPixels = a.customPixels || [];
+    a.events = a.events || [];
+    return a;
+  }
+  const igNextId = (list) => list.reduce((max, item) => Math.max(max, Number(item.id) || 0), 0) + 1;
+  const igMask = (value) => {
+    const v = String(value || '');
+    if (!v) return '';
+    return v.length > 10 ? v.slice(0, 4) + '••••' + v.slice(-4) : '••••';
+  };
+  const igGo = (path) => { location.hash = '#/settings/' + path; };
+  // Sub-page header: same back button + page title pattern as the other
+  // settings sub-pages (Checkout domain, Sender identity, ...).
+  const igHead = (title, subHtml, rightHtml) =>
+    '<div class="ig-head"><div class="flex items-center gap-3" style="min-width:0">' +
+      '<button type="button" class="back-btn" data-ig-go="integrations" title="Back">' + I.chevL + '</button>' +
+      '<div style="min-width:0"><div class="page-title" style="font-size:20px">' + esc(title) + '</div>' +
+        (subHtml ? '<div class="muted" style="font-size:13px;margin-top:2px;line-height:1.5">' + subHtml + '</div>' : '') +
+      '</div></div>' +
+      (rightHtml ? '<div class="flex items-center gap-2" style="flex:none">' + rightHtml + '</div>' : '') +
+    '</div>';
+  // A few short words already carry another page's meaning in the global zh
+  // dictionary (e.g. Disabled = store disabled), so these labels pick their
+  // own wording and skip the dictionary.
+  const IG_ZH_LABEL = { Disabled: '已停用', Active: '生效中', Primary: '主凭证' };
+  const igLabel = (en) => '<span class="i18n-skip">' + esc(window.I18N && window.I18N.lang === 'zh' && IG_ZH_LABEL[en] ? IG_ZH_LABEL[en] : en) + '</span>';
+  const igStatus = (label, tone) => '<span class="ig-status ' + (tone || '') + '"><i></i>' + (IG_ZH_LABEL[label] ? igLabel(label) : esc(label)) + '</span>';
+  const igIcon = (kind) => '<span class="ig-ico ' + kind + '" aria-hidden="true">' + IG_ICON[kind]() + '</span>';
+  function igWire() {
+    if (!root) return;
+    root.querySelectorAll('[data-ig-go]').forEach((el) => {
+      el.onclick = (e) => { e.preventDefault(); igGo(el.getAttribute('data-ig-go')); };
+    });
+  }
+  function igFieldError(input, msg) {
+    if (!input) return;
+    const box = input.closest('.ig-code') || input;
+    box.classList.add('ig-invalid');
+    const anchor = box;
+    let err = anchor.parentNode.querySelector('[data-ig-err-for="' + (input.getAttribute('data-ig-key') || '') + '"]');
+    if (!err) {
+      err = document.createElement('div');
+      err.className = 'ig-err';
+      err.setAttribute('data-ig-err-for', input.getAttribute('data-ig-key') || '');
+      anchor.insertAdjacentElement('afterend', err);
+    }
+    err.textContent = msg;
+    if (window.I18N && window.I18N.apply) window.I18N.apply(err);
+    const clear = () => {
+      box.classList.remove('ig-invalid');
+      err.remove();
+      input.removeEventListener('input', clear);
+    };
+    input.addEventListener('input', clear);
+  }
+
+  function renderIntegrations() {
+    if (IG_TAGS[igSub]) return renderIgTag(igSub);
+    if (igSub === 'klaviyo') return renderKlaviyo();
+    if (igSub === 'custom-pixels') return renderIgPixels();
+    if (igSub === 'aimerce') return renderIgAimerce();
+    return renderIgOverview();
+  }
+
+  function renderIgOverview() {
+    const a = igState();
+    const k = klaviyoState();
+    const tagRow = (ch) => {
+      const cfg = IG_TAGS[ch];
+      const rows = a.items[ch];
+      const primary = rows.find((r) => r.credential);
+      let meta;
+      if (!rows.length) {
+        meta = '<span>Not set up</span>';
+      } else {
+        meta = '<span>' + esc(rows.length + ' ' + (rows.length === 1 ? cfg.unit : cfg.units)) + '</span>';
+        if (cfg.credLabel) meta += '<em>·</em><span>' + esc(cfg.credLabel + (primary ? ' on' : ' off')) + '</span>';
+      }
+      const detected = !cfg.noDetect && rows.some((r) => r.source === 'detected');
+      const status = rows.length ? igStatus('Active', 'active') : igStatus('Not set up');
+      return '<div class="ig-row" role="button" tabindex="0" data-ig-go="integrations/' + ch + '">' + igIcon(ch) +
+        '<div class="ig-row-copy"><strong>' + esc(cfg.title) + '</strong><div class="ig-row-meta">' + meta + (detected ? '<em>·</em><span>Detected on your Shopify storefront</span>' : '') + '</div></div>' +
+        status + '<span class="btn btn-default">' + esc(rows.length ? 'Manage' : 'Set up') + '</span></div>';
+    };
+    const aim = aimerceState();
+    const aimMeta = aim.purchaseByAimerce
+      ? '<span>Purchase sent by Aimerce</span>'
+      : (aim.detected ? '<span>Detected on your Shopify storefront</span><em>·</em><span>Purchase sent by BestCheckout</span>' : '<span>Not set up</span>');
+    const aimerceRow = '<div class="ig-row" role="button" tabindex="0" data-ig-go="integrations/aimerce">' + igIcon('aimerce') +
+      '<div class="ig-row-copy"><strong>Aimerce</strong><div class="ig-row-meta">' + aimMeta + '</div></div>' +
+      (aim.purchaseByAimerce ? igStatus('Active', 'active') : igStatus('Not set up')) +
+      '<span class="btn btn-default">' + esc(aim.purchaseByAimerce ? 'Manage' : 'Set up') + '</span></div>';
+    const pixels = a.customPixels;
+    const enabled = pixels.filter((p) => p.enabled).length;
+    const pixelMeta = pixels.length
+      ? '<span>' + esc(enabled + ' enabled') + '</span><em>·</em><span>' + esc((pixels.length - enabled) + ' disabled') + '</span>'
+      : '<span>Subscribe to checkout and post-purchase events with JavaScript.</span>';
+    const pixelStatus = enabled ? igStatus('Active', 'active') : igStatus(pixels.length ? 'Disabled' : 'Not set up');
+    const klaviyoRow = '<div class="ig-row" role="button" tabindex="0" data-ig-go="integrations/klaviyo">' + igIcon('klaviyo') +
+      '<div class="ig-row-copy"><strong>Klaviyo</strong><div class="ig-row-meta">' +
+        (k.connected ? '<span>Connected to</span> <span class="i18n-skip">' + esc(k.accountName) + '</span>' : '<span>BestCheckout sends checkout and subscription contract events to Klaviyo.</span>') +
+      '</div></div>' + (k.connected ? igStatus('Connected', 'active') : igStatus('Not connected')) +
+      '<span class="btn btn-default">' + esc(k.connected ? 'Manage' : 'Connect') + '</span></div>';
+    const pixelRow = '<div class="ig-row" role="button" tabindex="0" data-ig-go="integrations/custom-pixels">' + igIcon('pixels') +
+      '<div class="ig-row-copy"><strong>Customer events</strong><div class="ig-row-meta">' + pixelMeta + '</div></div>' +
+      pixelStatus + '<span class="btn btn-default">' + esc(pixels.length ? 'Manage' : 'Set up') + '</span></div>';
+    const byAimerce = (ev) => aim.purchaseByAimerce && ev.id === 'purchase';
+    const eventRows = a.events.map((ev) =>
+      '<tr><td><code>' + esc(ev.id) + '</code><span>' + esc(ev.label) + '</span></td>' +
+      (byAimerce(ev) ? '<td><span class="ig-plain">Sent by Aimerce</span></td>' : '<td class="i18n-skip">' + esc(ev.meta) + '</td>') +
+      (byAimerce(ev) ? '<td><span class="ig-plain">Sent by Aimerce</span></td>' : '<td><code>' + esc(ev.ga4) + '</code></td>') +
+      '<td><code>' + esc(ev.gtm) + '</code></td><td class="i18n-skip">' + esc(ev.trybe || '—') + '</td></tr>'
+    ).join('');
+    paint(
+      '<style>' + IG_STYLES + '</style><div class="ig-page">' +
+        pageHead('Integrations', 'Connect the advertising, analytics, and marketing tools that receive BestCheckout events.') +
+        '<section class="ig-card"><div class="ig-card-head"><strong>Advertising and analytics</strong><small><span>BestCheckout automatically sends checkout events to tags detected on your Shopify storefront.</span> <span>If no tags are detected, go to</span> <button type="button" class="ig-link" data-ig-go="base">Shopify connection</button> <span>and click Sync now to refresh detection.</span></small></div>' +
+          ['meta', 'ga4', 'gtm', 'trybe'].map(tagRow).join('') + aimerceRow + '</section>' +
+        '<section class="ig-card"><div class="ig-card-head"><strong>Email marketing</strong><small>Send checkout and subscription events to your email platform for flows and segments.</small></div>' + klaviyoRow + '</section>' +
+        '<section class="ig-card"><div class="ig-card-head"><strong>Custom code</strong><small>Send events to tools that are not listed here.</small></div>' + pixelRow + '</section>' +
+        '<section class="ig-card"><div class="ig-card-head"><strong>What BestCheckout sends</strong><small>Once a tag is detected, BestCheckout automatically sends the checkout events shown below. You never need to configure events one by one.</small></div>' +
+          '<div class="ig-note">' + I.info + '<div class="ig-note-copy">' +
+            '<p>Browser events: Detected Meta Pixel, GA4, GTM, and Trybe tags receive the matching browser events in the table.</p>' +
+            '<p>Trybe events: Product Viewed, Add to Cart, and Checkout. Product Viewed and Add to Cart stay on the Shopify storefront. BestCheckout maps purchase to Checkout on the thank-you page; begin_checkout has no Trybe mapping. When an Orders API key is saved, completed orders are also submitted via the Orders API.</p>' +
+            '<p>Browser events go to every listed ID. Server Purchase uses only the Primary combination with a saved credential.</p>' +
+            '<p>Server credentials (Access Token, API Secret, Orders API key) are always entered manually. Detection only finds destination IDs.</p>' +
+            (aim.purchaseByAimerce ? '<p>Purchase sent by Aimerce is on: BestCheckout does not send Purchase to Meta or GA4.</p>' : '') +
+          '</div></div>' +
+          '<div class="ig-scroll"><table class="ig-table ig-events"><thead><tr><th>BestCheckout event</th><th>Meta</th><th>GA4</th><th>GTM</th><th>Trybe</th></tr></thead><tbody>' + eventRows + '</tbody></table></div>' +
+        '</section>' +
+      '</div>'
+    );
+    igWire();
+    root.querySelectorAll('.ig-row[data-ig-go]').forEach((el) => {
+      el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); igGo(el.getAttribute('data-ig-go')); } };
+    });
+  }
+
+  function renderIgTag(ch) {
+    const cfg = IG_TAGS[ch];
+    const a = igState();
+    const rows = a.items[ch];
+    const detected = rows.some((r) => r.source === 'detected');
+    const detectPill = cfg.noDetect ? '' : (detected ? igStatus('Detected', 'detected') : igStatus('Not detected'));
+    const desc = ch === 'trybe'
+      ? '<span>Install Trybe on Shopify first. BestCheckout cannot detect the Pixel or Orders API key from the Shopify install.</span> <span>Go to</span> <a href="https://jointrybe.com/brand/integrations" target="_blank" rel="noopener">Trybe</a> <span>and add a Pixel manually.</span> <a href="help/#guide=trybe-pixel" target="_blank" rel="noopener">Learn more</a>'
+      : esc(cfg.desc);
+    const head = ['<th>' + esc(cfg.idLabel) + '</th>', '<th>Source</th>', '<th>' + esc(cfg.nameLabel) + '</th>']
+      .concat(cfg.credLabel ? ['<th>' + esc(cfg.credLabel) + '</th>'] : [])
+      .concat(['<th class="ig-act">Action</th>']).join('');
+    const trash = svg('<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/>', 15);
+    const pencil = svg('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m14 6 4 4"/>', 15);
+    const body = rows.map((r) => {
+      const cred = cfg.credLabel
+        ? '<td>' + (r.credential ? '<span class="ig-primary">' + igLabel('Primary') + '</span><span class="ig-mono i18n-skip">' + esc(igMask(r.credential)) + '</span>' : '—') + '</td>'
+        : '';
+      const del = r.source === 'detected'
+        ? '<button type="button" class="ig-icon-btn" disabled title="Detected rows cannot be deleted" aria-label="Detected rows cannot be deleted">' + trash + '</button>'
+        : '<button type="button" class="ig-icon-btn" data-ig-del="' + r.id + '" aria-label="Delete">' + trash + '</button>';
+      return '<tr><td class="ig-mono i18n-skip">' + esc(r.targetId) + '</td><td>' + esc(r.source === 'detected' ? 'Detected' : 'Manual setup') + '</td><td class="i18n-skip">' + esc(r.name || r.targetId) + '</td>' + cred +
+        '<td class="ig-act"><button type="button" class="ig-icon-btn" data-ig-edit="' + r.id + '" aria-label="Edit">' + pencil + '</button>' + del + '</td></tr>';
+    }).join('');
+    paint(
+      '<style>' + IG_STYLES + '</style><div class="ig-page">' +
+        igHead(cfg.title, desc, detectPill + '<button type="button" class="btn btn-default" data-ig-add>' + esc(cfg.addLabel) + '</button>') +
+        '<section class="ig-card">' +
+        ((ch === 'meta' || ch === 'ga4') && igAimerceOn() ? igAimerceNote(ch) : '') +
+        (rows.length
+          ? '<div class="ig-scroll"><table class="ig-table"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div>'
+          : '<div class="ig-empty">' + esc(cfg.empty) + '</div>') +
+        '</section>' +
+      '</div>'
+    );
+    igWire();
+    root.querySelector('[data-ig-add]').onclick = () => {
+      const manual = rows.filter((r) => r.source !== 'detected').length;
+      if (rows.length >= IG_LIMITS[ch] || (ch === 'trybe' && manual >= IG_TRYBE_MANUAL_LIMIT)) {
+        toast('This channel has reached its item limit', 'error');
         return;
       }
-      const hasToken = Boolean(metaConfig.accessToken);
-      const staleToken = Boolean(hasToken && !metaMatch);
-      const dialog = modal({
-        title: hasToken ? 'Manage Meta tracking' : 'Configure Meta',
-        width: 540,
-        body: '<p class="muted" style="margin:0 0 14px;font-size:12.5px;line-height:1.55">' + esc(localize('BestCheckout uses the detected Pixel for browser events. Add an access token to also enable Conversions API.')) + '</p>' + detectionInfo('Meta Pixel', 'Pixel ID', metaIds) + (staleToken ? '<p class="muted" style="margin:14px 0 0;font-size:12px;line-height:1.55;color:#aa5410">' + esc(localize('Storefront Pixel changed. Enter a new access token for the detected Pixel before server events can resume.')) + '</p>' : '') + field('CAPI access token', 'data-aa-v2-meta-token', staleToken ? '' : metaConfig.accessToken, 'Paste access token', { optional: true }),
-        okText: 'Save',
-        onOk: (m, close) => {
-          const accessToken = (m.querySelector('[data-aa-v2-meta-token]') || {}).value || '';
-          if (staleToken && !accessToken.trim()) {
-            toast(localize('Please enter a new access token for the detected Pixel.'), 'warning');
-            return;
-          }
-          if (accessToken.trim() && metaIds.length !== 1) {
-            toast(localize('A unique storefront Pixel is required before server events can be enabled.'), 'warning');
-            return;
-          }
-          meta.config = { pixelId: metaDetected, accessToken: accessToken.trim(), enabled: Boolean(accessToken.trim()) };
-          close();
-          renderAdvertisingAnalyticsV2();
-          toast(localize('Meta configuration saved.'));
-        },
-      });
-      const input = dialog.m.querySelector('[data-aa-v2-meta-token]');
-      if (input) input.focus();
+      openIgItem(ch, null);
     };
-    const openGa4 = () => {
-      if (!ga4Detected) {
-        toast(localize('No tag detected on your Shopify storefront'), 'warning');
-        return;
+    root.querySelectorAll('[data-ig-edit]').forEach((el) => {
+      el.onclick = () => openIgItem(ch, rows.find((r) => String(r.id) === el.getAttribute('data-ig-edit')));
+    });
+    root.querySelectorAll('[data-ig-del]').forEach((el) => {
+      el.onclick = () => deleteIgItem(ch, rows.find((r) => String(r.id) === el.getAttribute('data-ig-del')));
+    });
+  }
+
+  function deleteIgItem(ch, row, after) {
+    if (!row || row.source === 'detected') return;
+    const cfg = IG_TAGS[ch];
+    confirm({
+      title: cfg.deleteTitle, okText: 'Delete', danger: true,
+      content: cfg.deleteBody,
+      onOk: () => {
+        const a = igState();
+        a.items[ch] = a.items[ch].filter((r) => r.id !== row.id);
+        if (after) after();
+        toast('Deleted');
+        renderIgTag(ch);
+      },
+    });
+  }
+
+  function openIgItem(ch, row) {
+    const cfg = IG_TAGS[ch];
+    const a = igState();
+    const editing = Boolean(row);
+    const detectedRow = editing && row.source === 'detected';
+    const field = (label, inner, opts) =>
+      '<label class="ig-field"><span>' + esc(label) + (opts && opts.required ? ' <b class="ig-req">*</b>' : '') + '</span>' + inner + '</label>' +
+      (opts && opts.help ? '<div class="ig-help">' + esc(opts.help) + '</div>' : '');
+    const input = (key, value, placeholder, opts) =>
+      '<input class="input" type="' + ((opts && opts.secret) ? 'password' : 'text') + '" autocomplete="off" spellcheck="false" data-ig-key="' + key + '"' +
+      ((opts && opts.readOnly) ? ' readonly' : '') + ' placeholder="' + esc(placeholder) + '" value="' + esc(value || '') + '" />';
+    let body = cfg.note ? '<p class="ig-help" style="margin:0 0 14px">' + esc(cfg.note) + '</p>' : '';
+    body += field(cfg.nameLabel, input('name', editing ? row.name : '', cfg.namePh));
+    if (cfg.snippet) {
+      body += field('Pixel snippet', '<textarea data-ig-key="snippet" spellcheck="false" placeholder="' + esc(cfg.snippetPh) + '">' + esc(editing ? (row.snippet || '') : '') + '</textarea>', { required: true });
+    } else {
+      body += field(cfg.idLabel, input('target', editing ? row.targetId : '', cfg.idPh, { readOnly: detectedRow }), { required: true });
+      if (detectedRow) body += '<div class="ig-help">Detected from your Shopify storefront. To change this ID, update the tag on your storefront and sync again.</div>';
+    }
+    if (cfg.credLabel) {
+      body += '<div class="ig-field-head" style="margin-top:16px"><span>' + esc(cfg.credLabel) + '</span></div>' +
+        '<div class="ig-help" style="margin-top:6px">' + esc(cfg.credHelp) + '</div>' +
+        '<div style="margin-top:8px">' + input('credential', editing ? row.credential : '', cfg.credPh, { secret: true }) + '</div>';
+    }
+    const canDelete = editing && !detectedRow;
+    const dialog = modal({
+      title: editing ? cfg.editTitle : cfg.addTitle,
+      width: 520,
+      body,
+      okText: 'Save',
+      extraLeft: canDelete ? '<button type="button" class="btn" data-disc style="color:var(--err);border:1px solid var(--err);background:#fff">Delete</button>' : '',
+      onExtra: (m, close) => { close(); deleteIgItem(ch, row); },
+      onOk: (m, close) => {
+        const val = (key) => { const el = m.querySelector('[data-ig-key="' + key + '"]'); return el ? el.value.trim() : ''; };
+        const el = (key) => m.querySelector('[data-ig-key="' + key + '"]');
+        const name = val('name');
+        const credential = cfg.credLabel ? val('credential') : '';
+        let targetId = detectedRow ? row.targetId : val('target');
+        let snippet = '';
+        if (cfg.snippet) {
+          snippet = val('snippet');
+          if (!snippet) { igFieldError(el('snippet'), cfg.snippetErr); return; }
+          const match = snippet.match(IG_TRYBE_PIXEL);
+          if (!match) { toast('Snippet must include a Pixel code (px_...)', 'error'); return; }
+          targetId = match[1];
+        } else if (!targetId) {
+          igFieldError(el('target'), cfg.idErr);
+          return;
+        }
+        const list = a.items[ch];
+        if (list.some((r) => r.targetId === targetId && (!editing || r.id !== row.id))) {
+          toast('This ID is already listed', 'error');
+          return;
+        }
+        if (credential && list.some((r) => r.credential && (!editing || r.id !== row.id))) {
+          toast('Only one Primary credential is supported per channel', 'error');
+          return;
+        }
+        if (editing) {
+          row.name = name;
+          row.targetId = targetId;
+          if (cfg.snippet) row.snippet = snippet;
+          if (cfg.credLabel) row.credential = credential;
+        } else {
+          list.push({ id: igNextId(list), targetId, name, source: 'manual', credential, snippet });
+        }
+        close();
+        toast('Saved');
+        renderIgTag(ch);
+      },
+    });
+    if (window.I18N && window.I18N.apply) window.I18N.apply(dialog.m);
+    const first = dialog.m.querySelector(detectedRow ? '[data-ig-key="name"]' : (cfg.snippet ? '[data-ig-key="name"]' : '[data-ig-key="target"]'));
+    if (first && !editing) first.focus();
+  }
+
+  // ---- Aimerce ----
+  // Aimerce sends Purchase from Shopify orders. BestCheckout's part: copy the
+  // cart attributes (including aimPK) onto every written-back order, which is
+  // always on for every store, and, per store, stop its own Purchase to Meta
+  // and GA4 so the same order is not counted twice.
+  function aimerceState() {
+    const s = D.aimerce || (D.aimerce = {});
+    s.detected = Boolean(s.detected);
+    s.purchaseByAimerce = Boolean(s.purchaseByAimerce);
+    return s;
+  }
+  const igAimerceOn = () => aimerceState().purchaseByAimerce;
+  const igAimerceNote = (destination) =>
+    '<div class="ig-note"><span aria-hidden="true">' + I.info + '</span><div class="ig-note-copy"><p><span>' +
+      esc(destination === 'ga4' ? 'Purchase sent by Aimerce is on, so BestCheckout does not send purchase to GA4. Other checkout events still go to every listed Measurement ID.' : 'Purchase sent by Aimerce is on, so BestCheckout does not send Purchase to Meta. Other checkout events still go to every listed Pixel.') +
+    '</span> <button type="button" class="ig-link" data-ig-go="integrations/aimerce">Manage Aimerce</button></p></div></div>';
+
+  function renderIgAimerce() {
+    const s = aimerceState();
+    const on = s.purchaseByAimerce;
+    const detectPill = s.detected ? igStatus('Detected', 'detected') : igStatus('Not detected');
+    const check = (ok) => '<span class="ig-step-dot' + (ok ? ' ok' : '') + '" aria-hidden="true">' + (ok ? svg('<path d="m5 12 5 5 9-10"/>', 13) : '') + '</span>';
+    const sessionLine = s.lastSession
+      ? '<span>Last seen on order</span> <span class="i18n-skip">' + esc(s.lastSession.order) + '</span><span> · </span><span class="i18n-skip">' + esc(klaviyoWhen(s.lastSession.at)) + '</span>'
+      : '<span>Not seen yet. Place a test order from your Shopify storefront to check.</span>';
+    const sentBy = (aimerce) => aimerce ? igStatus('Sent by Aimerce', 'active') : igStatus('Sent by BestCheckout');
+    const destRows = [
+      ['Meta Pixel & Conversions API', 'Purchase', sentBy(on)],
+      ['Google Analytics 4', 'purchase', sentBy(on)],
+      ['Google Tag Manager', 'purchase', '<span class="ig-plain">Unchanged. Your container decides.</span>'],
+      ['Customer events', 'purchase', '<span class="ig-plain">Unchanged. Your code decides.</span>'],
+    ].map((r) => '<tr><td>' + esc(r[0]) + '</td><td class="i18n-skip"><code>' + esc(r[1]) + '</code></td><td>' + r[2] + '</td></tr>').join('');
+    paint(
+      '<style>' + IG_STYLES + '</style><div class="ig-page">' +
+        igHead('Aimerce', '<span>Aimerce sends Purchase from your Shopify orders to Meta, Google, TikTok and other ad platforms.</span> <a href="https://apps.shopify.com/aimerce" target="_blank" rel="noopener">View on Shopify App Store</a>', detectPill) +
+        '<section class="ig-card"><div class="ig-card-head"><strong>How BestCheckout works with Aimerce</strong><small>Aimerce keeps each visitor\'s session on the Shopify cart. BestCheckout carries it to the order, so Aimerce can match the purchase to the ad click.</small></div>' +
+          '<div class="ig-step">' + check(s.detected) + '<div class="ig-step-copy"><strong>Aimerce on your Shopify storefront</strong>' +
+            (s.detected
+              ? '<small>Detected on your Shopify storefront</small>'
+              : '<small><span>Install Aimerce on Shopify, then go to</span> <button type="button" class="ig-link" data-ig-go="base">Shopify connection</button> <span>and click Sync now.</span></small>') +
+          '</div></div>' +
+          '<div class="ig-step">' + check(Boolean(s.lastSession)) + '<div class="ig-step-copy"><strong>Aimerce session on orders</strong>' +
+            '<small>BestCheckout copies cart attributes, including aimPK, to every order it creates in Shopify. This is always on.</small>' +
+            '<small class="ig-step-meta">' + sessionLine + '</small>' +
+          '</div></div>' +
+          '<div class="ig-step">' + check(on) + '<div class="ig-step-copy"><strong>Purchase sent by Aimerce</strong>' +
+            '<small>' + esc(on ? 'On. BestCheckout no longer sends Purchase to Meta or GA4.' : 'Off. Turn it on below so each order is counted once.') + '</small>' +
+          '</div></div>' +
+        '</section>' +
+        '<section class="ig-card"><div class="ig-toggle-head"><div><strong>Purchase sent by Aimerce</strong><small>Aimerce also sends Purchase for every BestCheckout order. Turn this on so BestCheckout stops sending its own Purchase to Meta and GA4. Other checkout events keep going.</small></div>' +
+            '<button type="button" class="ig-switch" data-aim-toggle role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="Purchase sent by Aimerce"><span class="set-switch' + (on ? ' on' : '') + '"><span class="set-knob"></span></span></button></div>' +
+          (on ? '<div class="ig-note warn"><span aria-hidden="true">' + I.info + '</span><div class="ig-note-copy"><p>If you uninstall Aimerce, turn this off first. Otherwise Meta and GA4 will not receive Purchase from your checkout.</p></div></div>' : '') +
+          '<div class="ig-scroll"><table class="ig-table"><thead><tr><th>Destination</th><th>Event</th><th>Sent by</th></tr></thead><tbody>' + destRows + '</tbody></table></div>' +
+          '<div class="ig-foot-note">Google Tag Manager and custom pixels still receive purchase. If they also send Purchase to Meta or GA4, remove those tags so orders are not counted twice.</div>' +
+        '</section>' +
+        '<section class="ig-card"><div class="ig-card-head"><strong>Good to know</strong></div>' +
+          '<ul class="ig-list">' +
+            '<li><strong>Checkout events</strong><span>BestCheckout still sends Checkout started and Payment information. Aimerce expects a third-party checkout to send these itself.</span></li>' +
+            '<li><strong>Upsells added to the original order</strong><span>Aimerce sends Purchase when the order is created, so an upsell added afterward is not included. Aimerce support can delay sending by up to 30 minutes to include it.</span></li>' +
+            '<li><strong>Upsells placed as separate orders</strong><span>Aimerce sends one Purchase for each order. Each order counts toward your Aimerce plan.</span></li>' +
+            '<li><strong>Subscription renewals</strong><div><span>Renewal orders are tagged</span> <code class="i18n-skip">bestcheckout-subscription-renewal</code><span>. If renewals appear as Purchase in Meta, ask Aimerce support to exclude this tag.</span></div></li>' +
+            '<li><strong>Visitors without an Aimerce session</strong><span>If a shopper blocks Aimerce, the order still reaches Aimerce, but it can only be matched by email, so attribution is weaker.</span></li>' +
+          '</ul>' +
+        '</section>' +
+      '</div>'
+    );
+    igWire();
+    root.querySelector('[data-aim-toggle]').onclick = () => {
+      if (!on) {
+        confirm({
+          title: 'Let Aimerce send Purchase?',
+          okText: 'Turn on',
+          content: (s.detected ? '' : 'Aimerce was not detected on your Shopify storefront. ') +
+            'BestCheckout will stop sending Purchase to Meta (Pixel and Conversions API) and purchase to GA4 (gtag and Measurement Protocol). Other checkout events continue. Keep this on only while Aimerce is installed and active.',
+          onOk: () => { s.purchaseByAimerce = true; toast('Purchase is now sent by Aimerce'); renderIgAimerce(); },
+        });
+      } else {
+        confirm({
+          title: 'Send Purchase from BestCheckout again?',
+          okText: 'Turn off',
+          content: 'BestCheckout will send Purchase to Meta and GA4 again. If Aimerce is still installed, each order will be counted twice.',
+          onOk: () => { s.purchaseByAimerce = false; toast('Purchase is now sent by BestCheckout'); renderIgAimerce(); },
+        });
       }
-      const hasSecret = Boolean(ga4Config.apiSecret);
-      const staleSecret = Boolean(hasSecret && !ga4Match);
-      const dialog = modal({
-        title: hasSecret ? 'Manage GA4' : 'Configure GA4',
-        width: 540,
-        body: '<p class="muted" style="margin:0 0 14px;font-size:12.5px;line-height:1.55">' + esc(localize('BestCheckout uses the detected Measurement ID for checkout browser events. Add an API secret to also send GA4 server-side events.')) + '</p>' + detectionInfo('Google Analytics 4', 'Measurement ID', ga4Ids) + (staleSecret ? '<p class="muted" style="margin:14px 0 0;font-size:12px;line-height:1.55;color:#aa5410">' + esc(localize('Storefront Measurement ID changed. Enter a new API secret for the detected Measurement ID before server events can resume.')) + '</p>' : '') + field('API secret (Measurement Protocol)', 'data-aa-v2-ga4-secret', staleSecret ? '' : ga4Config.apiSecret, 'Paste API secret', { optional: true, secret: true }),
-        okText: 'Save',
-        onOk: (m, close) => {
-          const apiSecret = (m.querySelector('[data-aa-v2-ga4-secret]') || {}).value || '';
-          if (staleSecret && !apiSecret.trim()) {
-            toast(localize('Please enter a new API secret for the detected Measurement ID.'), 'warning');
-            return;
-          }
-          ga4.config = { measurementId: ga4Detected, apiSecret: apiSecret.trim(), enabled: Boolean(apiSecret.trim()) };
-          close();
-          renderAdvertisingAnalyticsV2();
-          toast(localize('GA4 configuration saved.'));
-        },
-      });
-      const input = dialog.m.querySelector('[data-aa-v2-ga4-secret]');
-      if (input) input.focus();
     };
-    root.querySelectorAll('[data-aa-v2]').forEach((button) => {
-      button.onclick = () => {
-        const action = button.getAttribute('data-aa-v2');
-        if (action === 'meta') openMeta();
-        if (action === 'ga4') openGa4();
+  }
+
+  function renderIgPixels() {
+    const a = igState();
+    const list = a.customPixels;
+    const trash = svg('<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/>', 15);
+    const pencil = svg('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m14 6 4 4"/>', 15);
+    const rows = list.map((p) =>
+      '<tr><td class="i18n-skip">' + esc(p.name) + '</td><td>' + (p.enabled ? '<span class="pill pill-green"><span class="dot"></span>Enabled</span>' : '<span class="pill pill-gray"><span class="dot"></span>' + igLabel('Disabled') + '</span>') + '</td>' +
+      '<td class="ig-act"><button type="button" class="ig-text-btn" data-igp-toggle="' + p.id + '">' + esc(p.enabled ? 'Disable' : 'Enable') + '</button>' +
+        '<button type="button" class="ig-icon-btn" data-igp-edit="' + p.id + '" aria-label="Edit">' + pencil + '</button>' +
+        '<button type="button" class="ig-icon-btn" data-igp-del="' + p.id + '" aria-label="Delete">' + trash + '</button></td></tr>'
+    ).join('');
+    paint(
+      '<style>' + IG_STYLES + '</style><div class="ig-page">' +
+        igHead('Customer events', '<span>Subscribe to checkout and post-purchase events with JavaScript.</span> <a href="help/#guide=custom-pixels" target="_blank" rel="noopener noreferrer">Learn more about pixels</a>', '<button type="button" class="btn btn-default" data-igp-add>Add custom pixel</button>') +
+        '<section class="ig-card">' +
+        '<div class="ig-note warn">' + I.info + '<div class="ig-note-copy"><p>If you already send events to a destination through Integrations (Meta, GA4, GTM or Trybe, for example), do not send them there again with a custom pixel. Purchases could be counted twice.</p></div></div>' +
+        (list.length
+          ? '<div class="ig-scroll"><table class="ig-table"><thead><tr><th>Name</th><th>Status</th><th class="ig-act">Action</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+          : '<div class="ig-empty">No custom pixels yet.</div>') +
+        '</section>' +
+      '</div>'
+    );
+    igWire();
+    const byId = (attr, el) => list.find((p) => String(p.id) === el.getAttribute(attr));
+    root.querySelector('[data-igp-add]').onclick = () => openIgPixel(null);
+    root.querySelectorAll('[data-igp-edit]').forEach((el) => { el.onclick = () => openIgPixel(byId('data-igp-edit', el)); });
+    root.querySelectorAll('[data-igp-toggle]').forEach((el) => {
+      el.onclick = () => {
+        const p = byId('data-igp-toggle', el);
+        if (!p) return;
+        p.enabled = !p.enabled;
+        toast(p.enabled ? 'Pixel enabled' : 'Pixel disabled');
+        renderIgPixels();
       };
     });
+    root.querySelectorAll('[data-igp-del]').forEach((el) => {
+      el.onclick = () => {
+        const p = byId('data-igp-del', el);
+        if (!p) return;
+        confirm({
+          title: 'Delete this custom pixel?', okText: 'Delete', danger: true,
+          content: 'The pixel stops running on checkout and post-purchase pages, and its code is removed.',
+          onOk: () => {
+            a.customPixels = a.customPixels.filter((item) => item.id !== p.id);
+            toast('Deleted');
+            renderIgPixels();
+          },
+        });
+      };
+    });
+  }
+
+  function igHasSubscription(code) {
+    return String(code || '').split('\n').some((line) => /^\s*analytics\.subscribe\s*\(/.test(line));
+  }
+
+  function openIgPixel(px) {
+    const a = igState();
+    const editing = Boolean(px);
+    const code = editing ? px.code : IG_PIXEL_TEMPLATE;
+    const connected = editing ? px.enabled : true;
+    const body =
+      '<label class="ig-field"><span>Name <b class="ig-req">*</b></span><input class="input" type="text" autocomplete="off" data-ig-key="pname" value="' + esc(editing ? px.name : '') + '" /></label>' +
+      '<div class="ig-help" style="margin-top:6px">This is an advanced feature that requires JavaScript knowledge.</div>' +
+      '<div class="ig-field-head"><span>Tracking code <b class="ig-req">*</b></span><a href="help/#guide=event-reference" target="_blank" rel="noopener noreferrer">View event reference ↗</a></div>' +
+      '<div class="ig-warn" data-igp-warn' + (igHasSubscription(code) ? ' hidden' : '') + '>' + svg('<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>', 15) + '<span>This pixel isn\'t subscribed to any events. It won\'t track customer activity until you subscribe to an event.</span></div>' +
+      '<div class="ig-code"><div class="ig-gutter" data-igp-gutter></div><textarea data-ig-key="pcode" spellcheck="false" wrap="off">' + esc(code) + '</textarea></div>';
+    const dialog = modal({
+      title: editing ? 'Edit custom pixel' : 'Add custom pixel',
+      width: 640,
+      body,
+      okText: 'Save',
+      extraLeft: '<label class="ig-check"><input type="checkbox" data-igp-connect' + (connected ? ' checked' : '') + ' /><span>Connect pixel</span></label>',
+      onOk: (m, close) => {
+        const nameEl = m.querySelector('[data-ig-key="pname"]');
+        const codeEl = m.querySelector('[data-ig-key="pcode"]');
+        const name = nameEl.value.trim();
+        const value = codeEl.value;
+        let invalid = false;
+        if (!name) { igFieldError(nameEl, 'Enter a pixel name.'); invalid = true; }
+        if (!value.trim()) { igFieldError(codeEl, 'Enter tracking code.'); invalid = true; }
+        if (invalid) return;
+        const enabled = Boolean(m.querySelector('[data-igp-connect]').checked);
+        if (editing) {
+          px.name = name;
+          px.code = value;
+          px.enabled = enabled;
+        } else {
+          a.customPixels.push({ id: igNextId(a.customPixels), name, code: value, enabled });
+        }
+        close();
+        toast(enabled ? 'Pixel saved and enabled' : 'Pixel saved and disabled');
+        renderIgPixels();
+      },
+    });
+    const m = dialog.m;
+    if (window.I18N && window.I18N.apply) window.I18N.apply(m);
+    const codeEl = m.querySelector('[data-ig-key="pcode"]');
+    const gutter = m.querySelector('[data-igp-gutter]');
+    const warn = m.querySelector('[data-igp-warn]');
+    const sync = () => {
+      const lines = codeEl.value.split('\n').length;
+      let nums = '';
+      for (let i = 1; i <= lines; i++) nums += i + (i < lines ? '\n' : '');
+      gutter.textContent = nums;
+      gutter.scrollTop = codeEl.scrollTop;
+      warn.hidden = igHasSubscription(codeEl.value);
+    };
+    codeEl.addEventListener('input', sync);
+    codeEl.addEventListener('scroll', () => { gutter.scrollTop = codeEl.scrollTop; });
+    codeEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const s = codeEl.selectionStart;
+        codeEl.setRangeText('  ', s, codeEl.selectionEnd, 'end');
+        sync();
+      }
+    });
+    sync();
+    if (!editing) m.querySelector('[data-ig-key="pname"]').focus();
   }
 
   // ===================== AI AND MCP =====================
@@ -10233,7 +10981,7 @@
       ? '<div class="kv-log-foot"><span class="muted" style="font-size:13px">Total ' + logAll.length + ' records</span>' + logPager + '</div>'
       : '';
     paint(
-      pageHead('Klaviyo') +
+      '<style>' + IG_STYLES + '</style><div class="mb-4">' + igHead('Klaviyo') + '</div>' +
       '<section class="kv-card"><div class="kv-head"><span class="kv-mark" aria-hidden="true"><svg viewBox="0 0 116 77" width="26" height="17"><path fill="#fff" d="M0 0h116L92 38.5 116 77H0z"/></svg></span><div><h2>Klaviyo</h2><p>' + intro + '</p></div><div class="kv-actions">' + status + actions + '</div></div></section>' +
       '<section class="kv-card"><div class="kv-name">Events in this Klaviyo account</div>' +
         '<div class="kv-split">' +
@@ -10247,6 +10995,7 @@
       '<section class="kv-card kv-log-card"><div class="kv-log-head"><span class="kv-log-ico" aria-hidden="true">' + svg('<path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><path d="M8 13h8M8 17h6"/>') + '</span><div class="kv-name">Recent events</div></div><table class="kv-log"><thead><tr><th>Time</th><th>Klaviyo metric</th><th>Email</th><th>Status</th></tr></thead><tbody>' + logRows + '</tbody></table>' + logFoot + '</section>'
     );
     if (root) root.scrollTop = scroll;
+    igWire();
     const on = (sel, fn) => root.querySelectorAll(sel).forEach((el) => { el.onclick = fn; });
     on('[data-kv-connect]', () => openKlaviyoConnect());
     on('[data-kv-disconnect]', () => disconnectKlaviyo());
@@ -10587,7 +11336,7 @@
         '<td class="i18n-skip">' + esc(loc.code) + '</td>' +
         '<td>' + langSwitch(loc.enabled, loc.code, loc.default) + '</td>' +
         '<td><div class="lang-actions">' +
-          '<button type="button" class="lang-eye" data-lang-open="' + esc(loc.code) + '" title="View" aria-label="View">' + I.eye + '</button>' +
+          '<button type="button" class="lang-eye icon-tip" data-lang-open="' + esc(loc.code) + '" aria-label="' + (loc.default ? 'View details' : 'View translations') + '">' + I.eye + '</button>' +
         '</div></td></tr>';
     }).join('');
     paint(
@@ -10813,7 +11562,7 @@
     currencies: renderCurrency,
     currency: renderCurrency,
     billing: renderBilling,
-    'advertising-analytics': renderAdvertisingAnalyticsV2,
+    integrations: renderIntegrations,
     currency: renderCurrency,
     metafields: renderMetafields,
     'shippable-locations': renderLocations,
@@ -10821,7 +11570,6 @@
     roles: renderRoles,
     staff: renderStaff,
     'ai-mcp': renderAiMcp,
-    klaviyo: renderKlaviyo,
     languages: renderLanguages,
   };
 
@@ -10852,6 +11600,14 @@
     removeDnsProviderOverlay();
     settingsPageHooks.onDiscard = null;
     settingsPageHooks.onUpdate = null;
+    // Ad data and Klaviyo moved into Integrations; old links land on the new pages.
+    const legacy = { 'advertising-analytics': 'integrations', klaviyo: 'integrations/klaviyo' };
+    const legacyKey = String(rest || '').split('/').filter(Boolean)[0];
+    if (legacy[legacyKey]) {
+      history.replaceState(null, '', location.pathname + location.search + '#/settings/' + legacy[legacyKey]);
+      window.dispatchEvent(new HashChangeEvent('hashchange'));
+      return;
+    }
     curRest = rest || '';
     const parts = String(rest || '').split('/').filter(Boolean);
     const key = ROUTES[parts[0]] ? parts[0] : 'base';
@@ -10867,6 +11623,7 @@
     notifSub = nextNotif;
     notifEditorMode = key === 'notifications' && notifSub && parts[2] === 'edit' ? 'code' : 'preview';
     langSub = (key === 'languages' && sub) ? decodeURIComponent(sub) : null;
+    igSub = key === 'integrations' && sub ? decodeURIComponent(sub) : '';
     ROUTES[key]();
     if (key !== 'subscriptions') wireDirty();
     if (root && root.parentElement) root.parentElement.scrollTop = 0;

@@ -439,13 +439,13 @@
     chain = chain.then(function () {
       if ((id === 'customers' || id === 'abandoned-checkouts') && !window.DATA_ORDERS) return loadScript('orders/js/data.js?v=20261124-ccy-orders1');
     });
-    var moduleV = id === 'settings' ? '20261219-card-route32'
+    var moduleV = id === 'settings' ? '20261220-merge1'
       : id === 'refer' ? '20261117-refer8'
       : id === 'online-store' ? '20261016-hide-pdp'
-      : id === 'bestcheckout' ? '20261208-share3'
-      : id === 'bundles' ? '20261013-pdp1'
-      : id === 'orders' ? '20261124-ccy-orders4'
-      : id === 'abandoned-checkouts' ? '20261022-ac-sent-pair' : V;
+      : id === 'bestcheckout' ? '20261220-icontip1'
+      : id === 'bundles' ? '20261220-icontip1'
+      : id === 'orders' ? '20261220-icontip1'
+      : id === 'abandoned-checkouts' ? '20261220-icontip1' : V;
     chain = chain.then(function () {
       if (id === 'online-store' && !window.POST_PURCHASE_ORDER_MOCK)
         return loadScript('assets/post-purchase-order-mock.js?v=' + moduleV);
@@ -459,7 +459,7 @@
       return loadScript(id + '/js/data.js?v=' + moduleV);
     }).catch(function () {}); // optional
     chain = chain.then(function () {
-      if (id === 'settings' && !window.BestCheckoutBilling) return loadScript('settings/js/billing.js?v=20261117-merge1');
+      if (id === 'settings' && !window.BestCheckoutBilling) return loadScript('settings/js/billing.js?v=20261220-icontip1');
     });
     chain = chain.then(function () { return loadScript(id + '/js/app.js?v=' + moduleV); });    // required
     loaded[id] = chain;
@@ -468,7 +468,7 @@
 
   function loadHomeDependencies() {
     if (homeLoaded) return homeLoaded;
-    var billingData = window.BestCheckoutBilling ? Promise.resolve() : loadScript('settings/js/billing.js?v=20261117-merge1');
+    var billingData = window.BestCheckoutBilling ? Promise.resolve() : loadScript('settings/js/billing.js?v=20261220-icontip1');
     var homeData = window.DATA_HOME ? Promise.resolve() : loadScript('home/js/data.js?v=' + V);
     var orderData = window.DATA_ORDERS ? Promise.resolve() : loadScript('orders/js/data.js?v=20261124-ccy-orders1');
     homeLoaded = Promise.all([billingData, homeData, orderData]).catch(function () {});
@@ -1210,4 +1210,55 @@
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
   else build();
+})();
+
+// Staff invitation: one-time toast after accepting an invitation on the website (Welcome to {store name}).
+(function () {
+  var store = '';
+  try { store = window.sessionStorage.getItem('bc-invite-welcome') || ''; window.sessionStorage.removeItem('bc-invite-welcome'); } catch (e) { return; }
+  if (!store) return;
+  function show() {
+    var t = document.createElement('div');
+    t.setAttribute('role', 'status');
+    t.style.cssText = 'position:fixed;top:16px;left:50%;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;max-width:min(560px,calc(100vw - 48px));padding:9px 16px;background:#fff;color:rgba(0,0,0,.88);border-radius:8px;font-size:14px;line-height:1.45;z-index:300;box-shadow:0 6px 16px rgb(0 0 0 / 8%),0 3px 6px -4px rgb(0 0 0 / 12%),0 9px 28px 8px rgb(0 0 0 / 5%)';
+    t.innerHTML = '<span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:#52c41a;color:#fff;font-size:12px;font-weight:700;flex:none">&#10003;</span><span></span>';
+    t.lastElementChild.textContent = 'Welcome to ' + store;
+    document.body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 2500);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', show);
+  else show();
+})();
+
+// Icon-button tooltip (any element with class icon-tip): a fixed layer on <body>, centred on the button, so table scroll areas can't clip it.
+// The text comes from aria-label, which the i18n layer already translates.
+(function initIconTooltip() {
+  if (window.__iconTipInit) return; window.__iconTipInit = true;
+  const css = document.createElement('style');
+  css.textContent = '.icon-tooltip{position:fixed;z-index:200;white-space:nowrap;background:var(--ink);color:#fff;font-size:12px;font-weight:500;line-height:1;padding:6px 8px;border-radius:6px;box-shadow:var(--float-shadow);pointer-events:none;opacity:0;transition:opacity .12s}.icon-tooltip.on{opacity:1}';
+  document.head.appendChild(css);
+  let tip = null, timer = 0, owner = null;
+  const hide = () => { clearTimeout(timer); owner = null; if (tip) tip.classList.remove('on'); };
+  const show = (btn) => {
+    const text = btn.getAttribute('aria-label'); if (!text) return;
+    if (!tip) { tip = document.createElement('div'); tip.className = 'icon-tooltip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip); }
+    tip.textContent = text;
+    const r = btn.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
+    const left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, document.documentElement.clientWidth - w - 8));
+    const top = r.top - h - 6 < 8 ? r.bottom + 6 : r.top - h - 6;
+    tip.style.left = left + 'px'; tip.style.top = top + 'px';
+    tip.classList.add('on');
+  };
+  const enter = (e) => {
+    const btn = e.target.closest && e.target.closest('.icon-tip');
+    if (!btn || btn === owner) return;
+    hide(); owner = btn; timer = setTimeout(() => { if (owner === btn && btn.isConnected) show(btn); }, 150);
+  };
+  document.addEventListener('mouseover', enter);
+  document.addEventListener('focusin', (e) => { if (e.target.matches && e.target.matches('.icon-tip:focus-visible')) { hide(); owner = e.target; show(e.target); } });
+  document.addEventListener('mouseout', (e) => { if (owner && !(e.relatedTarget && owner.contains(e.relatedTarget)) && owner.contains(e.target)) hide(); });
+  document.addEventListener('focusout', hide);
+  document.addEventListener('mousedown', hide, true);
+  window.addEventListener('scroll', hide, true);
+  window.addEventListener('hashchange', hide);
 })();

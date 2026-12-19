@@ -36,7 +36,7 @@ import { renderActivity } from './pages/activity.js?rev=20260720-standalone-port
 import { renderSettings } from './pages/settings.js?rev=20260720-standalone-portal-v150';
 import { renderEditor, mountEditor } from './pages/editor.js?rev=20260719-preview-session-v92';
 import { renderAbandonedCheckouts, renderOrders } from './pages/orders.js?rev=20260825-abandoned1';
-import { renderConnectShopify, renderForgotPasswordCode, renderInstallEmailPage, renderOauthConsent, renderPasswordResetEmailPage, renderSignIn, renderSignUp, renderSignupVerificationEmailPage } from './pages/auth.js?rev=20261123-acct165';
+import { renderConnectShopify, renderForgotPasswordCode, renderInstallEmailPage, renderOauthConsent, renderPasswordResetEmailPage, renderSignIn, renderSignUp, renderSignupVerificationEmailPage, renderStaffAddedEmailPage, renderStaffInvite, renderStaffInviteEmailPage, staffInviteState } from './pages/auth.js?rev=20261220-staffinvite2';
 import { renderHelpCenter } from './pages/help.js?rev=20261121-acct68';
 import { renderAboutSite, renderLookbookSite, renderMarketingSite } from './pages/website.js?rev=20261121-acct68';
 import {
@@ -737,7 +737,7 @@ function renderShopifyChrome(pageMarkup, route) {
 }
 
 function isPublicRoute(route) {
-  return ['landing', 'lookbook', 'about', 'sign-in', 'sign-up', 'email-preview', 'password-reset-email-preview', 'install-email-preview', 'forgot-password', 'connect-shopify', 'help', 'oauth-consent'].includes(route.segments[0]);
+  return ['landing', 'lookbook', 'about', 'sign-in', 'sign-up', 'email-preview', 'password-reset-email-preview', 'install-email-preview', 'forgot-password', 'connect-shopify', 'help', 'oauth-consent', 'accept-invite', 'staff-invite-email-preview', 'staff-added-email-preview'].includes(route.segments[0]);
 }
 
 function renderPublicRoute(route) {
@@ -746,6 +746,9 @@ function renderPublicRoute(route) {
   if (route.segments[0] === 'email-preview') return renderSignupVerificationEmailPage(route.query.get('email'));
   if (route.segments[0] === 'password-reset-email-preview') return renderPasswordResetEmailPage(route.query.get('email'));
   if (route.segments[0] === 'install-email-preview') return renderInstallEmailPage(route.query.get('shop'));
+  if (route.segments[0] === 'accept-invite') return renderStaffInvite(route.query.get('token'));
+  if (route.segments[0] === 'staff-invite-email-preview') return renderStaffInviteEmailPage(route.query.get('token'));
+  if (route.segments[0] === 'staff-added-email-preview') return renderStaffAddedEmailPage(route.query.get('email'), route.query.get('store'));
   if (route.segments[0] === 'forgot-password') return renderForgotPasswordCode(route.segments[1]);
   if (route.segments[0] === 'connect-shopify') return renderConnectShopify(route, { logoHref: connectLogoHref(), backHref: connectReturnHref(), backLabel: connectBackLabel(), originQuery: connectOriginSuffix(), installLinkExpired: state.ui.installLinkExpired });
   if (route.segments[0] === 'oauth-consent') {
@@ -1607,6 +1610,15 @@ function handleAction(action, element) {
     element.setAttribute('aria-expanded', String(open));
     element.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     element.innerHTML = icon(open ? 'close' : 'menu', 20);
+    return;
+  }
+  if (action === 'toggle-invite-password') {
+    const input = element.parentElement && element.parentElement.querySelector('input');
+    if (input) {
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      element.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    }
     return;
   }
   if (action === 'fill-demo-account') {
@@ -2789,6 +2801,37 @@ function bindFormSubmissions(event) {
       return;
     }
     setRoute('forgot-password/complete');
+    return;
+  }
+  if (form.id === 'portal-staff-invite-form') {
+    event.preventDefault();
+    const data = new FormData(form);
+    const token = String(data.get('inviteToken') || '');
+    const check = staffInviteState(token);
+    if (check.status !== 'valid') { renderShell({ focus: true }); return; }
+    if (!validatePortalForm(form)) return;
+    const password = String(data.get('password') || '');
+    const confirmation = String(data.get('confirmPassword') || '');
+    if (password !== confirmation) {
+      const confirmInput = form.querySelector('[name="confirmPassword"]');
+      const field = confirmInput && confirmInput.closest('[data-portal-field]');
+      const error = field && field.querySelector('[data-field-error]');
+      if (field) field.classList.add('is-invalid');
+      if (confirmInput) { confirmInput.setAttribute('aria-invalid', 'true'); confirmInput.focus(); }
+      if (error) { error.hidden = false; error.textContent = 'Passwords do not match.'; }
+      return;
+    }
+    // Account email always comes from the invitation, never from page input.
+    state.ui.isAuthenticated = true;
+    state.ui.sessionEmail = check.invite.email;
+    state.ui.hasConnectedStore = true;
+    state.ui.connectStatus = '';
+    state.ui.connectShop = '';
+    state.ui.storeNames = [check.invite.store];
+    persistPrototypeSession(state);
+    useEnglishPortalDefault();
+    try { window.sessionStorage.setItem('bc-invite-welcome', check.invite.store); } catch (error) { /* storage unavailable */ }
+    window.location.assign('app/#/home');
     return;
   }
   if (form.id === 'portal-signup-form') {
@@ -4038,7 +4081,7 @@ window.addEventListener('beforeunload', function (event) {
 });
 
 const initialRoute = parseRoute();
-if (!window.location.hash || !['landing', 'lookbook', 'about', 'sign-in', 'sign-up', 'email-preview', 'password-reset-email-preview', 'install-email-preview', 'forgot-password', 'connect-shopify', 'help'].includes(initialRoute.segments[0])) {
+if (!window.location.hash || !['landing', 'lookbook', 'about', 'sign-in', 'sign-up', 'email-preview', 'password-reset-email-preview', 'install-email-preview', 'forgot-password', 'connect-shopify', 'help', 'accept-invite', 'staff-invite-email-preview', 'staff-added-email-preview'].includes(initialRoute.segments[0])) {
   setRoute('landing');
 } else {
   renderShell();

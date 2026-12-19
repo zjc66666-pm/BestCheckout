@@ -691,6 +691,8 @@
           <button class="tree-link" type="button" data-guide="connection-sync">Shopify connection and data sync</button>
           <button class="tree-link" type="button" data-guide="trybe-pixel">Set up Trybe Pixel & Orders API</button>
           <button class="tree-link" type="button" data-guide="currencies">Currencies</button>
+          <button class="tree-link" type="button" data-guide="custom-pixels">Using custom pixels</button>
+          <button class="tree-link" type="button" data-guide="event-reference">Event reference</button>
           <button class="tree-link" type="button" data-guide="email-notifications">Email notifications</button>
           <button class="tree-link" type="button" data-guide="roles">Roles and permissions</button>
           <button class="tree-link" type="button" data-guide="staff">Staff management</button>
@@ -1046,7 +1048,7 @@
           ['Turn a currency on or off','The store default stays on. Its rate and rounding cannot be changed.',['Use the status switch on any other currency.','Search by name, code, or symbol. Filter by turned on, turned off, automatic, or manual.']],
           ['Set the rate and rounding','Select Edit on a currency that is not the store default.',['Automatic uses the rate shown for 1 unit of the store default currency.','Manual sets your own rate. Manual rates do not add a conversion fee.','Round up to the amount you enter, or leave prices unrounded.','Price decimal is 0, 1, or 2. The rounding amount cannot have more decimal places than that.']]
         ],related:['connection-sync','payment-services','first-flow']},
-        'trybe-pixel': {group:'Settings and team',title:'Set up Trybe Pixel & Orders API',action:'Open ad data',href:'../#/settings/advertising-analytics',summary:'Sign up or sign in on the Trybe website, connect Shopify from Integrations, then install the Trybe app in Shopify. After that, return to Trybe, add a Pixel manually for BestCheckout, and paste it in BestCheckout. Optionally paste an Orders API key to also send completed purchases from the server.',sections:[
+        'trybe-pixel': {group:'Settings and team',title:'Set up Trybe Pixel & Orders API',action:'Open ad data',href:'../#/settings/integrations/trybe',summary:'Sign up or sign in on the Trybe website, connect Shopify from Integrations, then install the Trybe app in Shopify. After that, return to Trybe, add a Pixel manually for BestCheckout, and paste it in BestCheckout. Optionally paste an Orders API key to also send completed purchases from the server.',sections:[
           ['Sign in to Trybe and connect Shopify','Complete the Trybe account and store connection before you configure BestCheckout.',['Sign up or sign in on Trybe.','Open Integrations in the left sidebar.','In Store, select Shopify store and connect your Shopify store.','Follow the prompt into Shopify and install the Trybe app.','Entry: <a href="https://jointrybe.com/brand/integrations" target="_blank" rel="noopener">jointrybe.com/brand/integrations</a>','BestCheckout does not replace Trybe signup, sign-in, or the Shopify install.'],[
             {src:'assets/trybe/01-integrations-choose-shopify.png',alt:'Trybe Integrations page with Shopify store option',caption:'Trybe Integrations: choose Shopify store to connect your store'},
             {src:'assets/trybe/02-shopify-connected-add-pixel.png',alt:'Trybe Integrations with Shopify connected and Add pixel',caption:'After Shopify shows Connected, you can continue to add a Pixel'}
@@ -1100,6 +1102,148 @@
           ['4. Confirm Connected in BestCheckout','Return to BestCheckout and wait until the store shows as Connected and data starts syncing.',['Selecting Install in Shopify is not enough by itself.','Connected does not switch live checkout traffic.']]
         ], related:['payment-services','checkout-domain','first-flow']
       };
+
+      /* Shared by the Customer events guides: [id, label, trigger, note, common fields]. */
+      var PIXEL_EVENTS = [
+        ['begin_checkout','Checkout started','The buyer successfully opens checkout.','Once per checkout session. The event does not fire if checkout fails to open.','checkout.currencyCode, value, coupon, checkout_type, checkout.lineItems'],
+        ['checkout_contact_info','Contact information','Contact information is validated and saved.','Typing or failing validation does not count. has_email only indicates whether an email address was provided.','checkout.currencyCode, value, has_email, checkout.lineItems'],
+        ['add_shipping_info','Shipping information','A shipping method is saved successfully.','Entering an address alone does not select a shipping method.','checkout.currencyCode, value, shipping_tier, checkout.lineItems'],
+        ['add_payment_info','Payment information','A payment method is saved successfully.','This does not confirm payment. Use purchase for completed sales.','checkout.currencyCode, value, payment_type, checkout.lineItems'],
+        ['post_purchase_offer_view','Offer displayed','A post-purchase offer is rendered and visible.','Preloading is not a view. The quoted amount is not revenue.','post_purchase_offer_id, post_purchase_offer_type, parent_order_no, value, checkout.lineItems'],
+        ['post_purchase_offer_accept','Offer accepted','The buyer accepts the offer and the request to add the purchase succeeds.','Acceptance does not confirm payment. A failed payment is not a sale.','Offer view fields plus post_purchase_offer_action'],
+        ['post_purchase_offer_decline','Offer declined','The buyer declines and proceeds or completes the offer flow.','Closing a page is not a decline. Do not subtract the offer value from revenue.','Offer view fields plus post_purchase_offer_action'],
+        ['purchase','Purchase completed','Payment succeeds and an order number is available, including post-purchase sales.','Deduplicate each sale by its own event_id. Acceptance is not payment. The amount for an additional purchase excludes the original order total.','event_id, checkout.currencyCode, value, purchase_stage, parent_order_no, checkout.lineItems']
+      ];
+      /* Customer events guides. Mirror the live help pages
+         /help/settings/custom-pixels and /help/settings/event-reference. */
+      guides['custom-pixels'] = {
+        group:'Settings and team', title:'Using custom pixels', action:'Open customer events', href:'../#/settings/integrations/custom-pixels',
+        summary:'Use JavaScript to subscribe to BestCheckout events during checkout and after purchase. Send data to tools not yet supported in Integrations. Under Customer events, choose Add custom pixel.',
+        callout:['This advanced feature requires JavaScript knowledge.','BestCheckout is not responsible for your use of custom pixels. You are responsible for legal compliance, consent, code security, troubleshooting and updates.'],
+        image:false,
+        sections:[
+          ['Add a custom pixel','Go to Settings / Integrations / Customer events and click Add custom pixel.',[
+            'Enter a recognizable name, such as “Affiliate purchase tracking”.',
+            'Paste JavaScript into the code editor without &lt;script&gt; or &lt;noscript&gt; tags. If the provider gives you only a script URL, create a script element in JavaScript to load it.',
+            'Name and Tracking code are required. View event reference opens subscription examples in a new tab.',
+            'Connect pixel is selected by default for new pixels. Saving publishes the code. Clear the checkbox first if you don’t want it to run yet.',
+            'If you already send events to a destination through Integrations (Meta, GA4, GTM or Trybe, for example), do not send them there again with a custom pixel. Purchases could be counted twice.'
+          ]],
+          ['Load the provider’s SDK','A third-party pixel usually has two parts: load and initialize the provider’s SDK, then subscribe to BestCheckout events and pass the data to the SDK. The SDK does not receive events automatically.',[
+            'Replace https://example.com/tracker.js with the URL from the provider’s documentation.'
+          ],null,codeBlock('JavaScript','const script = document.createElement("script");\nscript.setAttribute("src", "https://example.com/tracker.js");\nscript.setAttribute("async", "");\ndocument.head.appendChild(script);')],
+          ['Available events','Use the same syntax for every event: <code>analytics.subscribe("begin_checkout", callback)</code>. Use the BestCheckout ID below, not the provider’s event name. The trigger and callback fields vary by event.',[
+            'Fields, subscription code and sample data for all 8 events: <a href="#guide=event-reference" data-related-guide="event-reference">Event reference</a>.',
+            'Custom pixels can only subscribe to BestCheckout checkout and post-purchase events. Your store theme or apps handle product views and additions to the cart on the storefront.',
+            'event.name is the subscription name. event.id identifies a single occurrence, not an order. event.seq and event.timestamp give its sequence and time. event.type, event.clientId and event.context describe the event and browser.',
+            'The fields below are relative to event.data. Read currency from checkout.currencyCode and items from checkout.lineItems. Each line can include variant.product.id, contentId and finalLinePrice.amount. Fields may be missing or null depending on the step.',
+            'purchase_stage identifies the purchase stage: checkout (initial purchase), upsell (upsell) or downsell (downsell).',
+            'parent_order_no is empty for the initial purchase. For an additional purchase, parent_order_no is the initial order number and event_id is the new order number. Deduplicate retries by event_id at the destination. Count the two orders separately. Accepting an offer is not a purchase.',
+            'During checkout, value is the amount at that step. For offers it is the quoted price, not revenue. For purchases it is the amount paid for that order only, excluding the initial order for additional purchases.'
+          ],null,guideTable(['Event name / ID','When it fires','Commonly used fields'],PIXEL_EVENTS.map(function (e) { return [t(e[1]) + '<br><code>' + e[0] + '</code>', t(e[2]) + ' ' + t(e[3]), '<code>' + e[4] + '</code>']; }))],
+          ['Subscribe to one event','Read the order number, currency and amount after payment succeeds.',[
+            'The subscription determines when the code runs. The callback determines how to process the data.',
+            'Check the fields with console.log before switching to the provider’s SDK method.'
+          ],null,codeBlock('JavaScript','analytics.subscribe("purchase", (event) => {\n  const data = event.data || {};\n  console.log("purchase", {\n    event_id: data.event_id,\n    currency: data.checkout?.currencyCode,\n    value: data.value,\n    purchase_stage: data.purchase_stage,\n    productIds: data.checkout?.lineItems?.map(item => item.variant?.product?.id) ?? []\n  });\n\n  // Map these fields to the provider’s event as documented.\n  // tracker.track("Purchase", { value: data.value, currency: data.checkout?.currencyCode, order_id: data.event_id });\n});')],
+          ['Use one snippet per destination','Create one custom pixel per tool and subscribe only to the events the provider requires. For sales tracking, purchase is usually enough. Don’t subscribe to all eight events by default or create a separate pixel for each event.',[
+            'Multiple pixels for the same tool can load its SDK repeatedly and report a purchase twice. Add another analytics.subscribe call to the same snippet only if the provider also needs events such as checkout started or payment information.',
+            'Initialize the browser SDK once as documented. Loading a script asynchronously does not mean the SDK is ready. Register subscriptions first, then use the provider’s ready callback or queue to send only the required fields.',
+            'Start with purchase only. It includes additional purchases. Distinguish them by purchase_stage.',
+            'Use two pixels only for two different tools, each with its own SDK. For example, an affiliate platform may track purchases and a funnel tool may also track checkout starts.',
+            'Use Integrations for Meta, GA4, GTM and Trybe. Don’t send the same events again through a custom pixel.'
+          ],null,codeBlock('JavaScript','analytics.subscribe("purchase", (event) => {\n  const data = event.data || {};\n  console.log("purchase", {\n    value: data.value,\n    currency: data.checkout?.currencyCode,\n    order_id: data.event_id\n  });\n});\n\n// Add this only if the provider also requires the checkout started event.\n// analytics.subscribe("begin_checkout", (event) => {\n//   console.log("begin_checkout", event.data?.checkout?.currencyCode);\n// });')],
+          ['Saving publishes the pixel','Connect pixel is selected by default for new pixels. Editing keeps the current setting.',[
+            'With the box selected, saving publishes and enables the new version as soon as it passes the syntax check. It replaces the previous version.',
+            'With the box cleared, saving still publishes the new version, but it is disabled. The previous version stops running immediately.',
+            'In the list, Enable checks the syntax and starts the pixel immediately if it passes. Disable stops it immediately without deleting the code. Deleting a pixel requires confirmation.',
+            'Pressing Enter in Name works like Save and respects the Connect pixel setting. Follow the red prompts below any empty required fields.',
+            'The orange warning about missing subscriptions does not prevent saving or enabling. Initialization alone does not trigger event callbacks.',
+            'Green means Enabled and gray means Disabled. Only enabled pixels run.'
+          ]],
+          ['Test delivery in the Console and Network panels','BestCheckout has no separate testing extension. After enabling the pixel, use your browser’s developer tools. Check the Console for code execution and Network for outgoing requests. Complete a test checkout in Chrome or Edge using a test payment. Never use a real customer’s order.',[
+            'all_standard_events is a bulk subscription, not a ninth event. Either uncomment the subscription in the new pixel template or paste the example below, not both. The console logs each event name as it occurs.',
+            '1. Check that the pixel is enabled: go to Settings / Integrations / Customer events and check that the pixel is marked Enabled.',
+            '2. Open the console: press F12 (or Option + Command + I on Mac), open Console, enable Preserve log, start a new BestCheckout session from your store, then filter by a keyword from your logs, such as purchase.',
+            '3. Open the Network panel: select Preserve log, filter by the provider’s domain or reporting URL, and repeat the action that triggers the event. Compare the amount, currency and order number with event.data.',
+            'Network only shows what the browser sent. Verify receipt and attribution in the provider’s event manager or real-time reports.'
+          ],null,codeBlock('JavaScript',"analytics.subscribe('all_standard_events', (event) => {\n  console.log(event.name);\n});") +
+            guideTable(['Your action','Console output if subscribed and logging'],[
+              ['Open checkout successfully','<code>begin_checkout</code>'],['Save contact information','<code>checkout_contact_info</code>'],['Save the shipping method','<code>add_shipping_info</code>'],['Save the payment method','<code>add_payment_info</code>'],['See a post-purchase offer','<code>post_purchase_offer_view</code>'],['Accept or decline an offer','<code>post_purchase_offer_accept</code> / <code>post_purchase_offer_decline</code>'],['Complete payment successfully','<code>purchase</code> with event_id and value']
+            ]) +
+            guideTable(['What you see','What it means','Next step'],[
+              ['Event name and event.data in the console','The callback received the BestCheckout event and ran.','Map fields to the provider’s SDK.'],
+              ['Console error, no request to the provider','The code failed or the SDK did not load.','Fix the error, then check the script URL.'],
+              ['No console errors, request sent','The browser sent the data.','Confirm receipt on the provider’s platform.'],
+              ['Event logged, no request to the provider','The send method was not called or the browser blocked it.','Check the SDK call in the callback and any ad blockers.'],
+              ['No data on the provider’s platform','The request may have been rejected or fields may be invalid.','Check the pixel ID, event name and required parameters against the provider’s documentation.']
+            ])],
+          ['Limitations','Pixels run in the browser.',[
+            'Use only identifiers approved for public use. Never paste private API keys or server tokens. Read data from event.data. Never read or send payment card details from the checkout form.',
+            'Paste JavaScript only. HTML, image pixels and &lt;noscript&gt; are not supported.',
+            'Custom pixels run on checkout and post-purchase pages. They cannot access the DOM of other store pages or modify the checkout form.',
+            'Before loading a third-party SDK, confirm that the provider allows checkout use and meet all privacy and consent requirements.',
+            'Do not send one purchase to the same pixel or container through both Integrations and a custom pixel.',
+            'Saving replaces the current version. Click Cancel to avoid publishing changes.'
+          ]]
+        ], related:['event-reference','trybe-pixel']
+      };
+
+      guides['event-reference'] = (function () {
+        var common = [
+          ['id','string','Event ID, not an order number.','"64b74010-9cbe-40fd-ac3e-8ab88001be51"'],
+          ['seq','number','Event sequence number.','2'],
+          ['timestamp','string','Time of occurrence, shown in ISO 8601.','"2026-12-16T08:00:12.819Z"'],
+          ['type','\'standard\'','Event category.','"standard"'],
+          ['clientId','string | null','Client identifier, if available.','null'],
+          ['context','Context','',''],
+          ['name','string','Event name matching the subscription ID.','"purchase"'],
+          ['data','Object','Event-specific data. Use the same subscription syntax and read properties for the selected event.','']
+        ];
+        var step = ['value','number','Amount at this checkout step, not a confirmed payment.','170'];
+        var offer = [['post_purchase_offer_id','string','Unique offer identifier.','"offer_15"'],['post_purchase_offer_type','string','Post-purchase offer type. See Enumerations.','"upsell"'],['parent_order_no','string','Original order number, empty for the initial purchase.','"BC1001"'],['value','number','Quoted offer value, not a payment.','19']];
+        var action = ['post_purchase_offer_action','string','Buyer decision for this offer. See Enumerations.','"accept"'];
+        var data = {
+          begin_checkout: [step,['coupon','string','Applied discount code, empty when not applied.','""'],['checkout_type','string','Checkout method. See Enumerations.','"standard"']],
+          checkout_contact_info: [step,['has_email','boolean','Whether an email was provided, not the address.','true']],
+          add_shipping_info: [step,['shipping_tier','string','Selected shipping method.','"Standard"']],
+          add_payment_info: [step,['payment_type','string','Payment method code.','"stripe_card"']],
+          post_purchase_offer_view: offer,
+          post_purchase_offer_accept: offer.concat([action]),
+          post_purchase_offer_decline: offer.concat([action]),
+          purchase: [['value','number','Amount paid for this transaction.','170'],['event_id','string','Order number of this sale.','"BC1001"'],['purchase_stage','string','Stage of this sale. See Enumerations.','"checkout"'],['parent_order_no','string','Original order number, empty for the initial purchase.','""']]
+        };
+        function propRows(rows) { return rows.map(function (r) { return ['<code>' + r[0] + '</code>', '<code>' + escHtml(r[1]) + '</code>', t(r[2]), r[3] ? '<code>' + escHtml(r[3]) + '</code>' : '']; }); }
+        function sample(id) {
+          var fields = ['    currencyCode: checkout?.currencyCode'].concat(data[id].filter(function (r) { return r[0] !== 'checkout'; }).map(function (r) { return '    ' + r[0] + ': data.' + r[0]; }));
+          if (/^(begin_checkout|checkout_contact_info|add_shipping_info|add_payment_info|purchase)$/.test(id)) fields.push('    productIds: checkout?.lineItems?.map(item => item.variant?.product?.id) ?? []');
+          return 'analytics.subscribe("' + id + '", (event) => {\n  const data = event.data || {};\n  const checkout = data.checkout;\n  console.log(event.name, {\n' + fields.join(',\n') + '\n  });\n});';
+        }
+        var head = ['Property','Type','Description','Example'];
+        var sections = [
+          ['Overview','Choose an event for its trigger, properties and subscription example. For sales tracking alone, subscribe to purchase.',[],null,
+            guideTable(['Event name / ID','When it fires'], PIXEL_EVENTS.map(function (e) { return [t(e[1]) + '<br><code>' + e[0] + '</code>', t(e[2])]; }))],
+          ['Common properties','Every event has these properties. The fields in each event below are relative to event.data.',[],null, guideTable(head, propRows(common))]
+        ];
+        PIXEL_EVENTS.forEach(function (e) {
+          sections.push([e[1] + ' · ' + e[0], e[2] + ' ' + e[3], ['Illustrative payload. Verify available fields in the SDK callback.','Every event also includes checkout (Checkout). Read currency from checkout.currencyCode and items from checkout.lineItems.','Logs only. No data is sent to third parties.'], null,
+            guideTable(head, propRows(data[e[0]])) + codeBlock('JavaScript', sample(e[0]))]);
+        });
+        sections.push(
+          ['Item object','Read items from event.data.checkout.lineItems. Each line may include a variant and product.',[],null, guideTable(head, propRows([
+            ['id','string | null','Line item ID.','"2001"'],['title','string | null','','"Running shoes"'],['quantity','number','Quantity in this line.','1'],['properties','Property[]','','[]'],['finalLinePrice','MoneyV2','',''],['discountAllocations','DiscountAllocation[]','','[]'],['sellingPlanAllocation','SellingPlanAllocation | null','','null'],['variant','ProductVariant | null','',''],['contentId','string','BestCheckout content identifier.','"101-6"'],['lineComponents','CheckoutLineItemComponent[]','','[]']
+          ]))],
+          ['Enumerations','Possible values of the string fields above.',[],null, guideTable(['Field','Value','Meaning'],[
+            ['<code>checkout_type</code>','<code>standard</code>','Standard checkout'],['','<code>express</code>','Express checkout'],
+            ['<code>purchase_stage</code>','<code>checkout</code>','Initial purchase'],['','<code>upsell</code>','Upsell purchase'],['','<code>downsell</code>','Downsell purchase'],
+            ['<code>post_purchase_offer_type</code>','<code>upsell</code>','Upsell offer'],['','<code>downsell</code>','Downsell offer'],
+            ['<code>post_purchase_offer_action</code>','<code>accept</code>','Accept offer'],['','<code>decline</code>','Decline offer']
+          ].map(function (r) { return [r[0], r[1], t(r[2])]; }))],
+          ['Deduplication','Use one snippet per destination. Deduplicate purchases by event.data.event_id. Using parent_order_no would merge the initial and additional orders.',['Count BC1001 and its additional order BC1002 separately.','Deduplicate retries at the destination.','Avoid sending to an existing destination twice.']]
+        );
+        return {group:'Settings and team', title:'Event reference', action:'Open customer events', href:'../#/settings/integrations/custom-pixels',
+          summary:'Triggers, properties and subscription examples for the 8 BestCheckout events that custom pixels can subscribe to.',
+          image:false, sections:sections, related:['custom-pixels']};
+      })();
 
       if (window.HELP_DYNAMIC) Object.keys(window.HELP_DYNAMIC).forEach(function (key) { guides[key] = window.HELP_DYNAMIC[key]; });
 
@@ -1411,6 +1555,10 @@
         return '<div class="guide-stripe"><div class="guide-stripe-body"><div class="guide-stripe-nav"><i>Home</i><i>Payments</i><div class="guide-stripe-menu"><i>Webhooks</i><i>Events</i><i class="is-hot">API keys</i></div><i class="is-dev is-hot">Developers</i></div>' +
           '<div class="guide-stripe-main"><strong>Developers</strong><div class="guide-stripe-tabs"><b>API keys</b><span>Access policies</span></div><div class="guide-stripe-card"><b>Standard keys</b>' +
           row('Publishable key', 'pk_live_51Ab••••••••••••••••') + row('Secret key', 'sk_live_51Ab••••••••••••••••') + '</div></div></div></div>';
+      }
+      function guideTable(head, rows) {
+        return '<div style="overflow-x:auto"><table class="guide-table"><thead><tr>' + head.map(function (h) { return '<th>' + t(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+          rows.map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + (/[<]/.test(c) ? c : t(c)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
       }
       function codeBlock(label, code) {
         return '<div class="guide-codebox"><div class="guide-codehead"><span>' + escHtml(label) + '</span><button type="button" data-copy-code>' + t('Copy') + '</button></div><pre class="guide-code"><code>' + escHtml(code) + '</code></pre></div>';

@@ -447,7 +447,7 @@
         '<td>' + statusPill(b.status) + '</td>' +
         '<td class="muted">' + esc(b.createdAt) + '</td>' +
         '<td style="text-align:center;white-space:nowrap" data-stop>' +
-          '<button class="back-btn bn-view" data-view="' + b.id + '" title="View" style="width:30px;height:30px;color:var(--ink-muted)">' + I.eye + '</button>' +
+          '<button class="back-btn bn-view icon-tip" data-view="' + b.id + '" aria-label="View bundle" style="width:30px;height:30px;color:var(--ink-muted)">' + I.eye + '</button>' +
         '</td>' +
       '</tr>').join('');
 

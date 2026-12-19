@@ -91,6 +91,87 @@ export function renderPasswordResetEmailPage(email) {
   return '<div class="verification-email-page"><main class="verification-email-wrap"><p class="verification-email-context">Prototype-only · reference for the password reset email. This page is not part of the production password recovery flow.</p><section class="verification-email-inbox" aria-label="Email metadata"><p><span>From</span><b>BestCheckout</b> <small>&lt;no-reply@bestcheckout.com&gt;</small></p><p><span>To</span><b>' + recipient + '</b></p><p><span>Subject</span><b>Reset your BestCheckout password</b></p></section><section class="verification-email-stage"><article class="verification-email-card"><div class="verification-email-bar"></div><header><a class="verification-email-brand" href="#/landing" aria-label="BestCheckout home"><img src="assets/brand-mark.svg?v=20260723transparentmark1" alt="" aria-hidden="true"/><strong>BestCheckout</strong></a></header><main><h1>Reset your password</h1><p class="verification-email-lead">We received a request to reset the password for your BestCheckout account. Enter this code on the password recovery page:</p><section class="verification-email-code" aria-label="Password reset code 731846"><strong>731846</strong><span>This code expires in 10 minutes.</span></section><p class="verification-email-note">Keep this code private. If you didn’t request a password reset, you can safely ignore this email and your password will stay unchanged.</p></main><footer><p>This is an automated message from BestCheckout — please don’t reply.</p><small>© 2026 BestCheckout</small></footer></article></section><a class="verification-email-back" href="#/forgot-password">← Back to password recovery</a></main></div>';
 }
 
+// ---- Staff invitation (BestCheckout：Staff 邀请与账号激活) ----
+// Prototype token: "demo." + base64url(JSON {e: email, s: store, x: expiresAt ms, r: 1 when the email already has an account}).
+// Production looks the invitation up on the server; the email is never read from the URL.
+export function encodeStaffInviteToken(payload) {
+  const json = JSON.stringify(payload || {});
+  const b64 = btoa(unescape(encodeURIComponent(json))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return 'demo.' + b64;
+}
+
+export function decodeStaffInviteToken(token) {
+  const raw = String(token || '');
+  if (raw.indexOf('demo.') !== 0) return null;
+  try {
+    let b64 = raw.slice(5).replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    const data = JSON.parse(decodeURIComponent(escape(atob(b64))));
+    if (!data || !data.e) return null;
+    return { email: String(data.e).trim().toLowerCase(), store: String(data.s || '').trim() || 'a BestCheckout store', expiresAt: Number(data.x) || 0, registered: Boolean(data.r), accepted: Boolean(data.u), canceled: Boolean(data.c) };
+  } catch (error) {
+    return null;
+  }
+}
+
+export function staffInviteState(token) {
+  const invite = decodeStaffInviteToken(token);
+  if (!invite || invite.canceled) return { status: 'invalid', invite: invite };
+  if (invite.accepted) return { status: 'accepted', invite: invite };
+  if (invite.expiresAt < Date.now()) return { status: 'expired', invite: invite };
+  if (invite.registered) return { status: 'registered', invite: invite };
+  return { status: 'valid', invite: invite };
+}
+
+function invitePasswordField(label, name, placeholder, required, tooShort) {
+  return portalField(label, '<div class="portal-password-field"><input required minlength="8" type="password" name="' + name + '" placeholder="' + placeholder + '" autocomplete="new-password" data-validation-required="' + required + '" data-validation-too-short="' + tooShort + '" /><button type="button" data-action="toggle-invite-password" aria-label="Show password">' + icon('eye', 16) + '</button></div>');
+}
+
+export function renderStaffInvite(token) {
+  const result = staffInviteState(token);
+  if (result.status === 'invalid') {
+    return authLayout('Invitation', 'This invitation is no longer valid', 'It may have been canceled or replaced by a newer one. Ask your store admin to send a new invitation.', '');
+  }
+  const invite = result.invite;
+  const email = escapeHtml(invite.email);
+  const store = escapeHtml(invite.store);
+  if (result.status === 'expired') {
+    return authLayout('Invitation', 'This invitation has expired', 'Invitations are valid for 7 days. Ask the ' + store + ' admin to send a new one to ' + email + '.', '');
+  }
+  if (result.status === 'accepted') {
+    return authLayout('Invitation', 'You’ve already accepted this invitation', 'Sign in with ' + email + ' to open ' + store + '.', '<div class="portal-reset-actions"><button type="button" class="portal-submit" data-route="sign-in">Sign in ' + icon('arrow', 16) + '</button></div>');
+  }
+  if (result.status === 'registered') {
+    return authLayout('Invitation', 'You already have a BestCheckout account', 'Sign in with ' + email + ' to join ' + store + '.', '<div class="portal-reset-actions"><button type="button" class="portal-submit" data-route="sign-in">Sign in ' + icon('arrow', 16) + '</button></div>');
+  }
+  const form = '<form class="portal-form" id="portal-staff-invite-form" novalidate>'
+    + '<input type="hidden" name="inviteToken" value="' + escapeHtml(String(token || '')) + '" />'
+    + '<div class="portal-field portal-invite-email-field"><span class="portal-field-label">Email</span><div class="portal-invite-email" data-invite-email>' + email + '</div><small class="portal-field-help">This invitation was sent to ' + email + '. To use a different email, ask your store admin to invite that address.</small></div>'
+    + invitePasswordField('Password', 'password', 'Create a password', 'Create a password.', 'Use at least 8 characters.')
+    + invitePasswordField('Confirm password', 'confirmPassword', 'Re-enter your password', 'Confirm your password.', 'Use at least 8 characters.')
+    + '<button type="submit" class="portal-submit">Accept invitation ' + icon('arrow', 16) + '</button><p class="portal-terms-note">By creating an account, you agree to the Terms and Privacy Policy.</p></form>';
+  return authLayout('Invitation', 'Join ' + store, 'Set a password to finish creating your BestCheckout account.', form);
+}
+
+function staffEmailShell(context, recipient, subject, bodyMarkup) {
+  return '<div class="verification-email-page"><main class="verification-email-wrap"><p class="verification-email-context">' + context + '</p><section class="verification-email-inbox" aria-label="Email metadata"><p><span>From</span><b>BestCheckout</b> <small>&lt;no-reply@bestcheckout.com&gt;</small></p><p><span>To</span><b>' + recipient + '</b></p><p><span>Subject</span><b>' + subject + '</b></p></section><section class="verification-email-stage"><article class="verification-email-card"><div class="verification-email-bar"></div><header><a class="verification-email-brand" href="#/landing" aria-label="BestCheckout home"><img src="assets/brand-mark.svg?v=20260723transparentmark1" alt="" aria-hidden="true"/><strong>BestCheckout</strong></a></header><main>' + bodyMarkup + '</main><footer><p>This is an automated message from BestCheckout — please don’t reply.</p><small>© 2026 BestCheckout</small></footer></article></section></main></div>';
+}
+
+export function renderStaffInviteEmailPage(token) {
+  const invite = decodeStaffInviteToken(token) || { email: 'you@company.com', store: 'a BestCheckout store' };
+  const email = escapeHtml(invite.email);
+  const store = escapeHtml(invite.store);
+  const body = '<h1>Join ' + store + ' on BestCheckout</h1><p class="verification-email-lead">You’ve been invited to help manage ' + store + ' on BestCheckout. Accept the invitation to set a password for <b>' + email + '</b>.</p><div class="connect-form-actions verification-email-install-actions"><a class="portal-submit" href="#/accept-invite?token=' + encodeURIComponent(String(token || '')) + '">Accept invitation ' + icon('arrow', 16) + '</a></div><p class="verification-email-note">This invitation expires in 7 days. If you weren’t expecting it, you can ignore this email.</p>';
+  return staffEmailShell('Prototype-only · invitation email sent when a store admin adds staff whose email has no BestCheckout account.', email, store + ' invited you to BestCheckout', body);
+}
+
+export function renderStaffAddedEmailPage(rawEmail, rawStore) {
+  const email = escapeHtml(String(rawEmail || '').trim() || 'you@company.com');
+  const store = escapeHtml(String(rawStore || '').trim() || 'a BestCheckout store');
+  const body = '<h1>You now have access to ' + store + '</h1><p class="verification-email-lead">Sign in with <b>' + email + '</b> to start working in ' + store + '.</p><div class="connect-form-actions verification-email-install-actions"><a class="portal-submit" href="#/sign-in">Sign in ' + icon('arrow', 16) + '</a></div><p class="verification-email-note">If you weren’t expecting this, contact the store owner.</p>';
+  return staffEmailShell('Prototype-only · email sent when a store admin adds staff whose email already has a BestCheckout account.', email, 'You’ve been added to ' + store + ' on BestCheckout', body);
+}
+
 function shopHandle(value) {
   return String(value || '')
     .trim()

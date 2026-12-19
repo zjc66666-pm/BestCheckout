@@ -8155,6 +8155,8 @@ kbd {
 .portal-reset-sent-icon { display:grid; width:42px; height:42px; place-items:center; color:#3f63e8; border-radius:10px; background:#e6ebff; }
 .portal-reset-sent p { margin:1px 0 0; color:#59677e; font-size:13px; line-height:1.6; }
 .portal-reset-actions { display:grid; gap:15px; margin-top:22px; text-align:center; }
+.portal-invite-email-field { display:grid; gap:7px; }
+.portal-invite-email { padding:11px 13px; border:1px solid #e3e7ef; border-radius:10px; background:#f6f7fa; color:#1f2430; font-size:14px; font-weight:600; word-break:break-all; }
 .portal-reset-actions .portal-inline-button { justify-self:center; }
 
 .connect-flow { min-height:100vh; background:#f7f8fc; }

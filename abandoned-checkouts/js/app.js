@@ -220,7 +220,7 @@
       '<td>' + esc(row.region || '--') + '</td>' +
       '<td>' + recoveryCell(row) + '</td>' +
       '<td style="font-weight:600">' + money(row.total) + '</td>' +
-      '<td style="text-align:center"><button class="back-btn" data-view="' + esc(row.id) + '" title="Detail" style="width:30px;height:30px">' + I.eye + '</button></td>' +
+      '<td style="text-align:center"><button class="back-btn icon-tip" data-view="' + esc(row.id) + '" aria-label="View checkout" style="width:30px;height:30px">' + I.eye + '</button></td>' +
     '</tr>';
   }
 

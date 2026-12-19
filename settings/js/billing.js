@@ -708,7 +708,7 @@
       var body = root.querySelector('#billInvoiceRows');
       fillHtml(body, slice.length
         ? slice.map(function (item) {
-          return '<tr data-invoice-id="' + esc(item.id) + '"><td class="i18n-skip">' + esc(item.number) + '</td><td class="i18n-skip">' + esc(item.month) + '</td><td class="i18n-skip">' + esc(money(item.totalCents)) + '</td><td>' + pill(displayStatus(account, item)) + '</td><td style="text-align:center"><a class="bill-invoice-eye" href="#/settings/billing/invoices/' + esc(item.id) + '" title="View" aria-label="View">' + EYE + '</a></td></tr>';
+          return '<tr data-invoice-id="' + esc(item.id) + '"><td class="i18n-skip">' + esc(item.number) + '</td><td class="i18n-skip">' + esc(item.month) + '</td><td class="i18n-skip">' + esc(money(item.totalCents)) + '</td><td>' + pill(displayStatus(account, item)) + '</td><td style="text-align:center"><a class="bill-invoice-eye icon-tip" href="#/settings/billing/invoices/' + esc(item.id) + '" aria-label="View invoice">' + EYE + '</a></td></tr>';
         }).join('')
         : '<tr><td colspan="5" class="muted" style="text-align:center;padding:40px">No invoices yet.</td></tr>');
       root.querySelector('#billInvoiceTotal').textContent = t('Total ' + total + ' records');

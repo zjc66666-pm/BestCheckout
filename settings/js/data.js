@@ -7287,57 +7287,46 @@ window.DATA_SETTINGS = {
   },
 
   // =========================================================================
-  // ADVERTISING & ANALYTICS (BestCheckout V1)
-  // BestCheckout reuses the separate Meta / GA4 / GTM configuration contracts.
-  // Storefront detection is runtime evidence only; it never becomes a saved
-  // credential until a merchant confirms the corresponding configuration.
+  // INTEGRATIONS — ad and analytics tags (live Ad data item model)
+  // One row per destination ID. Detected rows come from the Shopify storefront
+  // and cannot be deleted. Only one row per channel may hold a server
+  // credential; that row is the Primary used for server Purchase.
+  // Limits: Meta / GA4 / GTM 10 rows each; Trybe 2 rows, 1 of them manual.
   // =========================================================================
   advertisingAnalytics: {
-    meta: {
-      detection: {
-        pixelIds: ['128745690123042'],
-        source: 'Detected on your Shopify storefront',
-      },
-      // Mirrors the independent Meta Pixel + CAPI configuration endpoint.
-      config: {
-        pixelId: '',
-        accessToken: '',
-        enabled: false,
-      },
+    items: {
+      meta: [
+        { id: 1, targetId: '128745690123042', name: 'Lavender Labs Pixel', source: 'detected', credential: '' },
+      ],
+      ga4: [
+        { id: 2, targetId: 'G-4N8P7HJ2', name: 'G-4N8P7HJ2', source: 'detected', credential: '' },
+      ],
+      gtm: [
+        { id: 3, targetId: 'GTM-N8X4P6Q', name: 'GTM-N8X4P6Q', source: 'detected' },
+      ],
+      trybe: [],
     },
-    ga4: {
-      detection: {
-        measurementIds: ['G-4N8P7HJ2'],
-        source: 'Detected on your Shopify storefront',
+    // Custom pixels (Customer events). Saving publishes the code; only enabled
+    // pixels run on checkout and post-purchase pages.
+    customPixels: [
+      {
+        id: 1, name: 'Affiliate purchase tracking', enabled: true,
+        code: 'const script = document.createElement("script");\nscript.setAttribute("src", "https://example.com/tracker.js");\nscript.setAttribute("async", "");\ndocument.head.appendChild(script);\n\nanalytics.subscribe("purchase", (event) => {\n  const data = event.data || {};\n  console.log("purchase", {\n    value: data.value,\n    currency: data.checkout?.currencyCode,\n    order_id: data.event_id\n  });\n});',
       },
-      // Mirrors the independent GA4 configuration endpoint. API secret stays
-      // optional so browser delivery works without GA4 Measurement Protocol.
-      config: {
-        measurementId: 'G-4N8P7HJ2',
-        apiSecret: '',
-        enabled: true,
+      {
+        id: 2, name: 'Checkout funnel analytics', enabled: false,
+        code: 'analytics.subscribe("begin_checkout", (event) => {\n  console.log("begin_checkout", event.data?.checkout?.currencyCode);\n});',
       },
-    },
-    gtm: {
-      detection: {
-        containerIds: ['GTM-N8X4P6Q'],
-        source: 'Detected on your Shopify storefront',
-      },
-      // Mirrors the independent GTM configuration endpoint.
-      config: {
-        containerId: 'GTM-N8X4P6Q',
-        enabled: true,
-      },
-    },
+    ],
     events: [
-      { id: 'begin_checkout', label: 'Checkout started', meta: 'InitiateCheckout', ga4: 'begin_checkout', gtm: 'begin_checkout', delivery: 'Checkout session · once' },
-      { id: 'checkout_contact_info', label: 'Contact information', meta: '—', ga4: 'checkout_contact_info', gtm: 'checkout_contact_info', delivery: 'Browser event' },
-      { id: 'add_shipping_info', label: 'Shipping information', meta: '—', ga4: 'add_shipping_info', gtm: 'add_shipping_info', delivery: 'Browser event' },
-      { id: 'add_payment_info', label: 'Payment information', meta: 'AddPaymentInfo', ga4: 'add_payment_info', gtm: 'add_payment_info', delivery: 'Browser event' },
-      { id: 'post_purchase_offer_view', label: 'Post-purchase offer', meta: 'PostPurchaseOfferView', ga4: 'post_purchase_offer_view', gtm: 'post_purchase_offer_view', delivery: 'Browser event' },
-      { id: 'post_purchase_offer_accept', label: 'Post-purchase offer accepted', meta: 'PostPurchaseOfferAccept', ga4: 'post_purchase_offer_accept', gtm: 'post_purchase_offer_accept', delivery: 'Browser event' },
-      { id: 'post_purchase_offer_decline', label: 'Post-purchase offer declined', meta: 'PostPurchaseOfferDecline', ga4: 'post_purchase_offer_decline', gtm: 'post_purchase_offer_decline', delivery: 'Browser event' },
-      { id: 'purchase', label: 'Completed purchase', meta: 'Purchase', ga4: 'purchase', gtm: 'purchase', delivery: 'Browser + server · once per order' },
+      { id: 'begin_checkout', label: 'Checkout started', meta: 'InitiateCheckout', ga4: 'begin_checkout', gtm: 'begin_checkout', trybe: '—' },
+      { id: 'checkout_contact_info', label: 'Contact information', meta: '—', ga4: 'checkout_contact_info', gtm: 'checkout_contact_info', trybe: '—' },
+      { id: 'add_shipping_info', label: 'Shipping information', meta: '—', ga4: 'add_shipping_info', gtm: 'add_shipping_info', trybe: '—' },
+      { id: 'add_payment_info', label: 'Payment information', meta: 'AddPaymentInfo', ga4: 'add_payment_info', gtm: 'add_payment_info', trybe: '—' },
+      { id: 'post_purchase_offer_view', label: 'Post-purchase offer', meta: 'PostPurchaseOfferView', ga4: 'post_purchase_offer_view', gtm: 'post_purchase_offer_view', trybe: '—' },
+      { id: 'post_purchase_offer_accept', label: 'Post-purchase offer accepted', meta: 'PostPurchaseOfferAccept', ga4: 'post_purchase_offer_accept', gtm: 'post_purchase_offer_accept', trybe: '—' },
+      { id: 'post_purchase_offer_decline', label: 'Post-purchase offer declined', meta: 'PostPurchaseOfferDecline', ga4: 'post_purchase_offer_decline', gtm: 'post_purchase_offer_decline', trybe: '—' },
+      { id: 'purchase', label: 'Completed purchase', meta: 'Purchase', ga4: 'purchase', gtm: 'purchase', trybe: 'Checkout' },
     ],
   },
 
@@ -7361,6 +7350,16 @@ window.DATA_SETTINGS = {
       subscription_cancelled: true,
     },
     deliveries: [],
+  },
+
+  // Aimerce (server-side Purchase from Shopify orders). BestCheckout copies
+  // cart attributes, including Aimerce's aimPK, to every order it writes back
+  // for every store. The store-level switch stops BestCheckout's own Purchase
+  // to Meta and GA4 so Aimerce is the only sender.
+  aimerce: {
+    detected: true,              // Aimerce storefront script found by the storefront scan
+    purchaseByAimerce: false,    // "Purchase sent by Aimerce"
+    lastSession: { order: '#1052', at: Date.parse('2026-12-19T02:42:00Z') }, // last written-back order that carried aimPK
   },
 
   // =========================================================================

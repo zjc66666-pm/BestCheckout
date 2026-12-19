@@ -304,7 +304,7 @@
       '<td style="font-weight:600;color:var(--ink)">' + money(o.total, o.currency || 'USD') + '</td>' +
       '<td>' + shopifySyncCell(o) + '</td>' +
       '<td class="muted">' + esc(o.payment_method) + '</td>' +
-      '<td style="text-align:center"><button class="back-btn" data-view="' + o.order_id + '" title="BestCheckout details" aria-label="BestCheckout details" style="width:30px;height:30px">' + I.eye + '</button></td>' +
+      '<td style="text-align:center"><button class="back-btn icon-tip" data-view="' + o.order_id + '" aria-label="View order" style="width:30px;height:30px">' + I.eye + '</button></td>' +
     '</tr>';
   }
 

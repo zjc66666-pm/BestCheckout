@@ -663,6 +663,32 @@ window.I18N.extend({
   "Update staff successfully": "员工更新成功",
   "Staff request has been rejected": "员工申请已被拒绝",
   "Deleted successfully": "删除成功",
+  "Invited": "已邀请",
+  "Expired": "已过期",
+  "Resend invitation": "重新发送邀请",
+  "View invoice": "查看账单",
+  "View details": "查看详情",
+  "View translations": "查看翻译",
+  "View order": "查看订单",
+  "View checkout": "查看结账",
+  "View subscription": "查看订阅",
+  "View contract": "查看合同",
+  "View bundle": "查看套装",
+  "View purchase flow": "查看购买流程",
+  "Cancel invitation?": "取消邀请？",
+  "Cancel invitation": "取消邀请",
+  "Keep invitation": "保留邀请",
+  "Invitation canceled": "邀请已取消",
+  "Invitation email": "邀请注册邮件",
+  "Added-to-store email": "加入店铺通知邮件",
+  "Invitation page": "邀请注册页",
+  "Invalid link": "失效链接",
+  "Already registered": "已注册账号",
+  "Expired link": "过期链接",
+  "Canceled link": "已取消链接",
+  "Already accepted": "已接受邀请",
+  "Registered elsewhere": "已自行注册",
+  "Prototype only · registered emails: existing staff, sunba@outlook.com (signed up after the invitation expired) and any @lavenderlabs.co address.": "仅原型 · 视为已注册的邮箱：现有员工、sunba@outlook.com（邀请过期后自行注册）及任意 @lavenderlabs.co 邮箱。",
 
   // ===================== DOMAINS =====================
   "Set the secure address buyers see throughout a BestCheckout purchase flow: checkout, Upsell, Downsell, and Thank you pages. Your Shopify storefront domain stays unchanged.": "设置买家在 BestCheckout 购买流程中看到的安全网址：结账、Upsell、Downsell 和 Thank you 页面；不会改变 Shopify 店铺前台域名。",
@@ -1426,4 +1452,12 @@ window.I18N.addRules([
   { re: /^All (\d+) shops · Last used (.+)$/, zh: function (m) { return '全部 ' + m[1] + ' 家店铺 · 上次使用 ' + (m[2] === '2 hours ago' ? '2 小时前' : m[2] === 'Never used' ? '从未使用' : m[2]); } },
   { re: /^A checkout is marked abandoned about (\d+) minutes after an email is left\. The reminder email is sent (\d+) hours? after that\.$/, zh: function (m) { return '买家留下邮箱约 ' + m[1] + ' 分钟后，这笔结账记为弃单。挽回邮件在此后 ' + m[2] + ' 小时发送。'; } },
   { re: /^Hi (.+), you added items to your shopping cart and haven't completed your purchase\. You can complete it now while they're still available\.$/, zh: function (m) { return '你好 ' + m[1] + '，你把商品加进了购物车，但还没有完成购买。这些商品现在仍可结算。'; } }
+]);
+
+window.I18N.addRules([
+  { re: /^Expires (\w{3}) (\d{1,2}), (\d{4})$/, zh: function (m) { var mo = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Jun: 6, Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12 }[m[1]]; return mo ? m[3] + '年' + mo + '月' + m[2] + '日过期' : null; } },
+  { re: /^Staff added\. We sent an email to (.+)\.$/, zh: function (m) { return '员工已添加，已发送邮件至 ' + m[1] + '。'; } },
+  { re: /^Invitation sent to (.+)$/, zh: function (m) { return '邀请已发送至 ' + m[1]; } },
+  { re: /^(.+) already has a BestCheckout account and now has access\.$/, zh: function (m) { return m[1] + ' 已有 BestCheckout 账号，已直接授权'; } },
+  { re: /^(.+) won't be able to use this invitation to join (.+)\.$/, zh: function (m) { return m[1] + ' 将无法再使用此邀请加入 ' + m[2] + '。'; } }
 ]);
