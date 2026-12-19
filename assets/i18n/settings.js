@@ -911,7 +911,7 @@ window.I18N.addRules([
 
   // ---- staff/role filter chips: "<Field>: <keyword>" ----
   { re: /^Role: (.+)$/, zh: function (m) { return '角色：' + m[1]; } },
-  { re: /^Status: (.+)$/, zh: function (m) { return '状态：' + m[1]; } },
+  { re: /^Status: (.+)$/, zh: function (m) { return '状态：' + m[1].split(', ').map(function (v) { return window.I18N ? window.I18N.t(v) : v; }).join('、'); } },
   { re: /^Email: (.+)$/, zh: function (m) { return '邮箱：' + m[1]; } },
   { re: /^Name: (.+)$/, zh: function (m) { return '名称：' + m[1]; } },
   // access code line: "Access code: XXXX"

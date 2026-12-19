@@ -6927,6 +6927,7 @@
   .sp-card .tbl tbody tr:last-child td { border-bottom: 0; }
   .sp-td-fill { max-width: 0; }
   .sp-td-fill .sp-ellip { max-width: 100%; }
+  .sp-th-role { min-width: 120px; }
   .sp-foot { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-top: 1px solid var(--hair); }
   .sp-empty { padding: 56px 0; text-align: center; color: var(--ink-muted); font-size: 13px; }
   .sp-icon-btn { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 7px; border: 0; background: transparent; color: var(--ink-muted); cursor: pointer; }
@@ -7238,6 +7239,8 @@
   function refreshStaff(scope) {
     scope.querySelector('#sp-sbody').innerHTML = staffRowsHtml();
     scope.querySelector('#sp-schips').innerHTML = staffChipsHtml();
+    // Total follows the active filters, not the whole staff list.
+    const total = scope.querySelector('#sp-stotal'); if (total) total.textContent = 'Total ' + staffData.filter(staffMatch).length + ' records';
     wireStaffRows(scope);
     const cq = scope.querySelector('#sp-schips [data-clear-q]'); if (cq) cq.onclick = () => { staffQuery = ''; scope.querySelector('#sp-staff-q').value = ''; refreshStaff(scope); };
     const cs = scope.querySelector('#sp-schips [data-clear-s]'); if (cs) cs.onclick = () => { staffStatuses = []; if (scope.querySelector('#sp-status-menu')) scope.querySelectorAll('#sp-status-menu input').forEach((x) => { x.checked = false; }); refreshStaff(scope); };
@@ -7264,8 +7267,8 @@
             '<div class="sp-dd"><button class="sp-dd-btn" id="sp-status-btn">Status' + SP_CARET + '</button><div class="sp-dd-menu" id="sp-status-menu" hidden></div></div>' +
           '</div>' +
           '<div class="sp-chips" id="sp-schips"></div>' +
-          '<div class="tbl-wrap"><table class="tbl"><thead><tr><th style="width:220px">Email</th><th>Role</th><th style="width:130px">Name</th><th style="width:1%">Status</th><th style="width:124px">Action</th></tr></thead><tbody id="sp-sbody"></tbody></table></div>' +
-          '<div class="sp-foot"><span class="muted">Total ' + staffData.length + ' records</span>' + spPager() + '</div>' +
+          '<div class="tbl-wrap"><table class="tbl"><thead><tr><th style="width:220px">Email</th><th class="sp-th-role">Role</th><th style="width:130px">Name</th><th style="width:1%">Status</th><th style="width:124px">Action</th></tr></thead><tbody id="sp-sbody"></tbody></table></div>' +
+          '<div class="sp-foot"><span class="muted" id="sp-stotal"></span>' + spPager() + '</div>' +
         '</div>' +
       '</div>', false);
     const scope = root;
@@ -7332,7 +7335,7 @@
         if (!roles.length) { setErr(m, 's-role', 'Please select role'); ok = false; }
         if (!ok) return;
         if (isAdd) {
-          // Same toast either way: don't tell the merchant whether the email already has an account.
+          // Same toast either way, for brevity; the row's status (Active / Invited) shows whether the email had an account.
           const registered = staffHasAccount(emailVal);
           staffData.unshift(registered
             ? { email: emailVal, role: roles, name, status: 'Active' }

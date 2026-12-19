@@ -8131,6 +8131,7 @@ kbd {
 .verification-email-inbox p { margin:0; }
 .verification-email-inbox p + p { margin-top:3px; }
 .verification-email-inbox span,.verification-email-inbox small { color:#62708d; }
+.verification-email-inbox span { display:inline-block; min-width:60px; }
 .verification-email-inbox b { color:#242833; font-weight:600; }
 .verification-email-stage { padding:24px 20px; border:1px solid #eaedf1; border-radius:0 0 10px 10px; background:#eef1f5; }
 .verification-email-card { width:100%; max-width:560px; margin:0 auto; overflow:hidden; border-radius:12px; background:#fff; box-shadow:0 4px 16px rgba(16,24,40,.08); }

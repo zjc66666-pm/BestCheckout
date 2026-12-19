@@ -720,7 +720,7 @@
       { re: /^(\d+) \/ page$/, zh: function (m) { return m[1] + ' 条 / 页'; } },
       { re: /^Source: (.+)$/, zh: function (m) { return '来源：' + m[1]; } },
       { re: /^Shown on: (.+)$/, zh: function (m) { return '展示位置：' + m[1]; } },
-      { re: /^Status: (.+)$/, zh: function (m) { return '状态：' + m[1]; } },
+      { re: /^Status: (.+)$/, zh: function (m) { return '状态：' + m[1].split(', ').map(function (v) { return window.I18N ? window.I18N.t(v) : v; }).join('、'); } },
       { re: /^All data synced · (.+)$/, zh: function (m) {
         var when = m[1] === 'just now' ? '刚刚' : (/^(\d+) min ago$/.test(m[1]) ? (m[1].match(/^(\d+)/)[1] + ' 分钟前') : m[1]);
         return '全部数据已同步 · ' + when;
