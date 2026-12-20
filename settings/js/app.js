@@ -4678,7 +4678,7 @@
         body += '<div class="rt-row"><div class="bd"><div class="rt-k">' + T('When ' + a.name + ' can\'t take a new checkout', '当 ' + a.name + ' 接不了新结账时') + '</div><div class="rt-v">' +
           (backups.length
             ? pRouteSummary({ mode: 'priority', members: pRouteMembers(R.default).slice(1) })
-            : '<span class="rt-warn">' + T('No backup. Buyers can\'t pay by card.', '没有备用账户，买家无法用银行卡付款。') + '</span>') +
+            : '<span class="rt-warn">' + T('No backup. New buyers won\'t see card payment.', '没有备用账户，新进入的买家看不到银行卡支付。') + '</span>') +
           '</div></div><button class="set-prim" data-rt-edit="default">' + (backups.length ? T('Edit', '编辑') : T('Add backup', '添加备用账户')) + '</button></div>';
       }
     }
@@ -4724,9 +4724,16 @@
     };
     const venmoOn = pp.connected && (pp.capabilities || {}).venmo === 'enabled';
     const ppExtras = (D.payments.accounts || []).filter(pIsExtraPaypal);
-    const ppExtraNote = ppExtras.length ? '<div class="dnote i18n-skip">' + esc(pL(
-      'Buyers whose cards go to ' + ppExtras.map((x) => x.name).join(' or ') + ' get the PayPal button and Venmo from that account, with its caps and country setting. Everyone else gets them from this account.',
-      '银行卡走 ' + ppExtras.map((x) => x.name).join(' 或 ') + ' 的买家，PayPal 按钮和 Venmo 也来自那个账户，按它的额度和国家设置。其他买家看到的来自这个账户。')) + '</div>' : '';
+    const exNames = ppExtras.map((x) => x.name);
+    // One line per extra PayPal account that is limited by buyer country, like the main account's Countries line.
+    const exRules = ppExtras.filter((x) => pRule(x)).map((x) =>
+      '<div class="imeth-cr i18n-skip"><span class="k">' + esc(x.name) + '</span>' + esc(pRuleText(x, 6)) + '</div>').join('');
+    const ppExtraNote = ppExtras.length ? exRules + '<div class="dnote i18n-skip">' + esc(pp.connected
+      ? pL('Buyers whose cards go to ' + exNames.join(' or ') + ' get the PayPal button and Venmo from that account, with its caps and country setting. Everyone else gets them from this account.',
+        '银行卡走 ' + exNames.join(' 或 ') + ' 的买家，PayPal 按钮和 Venmo 也来自那个账户，按它的额度和国家设置。其他买家看到的来自这个账户。')
+      : pL('Buyers whose cards go to ' + exNames.join(' or ') + ' get the PayPal button and Venmo from that account. Connect a PayPal account here to show them to everyone else.',
+        '银行卡走 ' + exNames.join(' 或 ') + ' 的买家，PayPal 按钮和 Venmo 来自那个账户。在这里连接 PayPal 账户后，其他买家也能看到。')) +
+      (exRules ? esc(pL(' Where that account\'s country setting hides its button, those buyers see no PayPal button at all.', '在那个账户的国家设置隐藏按钮的地方，这些买家完全看不到 PayPal 按钮。')) : '') + '</div>' : '';
     const venmoNote = pp.connected
       ? (venmoOn
         ? '<div class="dnote">Venmo is included with this PayPal account and appears for buyers in the United States. It is not a separate connection.</div>'
@@ -4937,6 +4944,12 @@
     if (a && r.pick.mode === 'percent' && r.pick.others && r.pick.others.length) {
       add('Split by percentage. This preview shows the largest share, ' + r.pick.share + '%. The rest goes to ' + r.pick.others.map((o) => o.a.name + ' ' + o.share + '%').join(', ') + '.',
         '按比例分配。预览展示最大份额 ' + r.pick.share + '%，其余分给 ' + r.pick.others.map((o) => o.a.name + ' ' + o.share + '%').join('、') + '。');
+      // The PayPal button follows the account in the buyer's share, so a split with an extra PayPal account shows two sources.
+      const exIn = [a].concat(r.pick.others.map((o) => o.a)).filter(pIsExtraPaypal).map((x) => x.name);
+      if (exIn.length) {
+        add('Buyers in the ' + exIn.join(' or ') + ' share get the PayPal button and Venmo from that account; buyers in the other shares ' + (D.payments.paypal.connected ? 'get them from your main PayPal account.' : 'don\'t see them.'),
+          '分到 ' + exIn.join(' 或 ') + ' 的买家，PayPal 按钮和 Venmo 来自那个账户；分到其他账户的买家' + (D.payments.paypal.connected ? '看到的来自主 PayPal 账户。' : '看不到它们。'));
+      }
     }
     if (!a) add('No card account can take a new checkout here, so card payment isn\'t shown.', '没有银行卡账户能接新结账，这里不展示银行卡。');
     if (a) {
@@ -5015,7 +5028,14 @@
     if (pRouteMode(R.default) === 'percent') { pOpenRoute('default'); return; }
     const cur = pPrimary(); const p = pAcct(id);
     if (!p) return;
-    const impact = PAY_SWITCH_IMPACT[p.key] ? '<div class="dnote" style="margin-top:10px">' + PAY_SWITCH_IMPACT[p.key] + '</div>' : '';
+    // PayPal names the account and, for an extra PayPal account, says the PayPal button and Venmo move with the cards.
+    const ppImpact = p.key !== 'paypal_cards' ? '' : pL(
+      'Cards will move to ' + p.name + '.' + (pIsExtraPaypal(p) ? ' Buyers whose cards go to it also get the PayPal button and Venmo from ' + p.name + ', not from your main PayPal account.' : '') +
+        ' Apple Pay and Google Pay will appear only after the PayPal account, checkout domain, and buyer environment are eligible. Google Pay is hidden automatically when the checkout includes a subscription product.',
+      '银行卡将切换至 ' + p.name + '。' + (pIsExtraPaypal(p) ? '银行卡走它的买家，PayPal 按钮和 Venmo 也改由 ' + p.name + ' 提供，不再来自主 PayPal 账户。' : '') +
+        'Apple Pay 和 Google Pay 仅在 PayPal 账户、Checkout 域名和买家环境均符合资格后展示。结账含订阅商品时，Google Pay 会自动隐藏。');
+    const impact = ppImpact ? '<div class="dnote i18n-skip" style="margin-top:10px">' + esc(ppImpact) + '</div>'
+      : (PAY_SWITCH_IMPACT[p.key] ? '<div class="dnote" style="margin-top:10px">' + PAY_SWITCH_IMPACT[p.key] + '</div>' : '');
     const backupNote = cur && pCardAccts().length > 1
       ? '<div class="i18n-skip" style="font-size:12.5px;margin-top:10px;color:var(--ink-body)">' + esc(pL(cur.name + ' becomes the first backup. Country overrides are not affected.', cur.name + ' 变为第一个备用账户。国家例外不受影响。')) + '</div>'
       : '';
@@ -5273,7 +5293,15 @@
     let body = '';
     if (spec.desc) body += '<div class="muted" style="font-size:13px;margin-bottom:12px;line-height:1.5">' + esc(spec.desc) + '</div>';
     if (isCard) {
-      const defName = account ? account.name : (nth ? instName + ' ' + (nth + 1) : instName);
+      // A new account takes the next number no account uses yet (PayPal 3 when PayPal 2 is the only PayPal left).
+      // "PayPal" alone is kept for the main PayPal account, so an extra one starts at 2.
+      let defName = account ? account.name : instName;
+      if (!account && (nth || ppExtra)) {
+        const taken = pCardAccts().map((x) => x.name.toLowerCase());
+        let n = Math.max(nth + 1, 2);
+        while (taken.indexOf((instName + ' ' + n).toLowerCase()) >= 0) n++;
+        defName = instName + ' ' + n;
+      }
       body += '<div class="i18n-skip" style="margin-bottom:4px"><div style="font-size:13px;font-weight:600;color:var(--ink);margin-bottom:6px">' + esc(pL('Account name', '账户名称')) + ' <span style="color:var(--err)">*</span></div>' +
         '<input class="input" data-acct-name value="' + esc(defName) + '" placeholder="' + esc(pL('Please enter an account name', '请输入账户名称')) + '">' +
         '<div class="muted" style="font-size:12px;line-height:1.5;margin-top:4px">' + esc(pL('Shown in Payments and card routing. Buyers do not see it.', '只在支付服务和银行卡分配里显示，买家看不到。')) + '</div>' +
@@ -5327,8 +5355,8 @@
         amazonpay: ['Applies to Buy Now and Amazon Pay under the card option. Amazon Pay from the card account (Stripe) is hidden in the same countries.',
           '作用于 Buy Now 和卡选项下方的 Amazon Pay。银行卡账户（Stripe）的 Amazon Pay 在这些国家同样隐藏。'],
       };
-      if (ppExtra) RULE_NOTE.paypal_cards = ['Applies to this account\'s PayPal button and Venmo. They show only to buyers whose cards go to this account; other buyers get them from your main PayPal account.',
-        '作用于这个账户的 PayPal 按钮和 Venmo。它们只对银行卡走这个账户的买家展示；其他买家看到的来自主 PayPal 账户。'];
+      if (ppExtra) RULE_NOTE.paypal_cards = ['Applies to this account\'s PayPal button and Venmo. They show only to buyers whose cards go to this account; other buyers get them from your main PayPal account. Where this setting hides them, those buyers see no PayPal button at all: a checkout page loads one PayPal account, so the main one doesn\'t fill in. Cards still follow card routing.',
+        '作用于这个账户的 PayPal 按钮和 Venmo。它们只对银行卡走这个账户的买家展示；其他买家看到的来自主 PayPal 账户。被这里隐藏时，这些买家完全看不到 PayPal 按钮：一个结账页只加载一个 PayPal 账户，主账户不会补上。银行卡仍按银行卡分配走。'];
       const note = RULE_NOTE[key] || ['Buyers outside these settings don\'t see ' + name + ' at checkout.', '不符合这里设置的买家，结账时看不到 ' + name + '。'];
       body += pRuleField(pL(note[0], note[1]));
     }
@@ -5390,8 +5418,12 @@
           const inp = m.querySelector('[data-acct-name]');
           const err = m.querySelector('[data-perr="acctname"]');
           acctName = ((inp && inp.value) || '').trim();
-          const dup = (D.payments.accounts || []).some((x) => x !== account && x.name.toLowerCase() === acctName.toLowerCase());
-          const msg = !acctName ? pL('Enter an account name', '请填写账户名称') : (dup ? pL('Another account already uses this name.', '已有账户使用这个名称。') : '');
+          // Names are unique across every card account, the main PayPal account included.
+          const dup = pCardAccts().some((x) => x.id !== (account && account.id) && x.name.toLowerCase() === acctName.toLowerCase());
+          const reserved = ppExtra && acctName.toLowerCase() === 'paypal';
+          const msg = !acctName ? pL('Enter an account name', '请填写账户名称')
+            : reserved ? pL('"PayPal" is kept for your main PayPal account. Use another name.', '“PayPal”留给主 PayPal 账户，请换一个名称。')
+            : (dup ? pL('Another account already uses this name.', '已有账户使用这个名称。') : '');
           if (msg) { okAll = false; if (err) err.textContent = msg; if (inp) inp.style.borderColor = 'var(--err)'; firstBad = inp; }
         }
         spec.fields.concat(spec.afterFile || []).forEach((f) => {
@@ -5501,7 +5533,21 @@
     R.overrides.forEach((o) => { if (lonely.indexOf(o) < 0 && o.members.some((m) => m.accountId === acct.id)) uses.push(pL('Country override · ', '国家例外 · ') + pCountriesText(o.countries, 3)); });
     const qr = acct.key === 'tazapay' && pQrAccount() && pQrAccount().id === acct.id && (acct.qrMethods || []).length;
     let body = '<div class="i18n-skip" style="font-size:14px;font-weight:600;color:var(--ink)">' + esc(acct.name) + '</div>';
-    if (isPaypal) body += '<div class="dnote i18n-skip">' + esc(pL('PayPal Wallet and Venmo stop showing at checkout.', 'PayPal 钱包和 Venmo 将不再在结账页展示。')) + '</div>';
+    // Extra PayPal accounts keep their own PayPal button and Venmo, so say who still sees them.
+    const ppExtras = (D.payments.accounts || []).filter((x) => pIsExtraPaypal(x) && x.id !== acct.id);
+    const exNames = ppExtras.map((x) => x.name);
+    if (isPaypal) {
+      body += '<div class="dnote i18n-skip">' + esc(ppExtras.length
+        ? pL('The PayPal button and Venmo stop showing for buyers whose cards don\'t go to ' + exNames.join(' or ') + '. Buyers whose cards go to ' + exNames.join(' or ') + ' still see them, from that account.',
+          '银行卡不走 ' + exNames.join(' 或 ') + ' 的买家将看不到 PayPal 按钮和 Venmo；银行卡走 ' + exNames.join(' 或 ') + ' 的买家仍能看到，来自那个账户。')
+        : pL('PayPal Wallet and Venmo stop showing at checkout.', 'PayPal 钱包和 Venmo 将不再在结账页展示。')) + '</div>';
+    }
+    if (pIsExtraPaypal(acct)) {
+      body += '<div class="dnote i18n-skip">' + esc(D.payments.paypal.connected
+        ? pL('Its PayPal button and Venmo stop showing. Buyers whose cards went to ' + acct.name + ' get them from your main PayPal account instead.',
+          '它的 PayPal 按钮和 Venmo 不再展示。银行卡原本走 ' + acct.name + ' 的买家，改为看到主 PayPal 账户的。')
+        : pL('Its PayPal button and Venmo stop showing at checkout.', '它的 PayPal 按钮和 Venmo 将不再在结账页展示。')) + '</div>';
+    }
     if (uses.length) body += '<div class="dnote i18n-skip">' + esc(pL('Used in card routing: ', '在银行卡分配中用于：') + uses.join(pL('; ', '；')) + pL('. Buyers there move to the next account.', '。这些买家改走下一个账户。')) + '</div>';
     if (lonely.length) {
       body += '<div class="dnote i18n-skip" style="background:#fffaeb;border-color:#fedf89;color:#93370d">' + esc(lastOne
