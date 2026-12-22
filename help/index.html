@@ -39,6 +39,98 @@
     .breadcrumbs{font-size:13px}
     .breadcrumbs .breadcrumb-label{color:#728096}
     .breadcrumbs .breadcrumb-separator{color:#a4afbf}
+    .breadcrumbs a.breadcrumb-label{color:#728096;text-decoration:none}.breadcrumbs a.breadcrumb-label:hover{color:var(--brand);text-decoration:underline}
+    .guide-section,.guide-md h3[id]{scroll-margin-top:88px}
+    /* Small captions that split a long list in the guide tree (Customer events: Standard events, Reference). */
+    .tree-caption{display:block;padding:9px 10px 3px;color:#8a97a8;font-size:11px;font-weight:600;letter-spacing:.02em}
+    /* Yellow warning callout, as on the live custom pixels article. */
+    .guide-callout.is-warning{border-color:#f3d2a4;background:#fff8ee;color:#7a4b09}
+    .guide-callout.is-warning i{background:#fde3bd;color:#a35a00}
+    .guide-intro{margin:0 0 8px;color:#4a5a70;font-size:15px;line-height:1.65}
+    .guide-md h3{margin:22px 0 8px;color:var(--ink);font-size:16px}
+    /* Event reference pages (port of the live EventReferencePage). */
+    .help-layout.is-reference .help-main{grid-column:2/-1}
+    .help-layout.is-reference .article-toc{display:none}
+    .evref{--line:#dfe5ee;--blue:#075fce;--wash:#edf5ff;--sub:#53647b;overflow-wrap:anywhere;color:#172338;font-size:14px}
+    .evref button,.evref select{font:inherit;color:inherit}
+    .evref button{cursor:pointer;background:none;border:0;border-radius:6px;padding:5px 9px}
+    .evref button:hover{background:var(--wash)}
+    .evref select{width:100%;padding:8px 40px 8px 10px;border:1px solid #ccd5e1;border-radius:7px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 3.5l5 5 5-5' fill='none' stroke='%2353647b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 12px center/12px no-repeat;appearance:none;cursor:pointer}
+    .evref summary{cursor:pointer;font-weight:600}
+    .evref h1,.evref h2,.evref h3,.evref p{margin:0 0 12px}
+    .evref h1{font-size:clamp(24px,2.1vw,32px);line-height:1.25;letter-spacing:-.6px}
+    .evref h2{margin-top:28px;font-size:18px}
+    .evref h3{font-size:15px}
+    .evref p,.evref small{color:var(--sub)}
+    .evref small{font-size:12px}
+    .evref code{color:#075a92;font:13px/1.6 ui-monospace,Menlo,monospace}
+    .evref-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+    .evref-card{position:relative;padding:17px 18px;border:1px solid var(--line);border-radius:10px;color:inherit;text-decoration:none;transition:background .15s,border-color .15s}
+    .evref-card:hover{background:#f6faff;border-color:#86b7ef}
+    .evref-card:after{content:"→";position:absolute;top:16px;right:15px;color:var(--blue)}
+    .evref-card b{display:block;margin-right:18px;font-size:15px}
+    .evref-card code{display:block;margin:4px 0 10px;font-size:12px}
+    .evref-card p{margin:0;font-size:13px}
+    .evref-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:clamp(24px,3vw,48px)}
+    .evref-columns>*{min-width:0}
+    /* Narrow screens only: the code examples move below the properties, so offer a jump to them. */
+    .evref-tools{display:none;margin:0 -8px 16px}
+    .evref-tools button{color:var(--blue);font-size:13px}
+    .evref-note{padding:12px 15px;border-radius:7px;background:var(--wash);color:#224675 !important}
+    .evref-prop{padding:12px 2px;border-top:1px solid var(--line)}
+    .evref-prop p{margin:4px 0 0}
+    .evref-prop code{font-weight:600}
+    .evref-prop small{margin-left:8px;font-weight:400}
+    .evref-children{margin:10px 0 0 5px;padding-left:16px;border-left:1px solid var(--line)}
+    .evref-sample{display:block;margin-top:5px;color:#556782;font:12px/1.6 ui-monospace,monospace}
+    .evref-examples{position:sticky;top:20px;scroll-margin-top:80px}
+    .evref-examples h2{margin-top:0}
+    .evref-editor{margin:12px 0;border-radius:9px;background:#172939;color:#e9f3ff;overflow:hidden}
+    .evref-tabs{display:flex;align-items:center;gap:4px;padding:4px 6px 0;border-bottom:1px solid #415366}
+    .evref-tabs button{padding:9px 8px;border-bottom:2px solid transparent;border-radius:0;font-size:12px}
+    .evref-tabs button:hover{background:#253d51}
+    .evref-tabs button:last-child{margin-left:auto}
+    .evref-tabs [aria-pressed="true"]{color:#94dbff;border-color:#80ceff}
+    .evref pre{min-height:130px;max-height:calc(100vh - 220px);margin:0;padding:15px 16px 20px 0;overflow:auto;tab-size:2;font:12.5px/1.8 ui-monospace,Menlo,monospace}
+    .evref pre i{display:inline-block;width:40px;padding-right:12px;color:#93aabe;font-style:normal;text-align:right;user-select:none}
+    .evref pre em{color:#ffcb94;font-style:normal}
+    .evref pre b{color:#89e6d5;font-weight:400}
+    .evref-notice:not(:empty){position:fixed;bottom:25px;left:50%;z-index:8;padding:9px 18px;border-radius:8px;background:#172338;color:#fff;transform:translate(-50%)}
+    @media(max-width:1160px){.evref-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:980px){.evref-columns{grid-template-columns:minmax(0,1fr);gap:20px}.evref-examples{position:static}.evref-tools{display:flex}.evref pre{max-height:60vh}}
+    @media(max-width:600px){.evref-cards{grid-template-columns:1fr}.evref-children{margin-left:2px;padding-left:8px}}
+    /* Customer events previews inside Using custom pixels (port of the live guide-preview images). */
+    .cpx-figure{container:custom-pixel-preview/inline-size}
+    .cpx-frame{--preview-ink:#242833;--preview-muted:#556580;--preview-line:#dce3ef;--preview-blue:#0066e6;--preview-surface:#fff;background:#f3f6fa;color:var(--preview-ink);font:400 13px/1.5 Inter,system-ui,sans-serif;display:block}
+    .cpx-panel{width:100%;min-width:0;border:1px solid var(--preview-line);border-radius:12px;background:var(--preview-surface);box-shadow:0 8px 24px #1e305212}
+    .cpx-card-header{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:14px;border-bottom:1px solid var(--preview-line)}
+    .cpx-heading{flex:185px;min-width:0}.cpx-heading strong{font-size:15px}
+    .cpx-code-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:8px;background:#edf3f6}
+    .cpx-hint{color:var(--preview-muted)}
+    .cpx-link{color:var(--preview-blue);font-weight:600}
+    .cpx-button{display:inline-flex;align-items:center;justify-content:center;min-height:30px;padding:3px 10px;border:1px solid #cfd8e8;border-radius:7px;background:var(--preview-surface)}
+    .cpx-table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:start}
+    .cpx-table th,.cpx-table td{padding:9px 12px;text-align:start}
+    .cpx-table th{font-weight:600}.cpx-table th:nth-child(2){width:28%}.cpx-table th:last-child{width:176px}
+    .cpx-table td{border-top:1px solid var(--preview-line)}
+    .cpx-status{display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border-radius:20px;background:#eff1f5;color:#526485;font-size:12px;font-weight:650;white-space:nowrap}
+    .cpx-status:before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:currentColor}
+    .cpx-status.is-enabled{background:#e5f6ec;color:#11703f}
+    .cpx-actions,.cpx-dialog-header,.cpx-code-header,.cpx-footer,.cpx-connect{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+    .cpx-actions{flex-wrap:nowrap;color:var(--preview-muted);white-space:nowrap}
+    .cpx-actions .cpx-button{min-width:76px;color:var(--preview-ink)}
+    .cpx-dialog{display:grid;gap:16px;max-width:660px;padding:clamp(12px,3%,18px)}
+    .cpx-dialog-header,.cpx-code-header{justify-content:space-between}
+    .cpx-dialog-header{font-size:15px}
+    .cpx-required:after{content:"*";margin-inline-start:3px;color:#bd3038}
+    .cpx-input{height:34px;margin-block:3px 4px;border:1px solid var(--preview-blue);border-radius:7px}
+    .cpx-warning{display:flex;align-items:baseline;gap:8px;margin-block:8px;padding:9px 10px;border:1px solid #f3d2a4;border-radius:7px;background:#fff8ee;color:#7a4b09}
+    .cpx-code{min-height:265px;margin:0;padding:10px 12px;border:1px solid var(--preview-line);border-radius:7px;background:var(--preview-surface);color:var(--preview-muted);white-space:pre-wrap;overflow-wrap:anywhere;font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+    .cpx-code code{padding:0;background:none;color:inherit;font:inherit}
+    .cpx-connect{margin-inline-end:auto}
+    .cpx-check,.cpx-primary{border-color:var(--preview-blue);background:var(--preview-blue);color:var(--preview-surface)}
+    .cpx-check{display:grid;place-items:center;width:15px;height:15px;border-radius:3px;font-size:11px}
+    @container custom-pixel-preview (width<=590px){.cpx-frame{padding:16px 10px}.cpx-card-header{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;padding:12px}.cpx-card-header>.cpx-button{grid-column:2;justify-self:start}.cpx-table,.cpx-table tbody{display:block}.cpx-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.cpx-table tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:12px}.cpx-table tbody tr+tr{border-top:1px solid var(--preview-line)}.cpx-table td{padding:0;border:0}.cpx-table td:first-child{grid-column:1/-1;font-weight:600}.cpx-actions{gap:6px}.cpx-actions .cpx-button{min-width:0}.cpx-button{padding:5px 8px}.cpx-dialog{padding:12px}.cpx-code{padding:9px;font-size:12px}}
     .article-kicker{font-size:12.5px}
     .article-summary{font-size:17px;line-height:1.6}
     .article-meta{font-size:13px}
@@ -61,7 +153,7 @@
     .guide-codehead{display:flex;align-items:center;justify-content:space-between;padding:6px 10px 6px 16px;border-radius:8px 8px 0 0;background:#1b2538;color:#a9b6cc;font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
     .guide-codehead button{height:24px;padding:0 9px;border:1px solid #3a4763;border-radius:6px;background:transparent;color:#e8eef7;font:600 11.5px/1 inherit;cursor:pointer}
     .guide-codehead button.is-done{border-color:#2f9e6a;color:#7ee2ad}
-    .guide-table{width:100%;margin:14px 0;border-collapse:collapse;font-size:13.5px;line-height:1.5}
+    .guide-table{width:100%;margin:14px 0;border-collapse:collapse;font-size:13.5px;line-height:1.5}.guide-table-wrap{margin:14px 0;overflow-x:auto}.guide-table-wrap .guide-table{margin:0}
     .guide-table th,.guide-table td{padding:8px 10px;border:1px solid #e3e9f1;text-align:left;vertical-align:top}
     .guide-table th{background:#f6f8fb}
     .guide-section h3{margin:0 0 10px;font-size:18px;line-height:1.35}
@@ -686,16 +778,37 @@
         </div>
       </section>
       <section class="tree-group" data-tree-group>
-        <button class="tree-toggle" type="button" data-tree-toggle aria-expanded="false"><svg class="tree-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Settings and team</button>
+        <button class="tree-toggle" type="button" data-tree-toggle aria-expanded="false"><svg class="tree-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Settings</button>
         <div class="tree-children" hidden>
           <button class="tree-link" type="button" data-guide="connection-sync">Shopify connection and data sync</button>
           <button class="tree-link" type="button" data-guide="trybe-pixel">Set up Trybe Pixel & Orders API</button>
           <button class="tree-link" type="button" data-guide="currencies">Currencies</button>
-          <button class="tree-link" type="button" data-guide="custom-pixels">Using custom pixels</button>
-          <button class="tree-link" type="button" data-guide="event-reference">Event reference</button>
+          <button class="tree-link" type="button" data-guide="languages">Languages</button>
           <button class="tree-link" type="button" data-guide="email-notifications">Email notifications</button>
           <button class="tree-link" type="button" data-guide="roles">Roles and permissions</button>
           <button class="tree-link" type="button" data-guide="staff">Staff management</button>
+        </div>
+      </section>
+      <!-- Customer events: its own top-level group, translated with the live Customer events wording (HELP_*_PIXELS). -->
+      <section class="tree-group" data-tree-group data-i18n-scope="pixels">
+        <button class="tree-toggle" type="button" data-tree-toggle aria-expanded="false"><svg class="tree-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Customer events</button>
+        <div class="tree-children" hidden>
+          <button class="tree-link" type="button" data-guide="custom-pixels">Using custom pixels</button>
+          <button class="tree-link" type="button" data-guide="event-reference">Event reference</button>
+          <span class="tree-caption">Standard events</span>
+          <button class="tree-link" type="button" data-guide="event-ref-begin_checkout">Checkout started</button>
+          <button class="tree-link" type="button" data-guide="event-ref-checkout_contact_info">Contact information</button>
+          <button class="tree-link" type="button" data-guide="event-ref-add_shipping_info">Shipping information</button>
+          <button class="tree-link" type="button" data-guide="event-ref-add_payment_info">Payment information</button>
+          <button class="tree-link" type="button" data-guide="event-ref-post_purchase_offer_view">Offer displayed</button>
+          <button class="tree-link" type="button" data-guide="event-ref-post_purchase_offer_accept">Offer accepted</button>
+          <button class="tree-link" type="button" data-guide="event-ref-post_purchase_offer_decline">Offer declined</button>
+          <button class="tree-link" type="button" data-guide="event-ref-purchase">Purchase completed</button>
+          <span class="tree-caption">Reference</span>
+          <button class="tree-link" type="button" data-guide="event-ref-common">Common properties</button>
+          <button class="tree-link" type="button" data-guide="event-ref-items">Item object</button>
+          <button class="tree-link" type="button" data-guide="event-ref-enums">Enumerations</button>
+          <button class="tree-link" type="button" data-guide="event-ref-dedup">Deduplication</button>
         </div>
       </section>
       <section class="tree-group" data-tree-group>
@@ -720,11 +833,12 @@
   </div>
   <footer class="help-footer"><span>BestCheckout Help Center</span> &nbsp;·&nbsp; <a href="../?rev=20260824webpnav1#/landing">BestCheckout website</a> &nbsp;·&nbsp; <a href="../app/#/home">Merchant account</a></footer>
 
-  <script src="zh.js?v=20261218-mcp1"></script>
-  <script src="nl.js?v=20261218-mcp1"></script>
-  <script src="fr.js?v=20261218-mcp1"></script>
-  <script src="vi.js?v=20261218-mcp1"></script>
+  <script src="zh.js?v=20261222-lang1"></script>
+  <script src="nl.js?v=20261222-lang1"></script>
+  <script src="fr.js?v=20261222-lang1"></script>
+  <script src="vi.js?v=20261222-lang1"></script>
   <script src="dynamic-guides.js?v=20261218-mcp1"></script>
+  <script src="event-reference.js?v=20261222-evref2"></script>
   <script>
     (function () {
       'use strict';
@@ -742,8 +856,16 @@
         else if (helpLocale === 'zh' || helpLocale === 'en') locale = helpLocale;
       } catch (error) {}
       var PACK = PACKS[locale] || null;
+      /* Guides copied from the live help center keep the live translations in their own pack, so a
+         shared English key (Overview, Name, Save…) cannot pick up another guide's wording. */
+      var SCOPE_PACKS = {
+        pixels: { zh: window.HELP_ZH_PIXELS, nl: window.HELP_NL_PIXELS, fr: window.HELP_FR_PIXELS, vi: window.HELP_VI_PIXELS }[locale] || null
+      };
+      var scopePack = null;
       function t(value) {
-        if (!PACK || typeof value !== 'string') return value;
+        if (typeof value !== 'string') return value;
+        if (scopePack && Object.prototype.hasOwnProperty.call(scopePack, value)) return scopePack[value];
+        if (!PACK) return value;
         return Object.prototype.hasOwnProperty.call(PACK, value) ? PACK[value] : value;
       }
       document.documentElement.lang = HTML_LANG[locale] || 'en';
@@ -1042,13 +1164,21 @@
         'abandoned-checkouts': {group:'Orders and Shopify sync',title:'Abandoned checkouts',action:'Open abandoned checkouts',href:'../#/abandoned-checkouts',summary:'Abandoned checkouts are unpaid Hosted Checkout orders that already have an email or phone number. They are not written to Shopify until the buyer pays.',sections:[['What appears here','A checkout becomes abandoned only after the buyer leaves an email or phone number, then stays unpaid for the idle delay.',['Checkouts with no contact never appear here.','Phone-only checkouts can be recovered with a link, but cannot receive a reminder.','Shopify native abandoned checkouts stay in Shopify Admin.']],['Recover a checkout','Copy the recovery link or send one reminder to a subscribed buyer with an email.',['The link reopens the same unpaid Hosted Checkout.','Payment success moves the record to Orders and starts Shopify write-back.']]],related:['orders','fulfillment']},
         'sync-status': {group:'Orders and Shopify sync',title:'Shopify sync status',action:'Open orders',href:'../#/orders',summary:'Shopify sync status explains whether a paid BestCheckout order is ready for your Shopify fulfillment workflow.',sections:[['In Shopify','The order was created successfully in Shopify and can follow your normal fulfillment process.',['Use View in Shopify when you need the Shopify record.']],['Needs attention','BestCheckout could not create the Shopify order yet. Review the order and Shopify connection before retrying.',['Do not treat this as a payment failure.']]],related:['orders','connection-sync']},
         'fulfillment': {group:'Orders and Shopify sync',title:'Fulfillment in Shopify',action:'Open orders',href:'../#/orders',summary:'BestCheckout captures payment and writes the paid order back to Shopify. Shopify remains the fulfillment workspace for your team.',sections:[['Wait for the Shopify order','Complete fulfillment only after the order sync shows In Shopify or Created in Shopify.',['Inventory and fulfillment apps continue to use Shopify as the source of truth.']],['Handle post-purchase work in Shopify','Ship, refund and communicate with the customer from Shopify after the order is created.',['BestCheckout keeps the checkout and sync context visible in its order detail.']]],related:['orders','sync-status']},
-        'connection-sync': {group:'Settings and team',title:'Shopify connection and data sync',action:'Open Shopify connection',href:'../#/settings/base',summary:'Review the connected store and the catalog, discount, shipping and customer data that BestCheckout uses for checkout.',sections:[['Check connection health','The Shopify connection page shows the store, domain and data sync status.',['Sync products and variants before configuring offers.','Sync discounts and shipping options before publishing checkout traffic.']],['Review before changing access','Use Manage connection only when you need to refresh access, replace the custom app or intentionally disconnect the store.',['Disconnecting stops routing, sync and order write-back.']]],related:['connect-shopify','sync-status']},
-        'currencies': {group:'Settings and team',title:'Currencies',action:'Open currencies',href:'../#/settings/currencies',summary:'Turn on the currencies buyers can pay with in BestCheckout. The store default is not converted. A currency you leave off sends that buyer to Shopify Checkout.',sections:[
+        'connection-sync': {group:'Settings',title:'Shopify connection and data sync',action:'Open Shopify connection',href:'../#/settings/base',summary:'Review the connected store and the catalog, discount, shipping and customer data that BestCheckout uses for checkout.',sections:[['Check connection health','The Shopify connection page shows the store, domain and data sync status.',['Sync products and variants before configuring offers.','Sync discounts and shipping options before publishing checkout traffic.']],['Review before changing access','Use Manage connection only when you need to refresh access, replace the custom app or intentionally disconnect the store.',['Disconnecting stops routing, sync and order write-back.']]],related:['connect-shopify','sync-status']},
+        'currencies': {group:'Settings',title:'Currencies',action:'Open currencies',href:'../#/settings/currencies',summary:'Turn on the currencies buyers can pay with in BestCheckout. The store default is not converted. A currency you leave off sends that buyer to Shopify Checkout.',sections:[
           ['Match the currency the buyer selected','BestCheckout compares that currency with the store default on the Currencies page.',['If it is the store default, checkout amounts are not converted.','If you have not turned that currency on, the buyer continues to Shopify Checkout.','If you have turned it on, BestCheckout calculates amounts with the exchange rate on this page.']],
           ['Turn a currency on or off','The store default stays on. Its rate and rounding cannot be changed.',['Use the status switch on any other currency.','Search by name, code, or symbol. Filter by turned on, turned off, automatic, or manual.']],
           ['Set the rate and rounding','Select Edit on a currency that is not the store default.',['Automatic uses the rate shown for 1 unit of the store default currency.','Manual sets your own rate. Manual rates do not add a conversion fee.','Round up to the amount you enter, or leave prices unrounded.','Price decimal is 0, 1, or 2. The rounding amount cannot have more decimal places than that.']]
         ],related:['connection-sync','payment-services','first-flow']},
-        'trybe-pixel': {group:'Settings and team',title:'Set up Trybe Pixel & Orders API',action:'Open ad data',href:'../#/settings/integrations/trybe',summary:'Sign up or sign in on the Trybe website, connect Shopify from Integrations, then install the Trybe app in Shopify. After that, return to Trybe, add a Pixel manually for BestCheckout, and paste it in BestCheckout. Optionally paste an Orders API key to also send completed purchases from the server.',sections:[
+        /* Settings > Languages. Written from the test environment (Settings > Languages) and the V1.193 languages PRD. */
+        'languages': {group:'Settings',title:"Languages",action:"Open languages",href:'../#/settings/languages',summary:"Show checkout, Upsell, Downsell and Thank you text in the language your buyer chose. English is the source text. Every included language comes with built-in translations, and you can add your own phrases when you need them.",sections:[
+          ["Match the language the buyer chose","BestCheckout takes the language the buyer is using in your Shopify store and looks for the same language code on the Languages page.",["If the buyer uses English, they see the English text.","If that language is turned on, the buyer sees its translation.","If the language is turned off or not in the list, or a phrase has no translation, the buyer sees English.","Product names, store pages and policies are translated in Shopify, not here.","Prices follow the currency format, not the language. For example, euro prices show as 1.234,50 € in every language."]],
+          ["Turn a language on or off","English is the default language and stays on. Use the status switch on any other language.",["The language list comes with BestCheckout. You can't add, rename or delete a language.","Search by language name or code. Filter by turned on or turned off.","Right-to-left languages such as Arabic and Hebrew are not available."]],
+          ["Check the built-in translations","Select View on any language other than English, or open Phrases and choose a language. Every phrase buyers can see is listed next to its English source.",["Built-in phrases already have translations in every included language. Edit only the ones you want to word differently.","Search the English text or the translation.","Using English means the phrase has no translation in that language yet."]],
+          ["Add your own phrase","Select Add phrase. Enter the English text, select Auto-translate to fill in every language at once, then select Add.",["Enter the English exactly as buyers see it, such as a heading you added to a checkout page.","Auto-translate replaces any translations already in the dialog. Nothing is saved until you select Add or Save.","Review the results before you save. Português (Brasil) and Português (Portugal) get the same translation.","Keep variables exactly as written, such as {amount} or {{amount}}. Each buyer sees the real value.","Leave a translation empty to show English in that language."]],
+          ["Edit or delete a phrase","Select Edit on a phrase, change the English text or any translation, then select Save.",["Auto-translate works here too. It replaces every translation in the dialog with a new machine translation.","To remove a phrase, select Delete in the dialog and confirm. This removes the English text and every translation."]]
+        ],related:['currencies','checkout-pages']},
+        'trybe-pixel': {group:'Settings',title:'Set up Trybe Pixel & Orders API',action:'Open ad data',href:'../#/settings/integrations/trybe',summary:'Sign up or sign in on the Trybe website, connect Shopify from Integrations, then install the Trybe app in Shopify. After that, return to Trybe, add a Pixel manually for BestCheckout, and paste it in BestCheckout. Optionally paste an Orders API key to also send completed purchases from the server.',sections:[
           ['Sign in to Trybe and connect Shopify','Complete the Trybe account and store connection before you configure BestCheckout.',['Sign up or sign in on Trybe.','Open Integrations in the left sidebar.','In Store, select Shopify store and connect your Shopify store.','Follow the prompt into Shopify and install the Trybe app.','Entry: <a href="https://jointrybe.com/brand/integrations" target="_blank" rel="noopener">jointrybe.com/brand/integrations</a>','BestCheckout does not replace Trybe signup, sign-in, or the Shopify install.'],[
             {src:'assets/trybe/01-integrations-choose-shopify.png',alt:'Trybe Integrations page with Shopify store option',caption:'Trybe Integrations: choose Shopify store to connect your store'},
             {src:'assets/trybe/02-shopify-connected-add-pixel.png',alt:'Trybe Integrations with Shopify connected and Add pixel',caption:'After Shopify shows Connected, you can continue to add a Pixel'}
@@ -1064,13 +1194,13 @@
           ]],
           ['What BestCheckout sends','Once a Pixel is listed, BestCheckout can send Trybe events as shown under What BestCheckout sends.',['Product Viewed and Add to Cart stay on the Shopify storefront.','Checkout maps from purchase on the thank-you page. With an Orders API key, completed orders are also submitted from the server.']]
         ],related:['connection-sync']},
-        'email-notifications': {group:'Settings and team',title:'Email notifications',action:'Open email notifications',href:'../#/settings/notifications',summary:'BestCheckout sends the abandoned checkout email and the refund email. The order confirmation email follows Shopify.',sections:[
+        'email-notifications': {group:'Settings',title:'Email notifications',action:'Open email notifications',href:'../#/settings/notifications',summary:'BestCheckout sends the abandoned checkout email and the refund email. The order confirmation email follows Shopify.',sections:[
           ['Abandoned checkout email','Sent once after a Hosted Checkout becomes abandoned. The buyer needs an email address. A phone-only checkout can be recovered with a link, but does not receive this email.',['The checkout is marked abandoned about 10 minutes after an email is left.','The email links back to the same unpaid checkout.'],{kind:'email',variant:'abandoned',caption:'The abandoned checkout email. It lists the items and links back to checkout.'}],
           ['Refund email','Sent when a refund is issued in BestCheckout, up to the amount captured on that order.',['The email states the refunded amount.','It can take up to 10 days to appear on the buyer’s account.'],{kind:'email',variant:'refund',caption:'The refund email. It shows the order and the amount refunded.'}],
           ['Order confirmation stays in Shopify','BestCheckout does not send an order confirmation email. After the paid order is created in Shopify, Shopify sends that email.',['Edit the order confirmation in Shopify.','The Thank you page in BestCheckout is the on-site confirmation, not this email.']]
         ],related:['abandoned-checkouts','orders','thank-you']},
-        'roles': {group:'Settings and team',title:'Roles and permissions',action:'Open roles',href:'../#/settings/roles',summary:'Create roles that give each teammate only the permissions they need in BestCheckout.',sections:[['Create roles around responsibilities','Use clear role names such as Order Specialist or Campaign Manager.',['Assign only the modules each role needs.','Review role membership before deleting a role.']],['Maintain access over time','Update permissions as responsibilities change.',['A role that is in use cannot be deleted until team assignments are changed.']]],related:['staff']},
-        'staff': {group:'Settings and team',title:'Staff management',action:'Open staff',href:'../#/settings/staff',summary:'Add team members in BestCheckout and manage whether each account is active.',sections:[['Add staff in the admin','Create a staff account with email, name and role. The account is available immediately and does not use an invite or access code.',['Use Inactive when a teammate should keep the record but no longer sign in.']],['Keep access current','Edit the role or status when responsibilities change, and delete accounts that are no longer needed.',['A staff account is either Active or Inactive.']]],related:['roles']},
+        'roles': {group:'Settings',title:'Roles and permissions',action:'Open roles',href:'../#/settings/roles',summary:'Create roles that give each teammate only the permissions they need in BestCheckout.',sections:[['Create roles around responsibilities','Use clear role names such as Order Specialist or Campaign Manager.',['Assign only the modules each role needs.','Review role membership before deleting a role.']],['Maintain access over time','Update permissions as responsibilities change.',['A role that is in use cannot be deleted until team assignments are changed.']]],related:['staff']},
+        'staff': {group:'Settings',title:'Staff management',action:'Open staff',href:'../#/settings/staff',summary:'Add team members in BestCheckout and manage whether each account is active.',sections:[['Add staff in the admin','Create a staff account with email, name and role. The account is available immediately and does not use an invite or access code.',['Use Inactive when a teammate should keep the record but no longer sign in.']],['Keep access current','Edit the role or status when responsibilities change, and delete accounts that are no longer needed.',['A staff account is either Active or Inactive.']]],related:['roles']},
         'overview': {group:'Reports',title:'Overview and performance',action:'Open overview',href:'../#/home',summary:'Use Overview to review launch readiness, completed checkout sales, purchase-flow performance and the next operational priority.',sections:[['Review the launch checklist','Complete connection, payment, domain and purchase-flow setup before relying on live traffic.',['Use the checklist to find the next action, not just to view status.']],['Compare purchase-flow results','Review completed orders, conversion, average order value and sales for live flows.',['Use the results to decide whether to keep a flow running or create a focused follow-up test.']]],related:['first-flow']},
         'connect-ai': {group:'AI & MCP',title:'Connect an AI assistant',action:'Open AI & MCP',href:'../app/#/account/ai',
           summary:'BestCheckout has one MCP address. Claude Code, Codex, Cursor, Gemini CLI, and similar tools also need the token. Claude.ai and ChatGPT on the web only need the address, then a BestCheckout sign-in.',
@@ -1103,147 +1233,39 @@
         ], related:['payment-services','checkout-domain','first-flow']
       };
 
-      /* Shared by the Customer events guides: [id, label, trigger, note, common fields]. */
-      var PIXEL_EVENTS = [
-        ['begin_checkout','Checkout started','The buyer successfully opens checkout.','Once per checkout session. The event does not fire if checkout fails to open.','checkout.currencyCode, value, coupon, checkout_type, checkout.lineItems'],
-        ['checkout_contact_info','Contact information','Contact information is validated and saved.','Typing or failing validation does not count. has_email only indicates whether an email address was provided.','checkout.currencyCode, value, has_email, checkout.lineItems'],
-        ['add_shipping_info','Shipping information','A shipping method is saved successfully.','Entering an address alone does not select a shipping method.','checkout.currencyCode, value, shipping_tier, checkout.lineItems'],
-        ['add_payment_info','Payment information','A payment method is saved successfully.','This does not confirm payment. Use purchase for completed sales.','checkout.currencyCode, value, payment_type, checkout.lineItems'],
-        ['post_purchase_offer_view','Offer displayed','A post-purchase offer is rendered and visible.','Preloading is not a view. The quoted amount is not revenue.','post_purchase_offer_id, post_purchase_offer_type, parent_order_no, value, checkout.lineItems'],
-        ['post_purchase_offer_accept','Offer accepted','The buyer accepts the offer and the request to add the purchase succeeds.','Acceptance does not confirm payment. A failed payment is not a sale.','Offer view fields plus post_purchase_offer_action'],
-        ['post_purchase_offer_decline','Offer declined','The buyer declines and proceeds or completes the offer flow.','Closing a page is not a decline. Do not subtract the offer value from revenue.','Offer view fields plus post_purchase_offer_action'],
-        ['purchase','Purchase completed','Payment succeeds and an order number is available, including post-purchase sales.','Deduplicate each sale by its own event_id. Acceptance is not payment. The amount for an additional purchase excludes the original order total.','event_id, checkout.currencyCode, value, purchase_stage, parent_order_no, checkout.lineItems']
-      ];
-      /* Customer events guides. Mirror the live help pages
-         /help/settings/custom-pixels and /help/settings/event-reference. */
+      /* Customer events guides. English text is copied from the live help center
+         (/help/settings/custom-pixels and /help/settings/event-reference). The only wording change:
+         the live "Ad data" is "Integrations" in this prototype. Translations: HELP_*_PIXELS in each locale file. */
       guides['custom-pixels'] = {
-        group:'Settings and team', title:'Using custom pixels', action:'Open customer events', href:'../#/settings/integrations/custom-pixels',
-        summary:'Use JavaScript to subscribe to BestCheckout events during checkout and after purchase. Send data to tools not yet supported in Integrations. Under Customer events, choose Add custom pixel.',
-        callout:['This advanced feature requires JavaScript knowledge.','BestCheckout is not responsible for your use of custom pixels. You are responsible for legal compliance, consent, code security, troubleshooting and updates.'],
-        image:false,
+        group:'Customer events', title:"Using custom pixels", scope:'pixels', action:'Open customer events', href:'../#/settings/integrations/custom-pixels',
+        summary:"Use JavaScript to subscribe to BestCheckout events during checkout and after purchase. Send data to tools not yet supported in Integrations. Under Customer events, choose Add custom pixel.",
+        warning:"This advanced feature requires JavaScript knowledge. BestCheckout is not responsible for your use of custom pixels. You are responsible for legal compliance, consent, code security, troubleshooting and updates.",
+        intro:{description:"If you already send events to a destination through Integrations (Meta, GA4, GTM or Trybe, for example), do not send them there again with a custom pixel. Purchases could be counted twice.", path:["Settings", "Integrations", "Customer events"]},
         sections:[
-          ['Add a custom pixel','Go to Settings / Integrations / Customer events and click Add custom pixel.',[
-            'Enter a recognizable name, such as “Affiliate purchase tracking”.',
-            'Paste JavaScript into the code editor without &lt;script&gt; or &lt;noscript&gt; tags. If the provider gives you only a script URL, create a script element in JavaScript to load it.',
-            'Name and Tracking code are required. View event reference opens subscription examples in a new tab.',
-            'Connect pixel is selected by default for new pixels. Saving publishes the code. Clear the checkbox first if you don’t want it to run yet.',
-            'If you already send events to a destination through Integrations (Meta, GA4, GTM or Trybe, for example), do not send them there again with a custom pixel. Purchases could be counted twice.'
-          ]],
-          ['Load the provider’s SDK','A third-party pixel usually has two parts: load and initialize the provider’s SDK, then subscribe to BestCheckout events and pass the data to the SDK. The SDK does not receive events automatically.',[
-            'Replace https://example.com/tracker.js with the URL from the provider’s documentation.'
-          ],null,codeBlock('JavaScript','const script = document.createElement("script");\nscript.setAttribute("src", "https://example.com/tracker.js");\nscript.setAttribute("async", "");\ndocument.head.appendChild(script);')],
-          ['Available events','Use the same syntax for every event: <code>analytics.subscribe("begin_checkout", callback)</code>. Use the BestCheckout ID below, not the provider’s event name. The trigger and callback fields vary by event.',[
-            'Fields, subscription code and sample data for all 8 events: <a href="#guide=event-reference" data-related-guide="event-reference">Event reference</a>.',
-            'Custom pixels can only subscribe to BestCheckout checkout and post-purchase events. Your store theme or apps handle product views and additions to the cart on the storefront.',
-            'event.name is the subscription name. event.id identifies a single occurrence, not an order. event.seq and event.timestamp give its sequence and time. event.type, event.clientId and event.context describe the event and browser.',
-            'The fields below are relative to event.data. Read currency from checkout.currencyCode and items from checkout.lineItems. Each line can include variant.product.id, contentId and finalLinePrice.amount. Fields may be missing or null depending on the step.',
-            'purchase_stage identifies the purchase stage: checkout (initial purchase), upsell (upsell) or downsell (downsell).',
-            'parent_order_no is empty for the initial purchase. For an additional purchase, parent_order_no is the initial order number and event_id is the new order number. Deduplicate retries by event_id at the destination. Count the two orders separately. Accepting an offer is not a purchase.',
-            'During checkout, value is the amount at that step. For offers it is the quoted price, not revenue. For purchases it is the amount paid for that order only, excluding the initial order for additional purchases.'
-          ],null,guideTable(['Event name / ID','When it fires','Commonly used fields'],PIXEL_EVENTS.map(function (e) { return [t(e[1]) + '<br><code>' + e[0] + '</code>', t(e[2]) + ' ' + t(e[3]), '<code>' + e[4] + '</code>']; }))],
-          ['Subscribe to one event','Read the order number, currency and amount after payment succeeds.',[
-            'The subscription determines when the code runs. The callback determines how to process the data.',
-            'Check the fields with console.log before switching to the provider’s SDK method.'
-          ],null,codeBlock('JavaScript','analytics.subscribe("purchase", (event) => {\n  const data = event.data || {};\n  console.log("purchase", {\n    event_id: data.event_id,\n    currency: data.checkout?.currencyCode,\n    value: data.value,\n    purchase_stage: data.purchase_stage,\n    productIds: data.checkout?.lineItems?.map(item => item.variant?.product?.id) ?? []\n  });\n\n  // Map these fields to the provider’s event as documented.\n  // tracker.track("Purchase", { value: data.value, currency: data.checkout?.currencyCode, order_id: data.event_id });\n});')],
-          ['Use one snippet per destination','Create one custom pixel per tool and subscribe only to the events the provider requires. For sales tracking, purchase is usually enough. Don’t subscribe to all eight events by default or create a separate pixel for each event.',[
-            'Multiple pixels for the same tool can load its SDK repeatedly and report a purchase twice. Add another analytics.subscribe call to the same snippet only if the provider also needs events such as checkout started or payment information.',
-            'Initialize the browser SDK once as documented. Loading a script asynchronously does not mean the SDK is ready. Register subscriptions first, then use the provider’s ready callback or queue to send only the required fields.',
-            'Start with purchase only. It includes additional purchases. Distinguish them by purchase_stage.',
-            'Use two pixels only for two different tools, each with its own SDK. For example, an affiliate platform may track purchases and a funnel tool may also track checkout starts.',
-            'Use Integrations for Meta, GA4, GTM and Trybe. Don’t send the same events again through a custom pixel.'
-          ],null,codeBlock('JavaScript','analytics.subscribe("purchase", (event) => {\n  const data = event.data || {};\n  console.log("purchase", {\n    value: data.value,\n    currency: data.checkout?.currencyCode,\n    order_id: data.event_id\n  });\n});\n\n// Add this only if the provider also requires the checkout started event.\n// analytics.subscribe("begin_checkout", (event) => {\n//   console.log("begin_checkout", event.data?.checkout?.currencyCode);\n// });')],
-          ['Saving publishes the pixel','Connect pixel is selected by default for new pixels. Editing keeps the current setting.',[
-            'With the box selected, saving publishes and enables the new version as soon as it passes the syntax check. It replaces the previous version.',
-            'With the box cleared, saving still publishes the new version, but it is disabled. The previous version stops running immediately.',
-            'In the list, Enable checks the syntax and starts the pixel immediately if it passes. Disable stops it immediately without deleting the code. Deleting a pixel requires confirmation.',
-            'Pressing Enter in Name works like Save and respects the Connect pixel setting. Follow the red prompts below any empty required fields.',
-            'The orange warning about missing subscriptions does not prevent saving or enabling. Initialization alone does not trigger event callbacks.',
-            'Green means Enabled and gray means Disabled. Only enabled pixels run.'
-          ]],
-          ['Test delivery in the Console and Network panels','BestCheckout has no separate testing extension. After enabling the pixel, use your browser’s developer tools. Check the Console for code execution and Network for outgoing requests. Complete a test checkout in Chrome or Edge using a test payment. Never use a real customer’s order.',[
-            'all_standard_events is a bulk subscription, not a ninth event. Either uncomment the subscription in the new pixel template or paste the example below, not both. The console logs each event name as it occurs.',
-            '1. Check that the pixel is enabled: go to Settings / Integrations / Customer events and check that the pixel is marked Enabled.',
-            '2. Open the console: press F12 (or Option + Command + I on Mac), open Console, enable Preserve log, start a new BestCheckout session from your store, then filter by a keyword from your logs, such as purchase.',
-            '3. Open the Network panel: select Preserve log, filter by the provider’s domain or reporting URL, and repeat the action that triggers the event. Compare the amount, currency and order number with event.data.',
-            'Network only shows what the browser sent. Verify receipt and attribution in the provider’s event manager or real-time reports.'
-          ],null,codeBlock('JavaScript',"analytics.subscribe('all_standard_events', (event) => {\n  console.log(event.name);\n});") +
-            guideTable(['Your action','Console output if subscribed and logging'],[
-              ['Open checkout successfully','<code>begin_checkout</code>'],['Save contact information','<code>checkout_contact_info</code>'],['Save the shipping method','<code>add_shipping_info</code>'],['Save the payment method','<code>add_payment_info</code>'],['See a post-purchase offer','<code>post_purchase_offer_view</code>'],['Accept or decline an offer','<code>post_purchase_offer_accept</code> / <code>post_purchase_offer_decline</code>'],['Complete payment successfully','<code>purchase</code> with event_id and value']
-            ]) +
-            guideTable(['What you see','What it means','Next step'],[
-              ['Event name and event.data in the console','The callback received the BestCheckout event and ran.','Map fields to the provider’s SDK.'],
-              ['Console error, no request to the provider','The code failed or the SDK did not load.','Fix the error, then check the script URL.'],
-              ['No console errors, request sent','The browser sent the data.','Confirm receipt on the provider’s platform.'],
-              ['Event logged, no request to the provider','The send method was not called or the browser blocked it.','Check the SDK call in the callback and any ad blockers.'],
-              ['No data on the provider’s platform','The request may have been rejected or fields may be invalid.','Check the pixel ID, event name and required parameters against the provider’s documentation.']
-            ])],
-          ['Limitations','Pixels run in the browser.',[
-            'Use only identifiers approved for public use. Never paste private API keys or server tokens. Read data from event.data. Never read or send payment card details from the checkout form.',
-            'Paste JavaScript only. HTML, image pixels and &lt;noscript&gt; are not supported.',
-            'Custom pixels run on checkout and post-purchase pages. They cannot access the DOM of other store pages or modify the checkout form.',
-            'Before loading a third-party SDK, confirm that the provider allows checkout use and meet all privacy and consent requirements.',
-            'Do not send one purchase to the same pixel or container through both Integrations and a custom pixel.',
-            'Saving replaces the current version. Click Cancel to avoid publishing changes.'
-          ]]
-        ], related:['event-reference','trybe-pixel']
+          {id:"add", title:"Add a custom pixel", body:"1. Go to Settings / Integrations / Customer events and click Add custom pixel.\n2. Enter a recognizable name, such as “Affiliate purchase tracking”.\n3. Paste JavaScript into the code editor without `<script>` or `<noscript>` tags. If the provider gives you only a script URL, create a script element in JavaScript to load it.\n4. Name and Tracking code are required. View event reference opens subscription examples in a new tab. Connect pixel is selected by default for new pixels. Saving publishes the code. Clear the checkbox first if you don’t want it to run yet.\n\n![Customer events showing enabled and disabled pixels](guide-preview/custom-pixel-list \"Green means Enabled and gray means Disabled. Only enabled pixels run.\")\n\n![Add custom pixel dialog with Name, Tracking code, Connect pixel, Cancel and Save](guide-preview/custom-pixel-dialog \"Connect pixel determines whether the pixel is enabled when you save. Canceling or closing the dialog discards your changes.\")\n\nA third-party pixel usually has two parts: load and initialize the provider’s SDK, then subscribe to BestCheckout events and pass the data to the SDK. The SDK does not receive events automatically.\n\n```js\nconst script = document.createElement(\"script\");\nscript.setAttribute(\"src\", \"https://example.com/tracker.js\");\nscript.setAttribute(\"async\", \"\");\ndocument.head.appendChild(script);\n```\n\nReplace `https://example.com/tracker.js` with the URL from the provider’s documentation."},
+          {id:"events", title:"Available events", body:"[View event reference: fields, subscription code and sample data for all 8 events ↗](/help/settings/event-reference#overview)\n\nUse the same syntax for every event: `analytics.subscribe(\"begin_checkout\", callback)`. Use the BestCheckout ID below, not the provider’s event name. The trigger and callback fields vary by event. For example, read `shipping_tier` for shipping and `event_id` for purchases. Not every event has an order number.\n\nCustom pixels can only subscribe to BestCheckout checkout and post-purchase events. Your store theme or apps handle product views and additions to the cart on the storefront.\n\n`event.name` is the subscription name. `event.id` identifies a single occurrence, not an order. `event.seq` and `event.timestamp` give its sequence and time. `event.type`, `event.clientId` and `event.context` describe the event and browser.\n\nThe fields below are relative to `event.data`. Read currency from `checkout.currencyCode` and items from `checkout.lineItems`. Each line can include `variant.product.id`, `contentId` and `finalLinePrice.amount`. Fields may be missing or `null` depending on the step. Check the SDK callback, especially for post-purchase offers.\n\n| Event name / ID | When it fires | Commonly used fields |\n| --- | --- | --- |\n| Checkout started `begin_checkout` | The buyer successfully opens checkout. Once per checkout session. The event does not fire if checkout fails to open. | `checkout.currencyCode`, `value`, `coupon`, `checkout_type`, `checkout.lineItems` |\n| Contact information `checkout_contact_info` | Contact information is validated and saved. Typing or failing validation does not count. has_email only indicates whether an email address was provided. | `checkout.currencyCode`, `value`, `has_email`, `checkout.lineItems` |\n| Shipping information `add_shipping_info` | A shipping method is saved successfully. Entering an address alone does not select a shipping method. | `checkout.currencyCode`, `value`, `shipping_tier`, `checkout.lineItems` |\n| Payment information `add_payment_info` | A payment method is saved successfully. This does not confirm payment. Use purchase for completed sales. | `checkout.currencyCode`, `value`, `payment_type`, `checkout.lineItems` |\n| Offer displayed `post_purchase_offer_view` | A post-purchase offer is rendered and visible. Preloading is not a view. The quoted amount is not revenue. | `post_purchase_offer_id`, `post_purchase_offer_type`, `parent_order_no`, `value`, `checkout.lineItems` |\n| Offer accepted `post_purchase_offer_accept` | The buyer accepts the offer and the request to add the purchase succeeds. Acceptance does not confirm payment. A failed payment is not a sale. | Offer view fields plus `post_purchase_offer_action` |\n| Offer declined `post_purchase_offer_decline` | The buyer declines and proceeds or completes the offer flow. Closing a page is not a decline. Do not subtract the offer value from revenue. | Offer view fields plus `post_purchase_offer_action` |\n| Purchase completed `purchase` | Payment succeeds and an order number is available, including post-purchase sales. Deduplicate each sale by its own event_id. Acceptance is not payment. The amount for an additional purchase excludes the original order total. | `event_id`, `checkout.currencyCode`, `value`, `purchase_stage`, `parent_order_no`, `checkout.lineItems` |\n\n`purchase_stage` identifies the purchase stage: `checkout` (initial purchase), `upsell` (upsell) or `downsell` (downsell).\n\n`parent_order_no` is empty for the initial purchase. For an additional purchase, `parent_order_no` is the initial order number and `event_id` is the new order number. Deduplicate retries by `event_id` at the destination. Count the two orders separately. Accepting an offer is not a purchase.\n\nDuring checkout, `value` is the amount at that step. For offers it is the quoted price, not revenue. For purchases it is the amount paid for that order only, excluding the initial order for additional purchases."},
+          {id:"one", title:"Subscribe to one event", body:"Read the order number, currency and amount after payment succeeds:\n\n```js\nanalytics.subscribe(\"purchase\", (event) => {\n  const data = event.data || {};\n  console.log(\"purchase\", {\n    event_id: data.event_id,\n    currency: data.checkout?.currencyCode,\n    value: data.value,\n    purchase_stage: data.purchase_stage,\n    productIds: data.checkout?.lineItems?.map(item => item.variant?.product?.id) ?? []\n  });\n\n  // Map these fields to the provider’s event as documented.\n  // tracker.track(\"Purchase\", { value: data.value, currency: data.checkout?.currencyCode, order_id: data.event_id });\n});\n```\n\nThe subscription determines when the code runs. The callback determines how to process the data. Check the fields with `console.log` before switching to the provider’s SDK method."},
+          {id:"many", title:"Use one snippet per destination", body:"Create one custom pixel per tool and subscribe only to the events the provider requires. For sales tracking, `purchase` is usually enough. Don’t subscribe to all eight events by default or create a separate pixel for each event.\n\nMultiple pixels for the same tool can load its SDK repeatedly and report a purchase twice. Add another `analytics.subscribe` call to the same snippet only if the provider also needs events such as checkout started or payment information.\n\nThis example only logs data for verification. When integrating, initialize the browser SDK once as documented. Loading a script asynchronously does not mean the SDK is ready. Register subscriptions first, then use the provider’s ready callback or queue to send only the required fields.\n\n```js\nanalytics.subscribe(\"purchase\", (event) => {\n  const data = event.data || {};\n  console.log(\"purchase\", {\n    value: data.value,\n    currency: data.checkout?.currencyCode,\n    order_id: data.event_id\n  });\n});\n\n// Add this only if the provider also requires the checkout started event.\n// analytics.subscribe(\"begin_checkout\", (event) => {\n//   console.log(\"begin_checkout\", event.data?.checkout?.currencyCode);\n// });\n```\n\n- Start with `purchase` only. It includes additional purchases. Distinguish them by `purchase_stage`.\n- Use two pixels only for two different tools, each with its own SDK. For example, an affiliate platform may track purchases and a funnel tool may also track checkout starts.\n- Use Integrations for Meta, GA4, GTM and Trybe. Don’t send the same events again through a custom pixel."},
+          {id:"enable", title:"Saving publishes the pixel", body:"1. Connect pixel is selected by default for new pixels. Editing keeps the current setting.\n2. With the box selected, saving publishes and enables the new version as soon as it passes the syntax check. It replaces the previous version.\n3. With the box cleared, saving still publishes the new version, but it is disabled. The previous version stops running immediately.\n4. In the list, Enable checks the syntax and starts the pixel immediately if it passes. Disable stops it immediately without deleting the code. Deleting a pixel requires confirmation.\n\nPressing Enter in Name works like Save and respects the Connect pixel setting. Follow the red prompts below any empty required fields.\n\nThe orange warning about missing subscriptions does not prevent saving or enabling. Initialization alone does not trigger event callbacks."},
+          {id:"test", title:"Test delivery in the Console and Network panels", tocTitle:"Testing", body:"BestCheckout has no separate testing extension. After enabling the pixel, use your browser’s developer tools. Check the Console for code execution and Network for outgoing requests.\n\nComplete a test checkout in Chrome or Edge using a test payment. Never use a real customer’s order.\n\n### [Debugging: subscribe to all standard events](#bulk)\n\n`all_standard_events` is a bulk subscription, not a ninth event. Either uncomment the subscription in the new pixel template or paste this example, not both. The console logs each event name as it occurs, not all eight at once.\n\n```js\nanalytics.subscribe('all_standard_events', (event) => {\n  console.log(event.name);\n});\n```\n\nFor example, look for `begin_checkout` when checkout starts. This snippet sends nothing to third parties. After testing, subscribe only to the events you need to avoid duplicate reports from overlapping subscriptions.\n\n### 1. Check that the pixel is enabled\n\nGo to Settings / Integrations / Customer events and check that the pixel is marked Enabled.\n\n### 2. Open the console\n\n1. Press `F12` (or `Option + Command + I` on Mac) to open developer tools.\n2. Open Console and enable Preserve log.\n3. Start a new BestCheckout session from your store.\n4. Filter by a keyword from your logs, such as `purchase`.\n\n| Your action | Console output if subscribed and logging |\n| --- | --- |\n| Open checkout successfully | `begin_checkout` |\n| Save contact information | `checkout_contact_info` |\n| Save the shipping method | `add_shipping_info` |\n| Save the payment method | `add_payment_info` |\n| See a post-purchase offer | `post_purchase_offer_view` |\n| Accept or decline an offer | `post_purchase_offer_accept` or `post_purchase_offer_decline` |\n| Complete payment successfully | `purchase` with `event_id` and `value` |\n\nFor red errors, follow the stack trace to check syntax, field names and SDK loading. If no messages appear, check whether the pixel is enabled, you subscribed to the event and you reached the corresponding step.\n\nStart with just `console.log(event.name, event.data)` in the callback. Verify the event and fields before replacing it with the provider’s reporting method.\n\n### 3. Open the Network panel\n\n1. Select Network in developer tools.\n2. Select Preserve log to keep requests when moving to a post-purchase or thank you page.\n3. Filter by the provider’s domain or part of its documented reporting URL.\n4. Repeat the action that triggers the event.\n\nCheck that the SDK loaded successfully (for example, HTTP 200) and that the request followed the correct action. Open the request and compare its amount, currency and order number with `event.data`.\n\nNetwork only shows what the browser sent. Verify receipt and attribution in the provider’s event manager or real-time reports.\n\n### 4. Interpret the results\n\n| What you see | What it means | Next step |\n| --- | --- | --- |\n| Event name and `event.data` in the console | The callback received the BestCheckout event and ran. | Map fields to the provider’s SDK. |\n| Console error, no request to the provider | The code failed or the SDK did not load. | Fix the error, then check the script URL. |\n| No console errors, request sent | The browser sent the data. | Confirm receipt on the provider’s platform. |\n| Event logged, no request to the provider | The send method was not called or the browser blocked it. | Check the SDK call in the callback and any ad blockers. |\n| No data on the provider’s platform | The request may have been rejected or fields may be invalid. | Check the pixel ID, event name and required parameters against the provider’s documentation. |"},
+          {id:"limits", title:"Limitations", body:"- Pixels run in the browser. Use only identifiers approved for public use. Never paste private API keys or server tokens. Read data from `event.data`. Never read or send payment card details from the checkout form.\n- Paste JavaScript only. HTML, image pixels and `<noscript>` are not supported.\n- Custom pixels run on checkout and post-purchase pages. They cannot access the DOM of other store pages or modify the checkout form.\n- Before loading a third-party SDK, confirm that the provider allows checkout use and meet all privacy and consent requirements.\n- Do not send one purchase to the same pixel or container through both Integrations and a custom pixel.\n- Saving replaces the current version. Click Cancel to avoid publishing changes.\n- BestCheckout has no testing extension. Verify results in Console, Network and the provider’s real-time event reports."}
+        ]
       };
-
-      guides['event-reference'] = (function () {
-        var common = [
-          ['id','string','Event ID, not an order number.','"64b74010-9cbe-40fd-ac3e-8ab88001be51"'],
-          ['seq','number','Event sequence number.','2'],
-          ['timestamp','string','Time of occurrence, shown in ISO 8601.','"2026-12-16T08:00:12.819Z"'],
-          ['type','\'standard\'','Event category.','"standard"'],
-          ['clientId','string | null','Client identifier, if available.','null'],
-          ['context','Context','',''],
-          ['name','string','Event name matching the subscription ID.','"purchase"'],
-          ['data','Object','Event-specific data. Use the same subscription syntax and read properties for the selected event.','']
-        ];
-        var step = ['value','number','Amount at this checkout step, not a confirmed payment.','170'];
-        var offer = [['post_purchase_offer_id','string','Unique offer identifier.','"offer_15"'],['post_purchase_offer_type','string','Post-purchase offer type. See Enumerations.','"upsell"'],['parent_order_no','string','Original order number, empty for the initial purchase.','"BC1001"'],['value','number','Quoted offer value, not a payment.','19']];
-        var action = ['post_purchase_offer_action','string','Buyer decision for this offer. See Enumerations.','"accept"'];
-        var data = {
-          begin_checkout: [step,['coupon','string','Applied discount code, empty when not applied.','""'],['checkout_type','string','Checkout method. See Enumerations.','"standard"']],
-          checkout_contact_info: [step,['has_email','boolean','Whether an email was provided, not the address.','true']],
-          add_shipping_info: [step,['shipping_tier','string','Selected shipping method.','"Standard"']],
-          add_payment_info: [step,['payment_type','string','Payment method code.','"stripe_card"']],
-          post_purchase_offer_view: offer,
-          post_purchase_offer_accept: offer.concat([action]),
-          post_purchase_offer_decline: offer.concat([action]),
-          purchase: [['value','number','Amount paid for this transaction.','170'],['event_id','string','Order number of this sale.','"BC1001"'],['purchase_stage','string','Stage of this sale. See Enumerations.','"checkout"'],['parent_order_no','string','Original order number, empty for the initial purchase.','""']]
-        };
-        function propRows(rows) { return rows.map(function (r) { return ['<code>' + r[0] + '</code>', '<code>' + escHtml(r[1]) + '</code>', t(r[2]), r[3] ? '<code>' + escHtml(r[3]) + '</code>' : '']; }); }
-        function sample(id) {
-          var fields = ['    currencyCode: checkout?.currencyCode'].concat(data[id].filter(function (r) { return r[0] !== 'checkout'; }).map(function (r) { return '    ' + r[0] + ': data.' + r[0]; }));
-          if (/^(begin_checkout|checkout_contact_info|add_shipping_info|add_payment_info|purchase)$/.test(id)) fields.push('    productIds: checkout?.lineItems?.map(item => item.variant?.product?.id) ?? []');
-          return 'analytics.subscribe("' + id + '", (event) => {\n  const data = event.data || {};\n  const checkout = data.checkout;\n  console.log(event.name, {\n' + fields.join(',\n') + '\n  });\n});';
+      /* Event reference: one page per event, listed under Customer events. Built by event-reference.js. */
+      (function () {
+        var reference = window.HELP_EVENT_REFERENCE;
+        if (!reference) return;
+        function page(title, render) {
+          return {group:'Customer events', title:title, scope:'pixels', layout:'reference', sections:[], render:render};
         }
-        var head = ['Property','Type','Description','Example'];
-        var sections = [
-          ['Overview','Choose an event for its trigger, properties and subscription example. For sales tracking alone, subscribe to purchase.',[],null,
-            guideTable(['Event name / ID','When it fires'], PIXEL_EVENTS.map(function (e) { return [t(e[1]) + '<br><code>' + e[0] + '</code>', t(e[2])]; }))],
-          ['Common properties','Every event has these properties. The fields in each event below are relative to event.data.',[],null, guideTable(head, propRows(common))]
-        ];
-        PIXEL_EVENTS.forEach(function (e) {
-          sections.push([e[1] + ' · ' + e[0], e[2] + ' ' + e[3], ['Illustrative payload. Verify available fields in the SDK callback.','Every event also includes checkout (Checkout). Read currency from checkout.currencyCode and items from checkout.lineItems.','Logs only. No data is sent to third parties.'], null,
-            guideTable(head, propRows(data[e[0]])) + codeBlock('JavaScript', sample(e[0]))]);
+        guides['event-reference'] = page('Event reference', function () { return reference.overviewHtml(t, function (id) { return '#guide=event-ref-' + id; }); });
+        reference.events.forEach(function (event) {
+          var guide = page(event.title, function (state) { return reference.eventHtml(event.id, state, t); });
+          guide.eventId = event.id;
+          guides['event-ref-' + event.id] = guide;
         });
-        sections.push(
-          ['Item object','Read items from event.data.checkout.lineItems. Each line may include a variant and product.',[],null, guideTable(head, propRows([
-            ['id','string | null','Line item ID.','"2001"'],['title','string | null','','"Running shoes"'],['quantity','number','Quantity in this line.','1'],['properties','Property[]','','[]'],['finalLinePrice','MoneyV2','',''],['discountAllocations','DiscountAllocation[]','','[]'],['sellingPlanAllocation','SellingPlanAllocation | null','','null'],['variant','ProductVariant | null','',''],['contentId','string','BestCheckout content identifier.','"101-6"'],['lineComponents','CheckoutLineItemComponent[]','','[]']
-          ]))],
-          ['Enumerations','Possible values of the string fields above.',[],null, guideTable(['Field','Value','Meaning'],[
-            ['<code>checkout_type</code>','<code>standard</code>','Standard checkout'],['','<code>express</code>','Express checkout'],
-            ['<code>purchase_stage</code>','<code>checkout</code>','Initial purchase'],['','<code>upsell</code>','Upsell purchase'],['','<code>downsell</code>','Downsell purchase'],
-            ['<code>post_purchase_offer_type</code>','<code>upsell</code>','Upsell offer'],['','<code>downsell</code>','Downsell offer'],
-            ['<code>post_purchase_offer_action</code>','<code>accept</code>','Accept offer'],['','<code>decline</code>','Decline offer']
-          ].map(function (r) { return [r[0], r[1], t(r[2])]; }))],
-          ['Deduplication','Use one snippet per destination. Deduplicate purchases by event.data.event_id. Using parent_order_no would merge the initial and additional orders.',['Count BC1001 and its additional order BC1002 separately.','Deduplicate retries at the destination.','Avoid sending to an existing destination twice.']]
-        );
-        return {group:'Settings and team', title:'Event reference', action:'Open customer events', href:'../#/settings/integrations/custom-pixels',
-          summary:'Triggers, properties and subscription examples for the 8 BestCheckout events that custom pixels can subscribe to.',
-          image:false, sections:sections, related:['custom-pixels']};
-      })();
+        reference.refs.forEach(function (ref) { guides['event-ref-' + ref[0]] = page(ref[1], function () { return reference.referenceHtml(ref[0], t); }); });
+      }());
 
       if (window.HELP_DYNAMIC) Object.keys(window.HELP_DYNAMIC).forEach(function (key) { guides[key] = window.HELP_DYNAMIC[key]; });
 
@@ -1672,11 +1694,33 @@
       function escHtml(value) {
         return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
+      /* Live help links (/help/<category>/<slug>#anchor) open the matching prototype guide in this tab. */
+      function helpLink(path) {
+        var reference = path.match(/^\/help\/settings\/event-reference(?:#([\w-]+))?/);
+        if (reference) return '#guide=' + (reference[1] && guides['event-ref-' + reference[1]] ? 'event-ref-' + reference[1] : 'event-reference');
+        var other = path.match(/^\/help\/[\w-]+\/([\w-]+)(?:#([\w-]+))?/);
+        return other ? '#guide=' + other[1] + (other[2] ? '&section=' + other[2] : '') : path;
+      }
       function inlineMd(value) {
         return escHtml(value)
           .replace(/`([^`]+)`/g, '<code>$1</code>')
           .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-          .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+          .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+          .replace(/\[([^\]]+)\]\((\/help\/[^)\s]+)\)/g, function (all, text, path) { return '<a href="' + helpLink(path) + '">' + text + '</a>'; });
+      }
+      function markdownHeading(line) {
+        var level = line.match(/^#+/)[0].length;
+        var text = line.replace(/^#+\s+/, '');
+        var anchored = text.match(/^\[([^\]]+)\]\(#([a-z][a-z0-9-]*)\)$/);
+        var tag = 'h' + Math.min(Math.max(level, 3), 6);
+        return anchored ? '<' + tag + ' id="' + anchored[2] + '">' + escHtml(anchored[1]) + '</' + tag + '>' : '<' + tag + '>' + inlineMd(text) + '</' + tag + '>';
+      }
+      function markdownImage(line) {
+        var image = line.match(/^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$/);
+        if (!image) return null;
+        var preview = image[2].match(/^guide-preview\/custom-pixel-(list|dialog)$/);
+        if (preview && window.HELP_EVENT_REFERENCE) return window.HELP_EVENT_REFERENCE.previewHtml(preview[1], image[3] || '', t);
+        return '<figure class="guide-screenshot"><img src="' + escHtml(image[2]) + '" alt="' + escHtml(image[1]) + '" /><figcaption>' + escHtml(image[3] || '') + '</figcaption></figure>';
       }
       function markdownHtml(src) {
         var lines = String(src || '').replace(/\r\n/g, '\n').split('\n');
@@ -1685,6 +1729,9 @@
         while (i < lines.length) {
           var line = lines[i];
           if (!line.trim()) { i++; continue; }
+          if (/^#{2,6}\s/.test(line)) { html += markdownHeading(line); i++; continue; }
+          var imageHtml = markdownImage(line.trim());
+          if (imageHtml) { html += imageHtml; i++; continue; }
           if (line.trim().indexOf('```') === 0) {
             var code = [];
             i++;
@@ -1700,7 +1747,7 @@
               return row.replace(/^\|/, '').replace(/\|$/, '').split('|').map(function (cell) { return cell.trim(); });
             });
             if (parsed.length) {
-              html += '<table class="guide-table"><thead><tr>' + parsed[0].map(function (cell) { return '<th>' + inlineMd(cell) + '</th>'; }).join('') + '</tr></thead><tbody>' + parsed.slice(1).map(function (row) { return '<tr>' + row.map(function (cell) { return '<td>' + inlineMd(cell) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+              html += '<div class="guide-table-wrap"><table class="guide-table"><thead><tr>' + parsed[0].map(function (cell) { return '<th>' + inlineMd(cell) + '</th>'; }).join('') + '</tr></thead><tbody>' + parsed.slice(1).map(function (row) { return '<tr>' + row.map(function (cell) { return '<td>' + inlineMd(cell) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
             }
             continue;
           }
@@ -1717,10 +1764,11 @@
             continue;
           }
           var paragraph = [];
-          while (i < lines.length && lines[i].trim() && lines[i].trim().indexOf('```') !== 0 && lines[i].charAt(0) !== '|' && lines[i].indexOf('- ') !== 0 && !/^\d+\. /.test(lines[i])) {
+          while (i < lines.length && lines[i].trim() && lines[i].trim().indexOf('```') !== 0 && lines[i].charAt(0) !== '|' && lines[i].indexOf('- ') !== 0 && !/^\d+\. /.test(lines[i]) && !/^#{2,6}\s/.test(lines[i]) && !/^!\[[^\]]*\]\([^)\s]+(?:\s+"[^"]*")?\)$/.test(lines[i].trim())) {
             paragraph.push(lines[i]);
             i++;
           }
+          if (!paragraph.length) { paragraph.push(lines[i]); i++; }
           html += '<p>' + paragraph.map(inlineMd).join('<br>') + '</p>';
         }
         return html;
@@ -1728,34 +1776,138 @@
       function sectionHeading(section) { return section && section.title ? section.title : section[0]; }
       function dynamicSectionHtml(section, index) {
         var tag = section.level === 3 ? 'h3' : 'h2';
-        var body = section.body ? '<div class="guide-md">' + markdownHtml(section.body) + '</div>' : '';
+        var body = section.body ? '<div class="guide-md">' + markdownHtml(t(section.body)) + '</div>' : '';
         return '<section class="guide-section" id="section-' + (index + 1) + '"><' + tag + '>' + t(section.title) + '</' + tag + '>' + body + '</section>';
       }
-      function renderGuide(key, updateHash) {
+      function sectionAnchor(guide, index) {
+        var section = guide.sections[index];
+        return section && section.id ? section.id : 'section-' + (index + 1);
+      }
+      /* #guide=<key>[&section=<id>][&stage=<purchase stage>][&tab=json] */
+      function parseGuideHash(hash) {
+        var match = String(hash || '').match(/^#guide=([\w-]+)((?:&[\w-]+=[\w-]*)*)/);
+        if (!match) return null;
+        var params = {};
+        match[2].split('&').forEach(function (pair) { if (pair) params[pair.split('=')[0]] = pair.split('=')[1] || ''; });
+        return {key: match[1], section: params.section || '', params: params};
+      }
+      function guideHash(key, section, params) {
+        var hash = '#guide=' + key + (section ? '&section=' + section : '');
+        if (params && params.stage && params.stage !== 'all') hash += '&stage=' + params.stage;
+        if (params && params.tab === 'json') hash += '&tab=json';
+        return hash;
+      }
+      function scrollToSection(id, smooth) {
+        var target = id && document.getElementById(id);
+        if (!target) return false;
+        target.scrollIntoView({behavior: smooth ? 'smooth' : 'instant', block: 'start'});
+        toc.querySelectorAll('a').forEach(function (link) { link.classList.toggle('active', link.getAttribute('data-section') === id); });
+        return true;
+      }
+      var helpLayout = document.querySelector('.help-layout');
+      var activeParams = {};
+      function expandTreeTo(button) {
+        for (var node = button.parentElement; node && node !== sidebar; node = node.parentElement) {
+          if (!node.classList.contains('tree-children')) continue;
+          node.hidden = false;
+          var toggle = node.parentElement && node.parentElement.querySelector('[data-tree-toggle]');
+          if (toggle) toggle.setAttribute('aria-expanded', 'true');
+        }
+      }
+      function renderGuide(key, updateHash, section, params) {
         key = guideAliases[key] || key;
         var guide = guides[key] || guides['connect-shopify'];
         activeKey = guides[key] ? key : 'connect-shopify';
-        breadcrumbs.innerHTML = '<span class="breadcrumb-label">' + t('Help center') + '</span><span class="breadcrumb-separator" aria-hidden="true">›</span><span class="breadcrumb-label">' + t(guide.group) + '</span><span class="breadcrumb-separator" aria-hidden="true">›</span><b>' + t(guide.title) + '</b>';
-        var video = guide.video ? '<figure class="guide-video"><video controls preload="metadata" playsinline src="' + guide.video + '"' + (guide.poster ? ' poster="' + guide.poster + '"' : '') + '></video></figure>' : '';
-        var watch = guide.watch ? '<p class="guide-watch"><a href="#guide=' + guide.watch + '" data-related-guide="' + guide.watch + '">' + t('Watch the 5-minute overview') + '</a></p>' : '';
-        article.innerHTML = '<header class="article-head"><div class="article-kicker">' + t(guide.group) + '</div><h1>' + t(guide.title) + '</h1><p class="article-summary">' + t(guide.summary) + '</p>' + (guide.version ? '<p class="guide-version">CLI v ' + escHtml(guide.version) + '</p>' : '') + '</header>' +
-          video +
-          (guide.callout ? '<div class="guide-callout"><i>i</i><div><strong>' + t(guide.callout[0]) + '</strong>' + t(guide.callout[1]) + '</div></div>' : '') +
-          watch +
-          guide.sections.map(function (section, index) { return section && section.body != null ? dynamicSectionHtml(section, index) : (guide.catalog ? catalogSectionHtml(section, index) : richSectionHtml(section, index, guide.image)); }).join('') + relatedHtml(guide.related);
-        toc.innerHTML = guide.sections.map(function (section, index) { return '<a href="#section-' + (index + 1) + '"' + (index === 0 ? ' class="active"' : '') + '>' + t(sectionHeading(section)) + '</a>'; }).join('');
+        activeParams = guide.render && params ? params : {};
+        scopePack = guide.scope ? SCOPE_PACKS[guide.scope] || null : null;
+        var sep = '<span class="breadcrumb-separator" aria-hidden="true">›</span>';
+        var crumbs = ['<span class="breadcrumb-label">' + t('Help center') + '</span>', '<span class="breadcrumb-label">' + t(guide.group) + '</span>'];
+        crumbs.push('<b>' + t(guide.title) + '</b>');
+        breadcrumbs.innerHTML = crumbs.join(sep);
         var tocAside = toc.closest('.article-toc');
-        if (tocAside) tocAside.hidden = !guide.sections.length;
-        document.querySelectorAll('[data-guide]').forEach(function (button) { var on = button.getAttribute('data-guide') === activeKey; button.classList.toggle('active', on); if (on) { var branch = button.closest('.tree-children'); var group = button.closest('[data-tree-group]').querySelector('[data-tree-toggle]'); branch.hidden = false; group.setAttribute('aria-expanded', 'true'); } });
+        if (guide.render) {
+          /* Event reference pages use the live two-column layout across the main and On this page columns. */
+          helpLayout.classList.add('is-reference');
+          article.innerHTML = '<div class="evref">' + guide.render({stage: activeParams.stage, json: activeParams.tab === 'json'}) + '</div>';
+          toc.innerHTML = '';
+          if (tocAside) tocAside.hidden = true;
+        } else {
+          helpLayout.classList.remove('is-reference');
+          var video = guide.video ? '<figure class="guide-video"><video controls preload="metadata" playsinline src="' + guide.video + '"' + (guide.poster ? ' poster="' + guide.poster + '"' : '') + '></video></figure>' : '';
+          var watch = guide.watch ? '<p class="guide-watch"><a href="#guide=' + guide.watch + '" data-related-guide="' + guide.watch + '">' + t('Watch the 5-minute overview') + '</a></p>' : '';
+          var intro = guide.intro ? '<p class="guide-intro">' + t(guide.intro.description) + '</p><div class="guide-path">' + guide.intro.path.map(function (step, index) { return (index ? '<span>/</span>' : '') + '<b>' + t(step) + '</b>'; }).join('') + '</div>' : '';
+          article.innerHTML = '<header class="article-head"><div class="article-kicker">' + t(guide.group) + '</div><h1>' + t(guide.title) + '</h1><p class="article-summary">' + t(guide.summary) + '</p>' + (guide.version ? '<p class="guide-version">CLI v ' + escHtml(guide.version) + '</p>' : '') + '</header>' +
+            video +
+            (guide.callout ? '<div class="guide-callout"><i>i</i><div><strong>' + t(guide.callout[0]) + '</strong>' + t(guide.callout[1]) + '</div></div>' : '') +
+            (guide.warning ? '<div class="guide-callout is-warning"><i>!</i><div>' + t(guide.warning) + '</div></div>' : '') +
+            intro + watch +
+            guide.sections.map(function (section, index) { return section && section.body != null ? dynamicSectionHtml(section, index) : (guide.catalog ? catalogSectionHtml(section, index) : richSectionHtml(section, index, guide.image)); }).join('') + relatedHtml(guide.related);
+          if (guide.sections.some(function (item) { return item && item.id; })) {
+            var nodes = article.querySelectorAll(':scope > .guide-section');
+            Array.prototype.forEach.call(nodes, function (node, index) { node.id = sectionAnchor(guide, index); });
+          }
+          toc.innerHTML = guide.sections.map(function (item, index) { var id = sectionAnchor(guide, index); return '<a href="#guide=' + activeKey + '&section=' + id + '" data-section="' + id + '"' + (index === 0 ? ' class="active"' : '') + '>' + t(item && item.tocTitle ? item.tocTitle : sectionHeading(item)) + '</a>'; }).join('');
+          if (tocAside) tocAside.hidden = !guide.sections.length;
+        }
+        document.querySelectorAll('[data-guide]').forEach(function (button) {
+          var on = button.getAttribute('data-guide') === activeKey;
+          button.classList.toggle('active', on);
+          if (on) expandTreeTo(button);
+        });
         document.querySelectorAll('[data-related-guide]').forEach(function (link) { link.onclick = function (event) { event.preventDefault(); renderGuide(link.getAttribute('data-related-guide'), true); }; });
-        if (updateHash) history.replaceState(null, '', '#guide=' + activeKey);
+        var sectionFound = !!section && !!document.getElementById(section) && activeKey === (guideAliases[key] || key);
+        if (updateHash) history.replaceState(null, '', guideHash(activeKey, sectionFound ? section : '', activeParams));
         fitCheckoutPreviews();
         if (window.innerWidth <= 760) { sidebar.classList.remove('is-open'); mobileToggle.setAttribute('aria-expanded', 'false'); }
+        if (sectionFound) scrollToSection(section, false); else window.scrollTo({top: 0, behavior: 'instant'});
       }
+      /* In-help links (On this page, breadcrumbs, event cards, /help/... links in articles) stay in this tab and keep the page in the URL. */
+      document.addEventListener('click', function (event) {
+        var link = event.target.closest && event.target.closest('a[href^="#guide="]');
+        if (!link || link.hasAttribute('data-related-guide')) return;
+        var target = parseGuideHash(link.getAttribute('href'));
+        if (!target) return;
+        event.preventDefault();
+        if (target.key === activeKey && target.section) {
+          history.replaceState(null, '', guideHash(activeKey, target.section, activeParams));
+          scrollToSection(target.section, true);
+        } else renderGuide(target.key, true, target.section, target.params);
+      });
+      /* Event reference: example tabs, purchase scenario, copy buttons. */
+      var noticeTimer = 0;
+      function showReferenceNotice(text) {
+        var notice = article.querySelector('[data-evref-notice]');
+        if (!notice) return;
+        notice.textContent = t(text);
+        clearTimeout(noticeTimer);
+        noticeTimer = setTimeout(function () { notice.textContent = ''; }, 1800);
+      }
+      function rerenderReference(params) {
+        var y = window.scrollY;
+        renderGuide(activeKey, true, '', params);
+        window.scrollTo({top: y, behavior: 'instant'});
+      }
+      article.addEventListener('click', function (event) {
+        var guide = guides[activeKey];
+        if (!guide || !guide.render) return;
+        var tab = event.target.closest('[data-evref-tab]');
+        if (tab) { rerenderReference({stage: activeParams.stage, tab: tab.getAttribute('data-evref-tab') === 'json' ? 'json' : ''}); return; }
+        if (event.target.closest('[data-evref-jump]')) { var examples = article.querySelector('[data-evref-examples]'); if (examples) examples.scrollIntoView({behavior: 'smooth'}); return; }
+        var copy = event.target.closest('[data-evref-copy]');
+        if (!copy) return;
+        var text = window.HELP_EVENT_REFERENCE.codeFor(guide.eventId, {stage: activeParams.stage, json: activeParams.tab === 'json'});
+        var done = function () { showReferenceNotice('Copied'); };
+        var failed = function () { showReferenceNotice('Copy failed. Please copy manually.'); };
+        try { navigator.clipboard.writeText(text).then(done, failed); } catch (error) { failed(); }
+      });
+      article.addEventListener('change', function (event) {
+        var select = event.target.closest('[data-evref-stage]');
+        if (select) rerenderReference({stage: select.value, tab: activeParams.tab});
+      });
       document.querySelectorAll('[data-tree-toggle]').forEach(function (toggle) { toggle.onclick = function () { var children = toggle.parentElement.querySelector('.tree-children'); var open = toggle.getAttribute('aria-expanded') === 'true'; toggle.setAttribute('aria-expanded', String(!open)); children.hidden = open; }; });
       document.querySelectorAll('[data-guide]').forEach(function (button) { button.onclick = function () { renderGuide(button.getAttribute('data-guide'), true); }; });
       mobileToggle.onclick = function () { var open = sidebar.classList.toggle('is-open'); mobileToggle.setAttribute('aria-expanded', String(open)); };
-      window.addEventListener('hashchange', function () { var match = location.hash.match(/^#guide=([\w-]+)/); if (match) renderGuide(match[1], false); });
+      window.addEventListener('hashchange', function () { var target = parseGuideHash(location.hash); if (target) renderGuide(target.key, false, target.section, target.params); });
       window.addEventListener('resize', fitCheckoutPreviews);
       document.addEventListener('click', function (event) {
         var button = event.target.closest && event.target.closest('[data-copy-code]');
@@ -1765,8 +1917,9 @@
         button.textContent = t('Copied'); button.classList.add('is-done');
         setTimeout(function () { button.textContent = t('Copy'); button.classList.remove('is-done'); }, 1600);
       });
-      function translateStatic(root) {
-        if (!PACK || !root) return;
+      function translateStatic(root, pack) {
+        pack = pack || PACK;
+        if (!pack || !root) return;
         var walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
         var nodes = [];
         var node;
@@ -1774,20 +1927,21 @@
         nodes.forEach(function (textNode) {
           var raw = textNode.nodeValue;
           var trimmed = raw.trim();
-          if (!trimmed || !Object.prototype.hasOwnProperty.call(PACK, trimmed)) return;
-          textNode.nodeValue = raw.replace(trimmed, PACK[trimmed]);
+          if (!trimmed || !Object.prototype.hasOwnProperty.call(pack, trimmed)) return;
+          textNode.nodeValue = raw.replace(trimmed, pack[trimmed]);
         });
         ['aria-label', 'title'].forEach(function (attr) {
           var elements = root.matches && root.matches('[' + attr + ']') ? [root] : [];
           elements = elements.concat(Array.prototype.slice.call(root.querySelectorAll('[' + attr + ']')));
           elements.forEach(function (element) {
             var value = element.getAttribute(attr);
-            if (value && Object.prototype.hasOwnProperty.call(PACK, value)) element.setAttribute(attr, PACK[value]);
+            if (value && Object.prototype.hasOwnProperty.call(pack, value)) element.setAttribute(attr, pack[value]);
           });
         });
       }
       translateStatic(document.querySelector('.help-brand'));
       translateStatic(mobileToggle);
+      document.querySelectorAll('[data-i18n-scope]').forEach(function (scoped) { translateStatic(scoped, SCOPE_PACKS[scoped.getAttribute('data-i18n-scope')]); });
       translateStatic(sidebar);
       translateStatic(document.querySelector('.article-toc > strong'));
       translateStatic(document.querySelector('.help-footer'));
@@ -1810,8 +1964,8 @@
           location.reload();
         });
       }
-      var initial = location.hash.match(/^#guide=([\w-]+)/);
-      renderGuide(initial ? initial[1] : 'connect-shopify', false);
+      var initial = parseGuideHash(location.hash);
+      renderGuide(initial ? initial.key : 'connect-shopify', false, initial ? initial.section : '', initial ? initial.params : null);
     }());
   </script>
 </body>
