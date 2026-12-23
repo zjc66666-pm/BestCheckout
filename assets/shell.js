@@ -439,7 +439,7 @@
     chain = chain.then(function () {
       if ((id === 'customers' || id === 'abandoned-checkouts') && !window.DATA_ORDERS) return loadScript('orders/js/data.js?v=20261124-ccy-orders1');
     });
-    var moduleV = id === 'settings' ? '20261223-integrations4'
+    var moduleV = id === 'settings' ? '20261223-integrations5'
       : id === 'refer' ? '20261117-refer8'
       : id === 'online-store' ? '20261016-hide-pdp'
       : id === 'bestcheckout' ? '20261220-icontip1'
@@ -452,7 +452,7 @@
     });
     chain = chain.then(function () {
       if (id === 'bundles' && !window.DATA_SETTINGS)
-        return loadScript('settings/js/data.js?v=20261223-integrations1');
+        return loadScript('settings/js/data.js?v=20261223-integrations5');
     });
     chain = chain.then(function () {
       if (id === 'subscriptions' && window.DATA_SUBS) return;

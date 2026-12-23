@@ -9720,12 +9720,15 @@
       title: 'Meta Pixel & Conversions API',
       desc: 'Send checkout browser events to every listed Pixel. Manually add an Access Token on one Pixel to enable Conversions API as Primary. Tokens are never auto-detected.',
       idLabel: 'Pixel ID', nameLabel: 'Pixel name', credLabel: 'Conversions API', unit: 'Pixel', units: 'Pixels',
-      addLabel: 'Add Pixel', addTitle: 'Add Pixel', editTitle: 'Edit Pixel item',
+      addLabel: 'Add Pixel', addTitle: 'Add Pixel', editTitle: 'Edit Pixel',
       namePh: 'Please enter a pixel name', idPh: 'Paste Pixel ID', idErr: 'Please enter a Pixel ID.',
       credHelp: 'Paste an Access Token to also send completed purchases (Purchase) from the server. Leave blank to keep browser events only.',
       credPh: 'Paste access token',
       empty: 'No Pixel detected on your Shopify storefront. Add one manually.',
       deleteTitle: 'Delete this Pixel?', deleteBody: 'This Pixel will be removed from the list. Checkout events will no longer be sent to this ID.',
+      detectedNote: 'Detected Pixel IDs come from your Shopify storefront and cannot be edited. You can still rename the row and paste an Access Token.',
+      removeTitle: 'Remove Conversions API?', removeBody: 'This keeps the detected Pixel and only removes the Access Token.',
+      toast: { added: 'Pixel added.', updated: 'Pixel updated.', primary: 'Access Token saved. This combination is now Primary.', deleted: 'Pixel deleted.', removed: 'Access Token removed.' },
     },
     ga4: {
       title: 'Google Analytics 4',
@@ -9737,28 +9740,35 @@
       credPh: 'Paste API secret',
       empty: 'No Measurement ID detected on your Shopify storefront. Add one manually.',
       deleteTitle: 'Delete this Measurement ID?', deleteBody: 'This Measurement ID will be removed from the list. Checkout events will no longer be sent to this ID.',
+      idFormat: /^G-[A-Z0-9]+$/i, idFormatErr: 'Enter a valid GA4 Measurement ID (G- followed by letters and numbers).',
+      detectedNote: 'Detected Measurement IDs come from your Shopify storefront and cannot be edited. You can still rename the row and paste an API Secret.',
+      removeTitle: 'Remove Measurement Protocol?', removeBody: 'This keeps the detected Measurement ID and only removes the API Secret.',
+      toast: { added: 'Measurement ID added.', updated: 'Measurement ID updated.', primary: 'API secret saved. This combination is now Primary.', deleted: 'Measurement ID deleted.', removed: 'API secret removed.' },
     },
     gtm: {
       title: 'Google Tag Manager',
       desc: 'Send checkout browser events to every listed GTM container.',
       idLabel: 'Container ID', nameLabel: 'Container name', credLabel: '', unit: 'container', units: 'containers',
-      addLabel: 'Add Container', addTitle: 'Add Container', editTitle: 'Edit Container item',
+      addLabel: 'Add Container', addTitle: 'Add Container', editTitle: 'Edit Container',
       note: 'Keep one primary GTM container to avoid duplicate Meta, GA4, or Ads tags.',
       namePh: 'Please enter a container name', idPh: 'GTM-XXXXXX', idErr: 'Please enter a Container ID.',
       empty: 'No GTM container detected on your Shopify storefront. Add one manually.',
       deleteTitle: 'Delete this Container?', deleteBody: 'This Container will be removed from the list. Checkout events will no longer be sent to this ID.',
+      idFormat: /^GTM-[A-Z0-9]+$/i, idFormatErr: 'Enter a valid Container ID (GTM-XXXXXX)',
+      toast: { added: 'Container added.', updated: 'GTM configuration saved.', deleted: 'Container deleted.' },
     },
     trybe: {
       title: 'Trybe Pixel & Orders API',
       desc: 'Install Trybe on Shopify first. BestCheckout cannot detect the Pixel or Orders API key from the Shopify install. Go to Trybe and add a Pixel manually.',
       idLabel: 'Pixel code', nameLabel: 'Name', credLabel: 'Orders API', unit: 'Pixel', units: 'Pixels',
-      addLabel: 'Add Trybe Pixel', addTitle: 'Add Trybe Pixel', editTitle: 'Edit Trybe Pixel item',
+      addLabel: 'Add Trybe Pixel', addTitle: 'Add Trybe Pixel', editTitle: 'Edit Trybe Pixel',
       namePh: 'Enter a name', snippet: true,
       snippetPh: 'Paste the Trybe Pixel JavaScript from the Brand Portal', snippetErr: 'Paste the Trybe Pixel JavaScript snippet',
       credHelp: 'Paste the private Orders API key manually so BestCheckout can also send completed purchases to Trybe from the server. This key is never auto-detected.',
       credPh: 'Paste the Orders API key from Trybe Brand Portal',
       empty: 'No Trybe Pixel yet. Add the Pixel you created for BestCheckout in Trybe.',
       deleteTitle: 'Delete this Trybe Pixel?', deleteBody: 'This Trybe Pixel will be removed from the list. Checkout events will no longer be sent to this Pixel.',
+      toast: { added: 'Trybe Pixel added.', updated: 'Trybe Pixel updated.', deleted: 'Trybe Pixel deleted.' },
       noDetect: true,
     },
   };
@@ -9798,11 +9808,11 @@
     '.ig-foot-note{padding:11px 18px;border-top:1px solid #edf0f3;color:var(--ink-muted);font-size:12px;line-height:1.5}' +
     '.ig-list{margin:0;padding:0 18px 6px;list-style:none}.ig-list li{display:grid;gap:3px;padding:10px 0;border-top:1px solid #eef1f4;color:var(--ink-muted);font-size:12px;line-height:1.5}.ig-list li strong{color:var(--ink);font-size:13px}.ig-list li>span,.ig-list li>code{display:inline}.ig-list code{font:11.5px ui-monospace,Menlo,Consolas,monospace;color:#344054}' +
     '.ig-glyph{font-weight:800;font-size:16px;line-height:1}.ig-glyph-code{font:700 13px/1 ui-monospace,Menlo,Consolas,monospace}' +
-    '.ig-status{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:999px;color:#6b7280;background:#f4f5f7;font-size:11px;font-weight:700;white-space:nowrap}.ig-status i{width:6px;height:6px;border-radius:50%;background:#8a94a6}.ig-status.active{color:#167447;background:#e6f6ec}.ig-status.active i{background:#1a9b56}.ig-status.detected{color:#185e9d;background:#eaf4ff}.ig-status.detected i{background:#3585d6}' +
+    '.ig-status{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:999px;color:#6b7280;background:#f4f5f7;font-size:11px;font-weight:700;white-space:nowrap}.ig-status i{width:6px;height:6px;border-radius:50%;background:#8a94a6}.ig-status.active{color:#167447;background:#e6f6ec}.ig-status.active i{background:#1a9b56}.ig-status.detected{color:#167443;background:#e9f8ef}.ig-status.detected i{background:currentColor}' +
     '.ig-tool{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:start;padding:17px 18px 15px}.ig-tool h2{margin:0;color:var(--ink);font-size:16px;line-height:1.35}.ig-tool p{margin:4px 0 0;color:var(--ink-muted);font-size:12px;line-height:1.5}.ig-tool-actions{display:flex;align-items:center;gap:10px}.ig-tool-actions .btn{height:32px;font-size:12.5px}' +
     '.ig-table{width:100%;border-collapse:collapse;border-top:1px solid var(--hair)}.ig-table th,.ig-table td{padding:12px 16px;border-bottom:1px solid var(--hair);color:var(--ink-body);font-size:13px;text-align:left;vertical-align:middle}.ig-table th{color:var(--ink);background:#f6f8fb;font-size:13px;font-weight:600;white-space:nowrap}.ig-table tbody tr:hover td{background:#fafbfc}.ig-table tbody tr:last-child td{border-bottom:0}.ig-table td.ig-act,.ig-table th.ig-act{text-align:right;white-space:nowrap}' +
     '.ig-table code,.ig-mono{font:12px/1.3 ui-monospace,Menlo,Consolas,monospace;color:#344054}' +
-    '.ig-primary{display:inline-flex;align-items:center;margin-right:6px;padding:2px 7px;border-radius:999px;color:#185e9d;background:#eaf4ff;font-size:11px;font-weight:700}' +
+    '.ig-check{display:inline-flex;align-items:center;gap:7px;color:var(--ink);font-size:13px;cursor:pointer}.ig-check input{width:15px;height:15px;margin:0;accent-color:var(--brand)}' +
     '.ig-icon-btn{display:inline-grid;place-items:center;width:28px;height:28px;margin-left:4px;padding:0;border:0;border-radius:6px;background:none;color:#667085;cursor:pointer}.ig-icon-btn:hover{background:#f2f4f7;color:var(--ink)}.ig-icon-btn[disabled]{opacity:.35;cursor:not-allowed;background:none}' +
     '.ig-empty{padding:36px 18px;border-top:1px solid #eef1f4;color:var(--ink-muted);font-size:13px;text-align:center}' +
     '.ig-note{display:flex;gap:10px;margin:0 18px 14px;padding:10px 11px;border:1px solid #dbe8fb;border-radius:8px;color:#365675;background:#f7faff;font-size:12px;line-height:1.5}.ig-note svg{flex:none;margin-top:1px}.ig-note-copy{display:grid;gap:5px;min-width:0}.ig-note-copy p{margin:0}' +
@@ -9810,7 +9820,7 @@
     '.ig-events code{display:inline-block;max-width:100%;overflow:hidden;padding:2px 4px;border-radius:4px;background:#eff3f7;color:#3e5774;font-size:11px;text-overflow:ellipsis;white-space:nowrap}.ig-events th,.ig-events td{padding-right:11px;padding-left:11px}.ig-events th:first-child,.ig-events td:first-child{padding-left:18px}.ig-events td:first-child code{display:table;max-width:none;margin-bottom:4px}.ig-events td{vertical-align:top}.ig-events .ig-plain{white-space:nowrap}' +
     '.ig-scroll{overflow-x:auto}' +
     '.ig-field{display:grid;gap:7px;margin-top:14px;color:var(--ink);font-size:12.5px;font-weight:650}.ig-field:first-child{margin-top:0}.ig-field .input,.ig-field textarea{width:100%;font-weight:400}.ig-field .input{height:38px}.ig-field textarea{min-height:110px;padding:9px 11px;border:1px solid var(--hair);border-radius:8px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;resize:vertical}' +
-    '.ig-req{color:var(--err);font-weight:600}.ig-help{margin-top:-2px;color:var(--ink-muted);font-size:12px;font-weight:400;line-height:1.5}' +
+    '.ig-req{color:var(--err);font-weight:600}.ig-field .input:disabled{color:#667085;background:#f5f6f8;cursor:not-allowed}.ig-help{margin-top:-2px;color:var(--ink-muted);font-size:12px;font-weight:400;line-height:1.5}' +
     '.ig-invalid,.ig-field .ig-invalid{border-color:var(--err)!important}.ig-err{margin-top:-2px;color:var(--err);font-size:12px;font-weight:400}' +
     '.ig-field-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;color:var(--ink);font-size:12.5px;font-weight:650}.ig-field-head a{color:var(--brand);font-size:12px;font-weight:600}' +
     '.ig-warn{display:flex;gap:8px;margin-top:8px;padding:9px 11px;border:1px solid #ffd8a8;border-radius:8px;color:#8a4b0a;background:#fff8ef;font-size:12px;line-height:1.5}.ig-warn[hidden]{display:none}' +
@@ -9890,10 +9900,10 @@
       'Add Measurement ID': '添加 Measurement ID',
       'Add Container': '添加 Container',
       'Add Trybe Pixel': '添加 Trybe Pixel',
-      'Edit Pixel item': '编辑 Pixel',
+      'Edit Pixel': '编辑 Pixel',
       'Edit Measurement ID item': '编辑 Measurement ID',
-      'Edit Container item': '编辑 Container',
-      'Edit Trybe Pixel item': '编辑 Trybe Pixel',
+      'Edit Container': '编辑 Container',
+      'Edit Trybe Pixel': '编辑 Trybe Pixel',
       'Keep one primary GTM container to avoid duplicate Meta, GA4, or Ads tags.': '建议只保留一个主 GTM Container，避免 Meta、GA4 或 Ads 标签重复触发。',
       'Please enter a pixel name': '请输入 Pixel 名称',
       'Paste Pixel ID': '粘贴 Pixel ID',
@@ -9911,8 +9921,29 @@
       'Paste API secret': '粘贴 API secret',
       'Paste the private Orders API key manually so BestCheckout can also send completed purchases to Trybe from the server. This key is never auto-detected.': '手动粘贴私密的 Orders API key，BestCheckout 即可从服务端向 Trybe 发送已完成的购买。此 key 不会被自动检测。',
       'Paste the Orders API key from Trybe Brand Portal': '粘贴 Trybe Brand Portal 中的 Orders API key',
-      'Detected from your Shopify storefront. To change this ID, update the tag on your storefront and sync again.': '此 ID 从 Shopify 店铺前台检测得到。如需修改，请先更新店铺前台的标签，再重新同步。',
-      'Detected rows cannot be deleted': '检测到的条目不能删除',
+      'Detected Pixel IDs come from your Shopify storefront and cannot be edited. You can still rename the row and paste an Access Token.': '检测到的 Pixel ID 来自 Shopify 店铺前台，不能修改。你仍然可以重命名，也可以粘贴 Access Token。',
+      'Detected Measurement IDs come from your Shopify storefront and cannot be edited. You can still rename the row and paste an API Secret.': '检测到的 Measurement ID 来自 Shopify 店铺前台，不能修改。你仍然可以重命名，也可以粘贴 API Secret。',
+      'Remove Conversions API?': '移除 Conversions API？',
+      'This keeps the detected Pixel and only removes the Access Token.': '检测到的 Pixel 会保留，只移除 Access Token。',
+      'Remove Measurement Protocol?': '移除 Measurement Protocol？',
+      'This keeps the detected Measurement ID and only removes the API Secret.': '检测到的 Measurement ID 会保留，只移除 API Secret。',
+      'Pixel added.': 'Pixel 已添加。',
+      'Pixel updated.': 'Pixel 已更新。',
+      'Pixel deleted.': 'Pixel 已删除。',
+      'Access Token saved. This combination is now Primary.': 'Access Token 已保存，此组合现在是主凭证。',
+      'Access Token removed.': 'Access Token 已移除。',
+      'Measurement ID added.': 'Measurement ID 已添加。',
+      'Measurement ID updated.': 'Measurement ID 已更新。',
+      'Measurement ID deleted.': 'Measurement ID 已删除。',
+      'API secret saved. This combination is now Primary.': 'API secret 已保存，此组合现在是主凭证。',
+      'API secret removed.': 'API secret 已移除。',
+      'Container added.': 'Container 已添加。',
+      'GTM configuration saved.': 'GTM 配置已保存。',
+      'Container deleted.': 'Container 已删除。',
+      'Trybe Pixel added.': 'Trybe Pixel 已添加。',
+      'Trybe Pixel updated.': 'Trybe Pixel 已更新。',
+      'Trybe Pixel deleted.': 'Trybe Pixel 已删除。',
+      'Unable to save': '无法保存',
       'No Pixel detected on your Shopify storefront. Add one manually.': 'Shopify 店铺前台未检测到 Pixel。请手动添加。',
       'No Measurement ID detected on your Shopify storefront. Add one manually.': 'Shopify 店铺前台未检测到 Measurement ID。请手动添加。',
       'No GTM container detected on your Shopify storefront. Add one manually.': 'Shopify 店铺前台未检测到 GTM Container。请手动添加。',
@@ -9926,9 +9957,12 @@
       'Delete this Trybe Pixel?': '删除这个 Trybe Pixel？',
       'This Trybe Pixel will be removed from the list. Checkout events will no longer be sent to this Pixel.': '此 Trybe Pixel 将从列表中移除，结账事件不会再发送到这个 Pixel。',
       'This channel has reached its item limit': '此渠道的条目数已达上限',
-      'This ID is already listed': '此 ID 已在列表中',
+      'This ID already exists': '此 ID 已存在',
+      'This Pixel already exists': '此 Pixel 已存在',
+      'Enter a valid GA4 Measurement ID (G- followed by letters and numbers).': '请输入有效的 GA4 Measurement ID（G- 后接字母和数字）。',
+      'Enter a valid Container ID (GTM-XXXXXX)': '请输入有效的 Container ID（GTM-XXXXXX）',
       'Only one Primary credential is supported per channel': '每个渠道只支持一个主凭证',
-      'Snippet must include a Pixel code (px_...)': '代码片段必须包含 Pixel 代码（px_...）',
+      'Snippet must include a Pixel code (px_…).': '代码片段必须包含 Pixel 代码（px_…）。',
       'Browser events: Detected Meta Pixel, GA4, GTM, and Trybe tags receive the matching browser events in the table.': '浏览器事件：检测到的 Meta Pixel、GA4、GTM 和 Trybe 标签会收到表格中对应的浏览器事件。',
       'Trybe events: Product Viewed, Add to Cart, and Checkout. Product Viewed and Add to Cart stay on the Shopify storefront. BestCheckout maps purchase to Checkout on the thank-you page; begin_checkout has no Trybe mapping. When an Orders API key is saved, completed orders are also submitted via the Orders API.': 'Trybe 事件：Product Viewed、Add to Cart 和 Checkout。Product Viewed 和 Add to Cart 仍由 Shopify 店铺前台发送。BestCheckout 在感谢页把 purchase 映射为 Checkout；begin_checkout 没有 Trybe 映射。保存 Orders API key 后，已完成订单还会通过 Orders API 提交。',
       'Browser events go to every listed ID. Server Purchase uses only the Primary combination with a saved credential.': '浏览器事件发送到列表中的每个 ID。服务端 Purchase 只使用已保存凭证的主凭证组合。',
@@ -9944,14 +9978,13 @@
       'Learn more about pixels': '了解像素',
       'Add custom pixel': '添加自定义像素',
       'Edit custom pixel': '编辑自定义像素',
-      'If you already send events to a destination through Integrations (Meta, GA4, GTM or Trybe, for example), do not send them there again with a custom pixel. Purchases could be counted twice.': '如果已通过集成（例如 Meta、GA4、GTM 或 Trybe）向某个目标发送事件，请不要再用自定义像素重复发送，否则购买可能被重复计算。',
       'No custom pixels yet.': '还没有自定义像素。',
-      'Pixel enabled': '像素已启用',
-      'Pixel disabled': '像素已停用',
-      'Pixel saved and enabled': '像素已保存并启用',
-      'Pixel saved and disabled': '像素已保存，当前为停用状态',
-      'Delete this custom pixel?': '删除这个自定义像素？',
-      'The pixel stops running on checkout and post-purchase pages, and its code is removed.': '该像素将停止在结账页和购后页运行，代码也会被删除。',
+      'Connect pixel': '连接像素',
+      'Pixel name must be 100 characters or fewer.': '像素名称不能超过 100 个字符。',
+      'Tracking code must be 64 KB or smaller.': '追踪代码不能超过 64 KB。',
+      'Enter tracking code first.': '请先输入追踪代码。',
+      'You can add up to 20 custom pixels per store.': '每个店铺最多添加 20 个自定义像素。',
+      'Delete code?': '删除代码？',
       'Available events': '可用事件',
       'Use the same syntax for every event:': '所有事件都使用相同的写法：',
       ". Use the BestCheckout ID below, not the provider's event name.": '。请使用下方的 BestCheckout ID，而不是服务商的事件名。',
@@ -9986,7 +10019,7 @@
       'Install Aimerce on Shopify, then go to': '请先在 Shopify 安装 Aimerce，再前往',
       'and click Sync now.': '并点击「立即同步」。',
       'Aimerce session on orders': '订单带上 Aimerce 会话',
-      'BestCheckout copies cart attributes, including aimPK, to every order it creates in Shopify. This is always on.': 'BestCheckout 会把购物车属性（包括 aimPK）写入它在 Shopify 创建的每一笔订单。此功能始终开启。',
+      'BestCheckout copies the Aimerce session ID (aimPK) from the cart to every order it creates in Shopify. This is always on.': 'BestCheckout 会把购物车里的 Aimerce 会话 ID（aimPK）写入它在 Shopify 创建的每一笔订单。此功能始终开启。',
       'Last seen on order': '最近一次出现在订单',
       'Not seen yet. Place a test order from your Shopify storefront to check.': '还没有出现。请从 Shopify 店铺前台下一笔测试单来检查。',
       'Purchase sent by Aimerce': 'Purchase 由 Aimerce 发送',
@@ -10078,12 +10111,10 @@
       'Browser events': '浏览器事件',
       'go to every ID listed under Meta, GA4, GTM and Trybe, detected or added manually.': '会发送到 Meta、GA4、GTM 和 Trybe 中列出的每个 ID，无论是检测到的还是手动添加的。',
       'Server purchase': '服务端购买事件',
-      'goes only to the ID marked Primary, after you save its Access Token, API Secret or Orders API key.': '只发送给标为主凭证的 ID，且需先保存它的 Access Token、API Secret 或 Orders API key。',
+      'goes only to the Primary ID, the one with a saved Access Token, API Secret or Orders API key.': '只发送给主凭证 ID，也就是已保存 Access Token、API Secret 或 Orders API key 的那一个。',
       'receives purchase as Checkout on the thank-you page. Product Viewed and Add to Cart are sent from your Shopify storefront.': '在感谢页以 Checkout 事件接收 purchase。Product Viewed 和 Add to Cart 由 Shopify 店铺前台发送。',
       'sends Purchase from your Shopify orders, so BestCheckout does not send Purchase to Meta or GA4.': '根据 Shopify 订单发送 Purchase，因此 BestCheckout 不会向 Meta 或 GA4 发送 Purchase。',
       'also sends Purchase from your Shopify orders. Turn on Purchase sent by Aimerce so Meta and GA4 do not count orders twice.': '也会根据 Shopify 订单发送 Purchase。请开启「Purchase 由 Aimerce 发送」，避免 Meta 和 GA4 重复计算订单。',
-      'Klaviyo account': 'Klaviyo 账户',
-      'Connect your Klaviyo account to start sending events.': '连接你的 Klaviyo 账户后即可开始发送事件。',
       'The Aimerce checkout pixel is on, and this custom pixel also loads Aimerce:': 'Aimerce 结账像素已开启，而这个自定义像素也加载了 Aimerce：',
     });
   }
@@ -10109,7 +10140,7 @@
   const igMask = (value) => {
     const v = String(value || '');
     if (!v) return '';
-    return v.length > 10 ? v.slice(0, 4) + '••••' + v.slice(-4) : '••••';
+    return v.length > 8 ? v.slice(0, 4) + '····' + v.slice(-4) : '····';
   };
   const igGo = (path) => { location.hash = '#/settings/' + path; };
   // Detail pages go back to the overview tab the merchant came from.
@@ -10129,7 +10160,7 @@
   // A few short words already carry another page's meaning in the global zh
   // dictionary (e.g. Disabled = store disabled), so these labels pick their
   // own wording and skip the dictionary.
-  const IG_ZH_LABEL = { Disabled: '已停用', Active: '生效中', Primary: '主凭证', 'Coming soon': '即将上线' };
+  const IG_ZH_LABEL = { Disabled: '已停用', Active: '生效中', 'Coming soon': '即将上线' };
   const igLabel = (en) => '<span class="i18n-skip">' + esc(window.I18N && window.I18N.lang === 'zh' && IG_ZH_LABEL[en] ? IG_ZH_LABEL[en] : en) + '</span>';
   const igStatus = (label, tone) => '<span class="ig-status ' + (tone || '') + '"><i></i>' + (IG_ZH_LABEL[label] ? igLabel(label) : esc(label)) + '</span>';
   const igIcon = (kind) => '<span class="ig-ico ' + kind + '" aria-hidden="true">' + IG_ICON[kind]() + '</span>';
@@ -10343,7 +10374,7 @@
     return '<section class="ig-card"><div class="ig-card-head"><strong>Events sent to ad and analytics tags</strong><small>BestCheckout automatically sends the checkout events below to every tag it detects or you add manually. You never need to configure events one by one.</small></div>' +
       '<div class="ig-note">' + I.info + '<div class="ig-note-copy">' +
         '<p><strong>Browser events</strong> <span>go to every ID listed under Meta, GA4, GTM and Trybe, detected or added manually.</span></p>' +
-        '<p><strong>Server purchase</strong> <span>goes only to the ID marked Primary, after you save its Access Token, API Secret or Orders API key.</span></p>' +
+        '<p><strong>Server purchase</strong> <span>goes only to the Primary ID, the one with a saved Access Token, API Secret or Orders API key.</span></p>' +
         '<p><strong>Trybe</strong> <span>receives purchase as Checkout on the thank-you page. Product Viewed and Add to Cart are sent from your Shopify storefront.</span></p>' +
         (aimInUse ? '<p><strong>Aimerce</strong> <span>' + esc(aim.purchaseByAimerce ? 'sends Purchase from your Shopify orders, so BestCheckout does not send Purchase to Meta or GA4.' : 'also sends Purchase from your Shopify orders. Turn on Purchase sent by Aimerce so Meta and GA4 do not count orders twice.') + '</span> <button type="button" class="ig-link" data-ig-go="integrations/aimerce">Manage Aimerce</button></p>' : '') +
       '</div></div>' +
@@ -10399,6 +10430,8 @@
     const a = igState();
     const rows = a.items[ch];
     const detected = rows.some((r) => r.source === 'detected');
+    // One manual Trybe Pixel per store: the button is disabled once it exists.
+    const trybeFull = ch === 'trybe' && rows.filter((r) => r.source !== 'detected').length >= IG_TRYBE_MANUAL_LIMIT;
     const detectPill = cfg.noDetect ? '' : (detected ? igStatus('Detected', 'detected') : igStatus('Not detected'));
     const desc = ch === 'trybe'
       ? '<span>Install Trybe on Shopify first. BestCheckout cannot detect the Pixel or Orders API key from the Shopify install.</span> <span>Go to</span> <a href="https://jointrybe.com/brand/integrations" target="_blank" rel="noopener">Trybe</a> <span>and add a Pixel manually.</span> <a href="help/#guide=trybe-pixel" target="_blank" rel="noopener">Learn more</a>'
@@ -10408,19 +10441,22 @@
       .concat(['<th class="ig-act">Action</th>']).join('');
     const trash = svg('<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/>', 15);
     const pencil = svg('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m14 6 4 4"/>', 15);
-    const body = rows.map((r) => {
+    // The row with a credential (Primary) comes first.
+    const sorted = rows.slice().sort((x, y) => (y.credential ? 1 : 0) - (x.credential ? 1 : 0));
+    const body = sorted.map((r) => {
       const cred = cfg.credLabel
-        ? '<td>' + (r.credential ? '<span class="ig-primary">' + igLabel('Primary') + '</span><span class="ig-mono i18n-skip">' + esc(igMask(r.credential)) + '</span>' : '—') + '</td>'
+        ? '<td>' + (r.credential ? '<span class="ig-mono i18n-skip">' + esc(igMask(r.credential)) + '</span>' : '—') + '</td>'
         : '';
-      const del = r.source === 'detected'
-        ? '<button type="button" class="ig-icon-btn" disabled title="Detected rows cannot be deleted" aria-label="Detected rows cannot be deleted">' + trash + '</button>'
-        : '<button type="button" class="ig-icon-btn" data-ig-del="' + r.id + '" aria-label="Delete">' + trash + '</button>';
-      return '<tr><td class="ig-mono i18n-skip">' + esc(r.targetId) + '</td><td>' + esc(r.source === 'detected' ? 'Detected' : 'Manual setup') + '</td><td class="i18n-skip">' + esc(r.name || r.targetId) + '</td>' + cred +
+      // A detected row stays in the list. Its trash icon only removes the credential, so it shows once one is saved.
+      const label = r.source === 'detected' ? 'Remove' : 'Delete';
+      const del = r.source === 'detected' && !r.credential ? ''
+        : '<button type="button" class="ig-icon-btn" data-ig-del="' + r.id + '" title="' + label + '" aria-label="' + label + '">' + trash + '</button>';
+      return '<tr><td class="ig-mono i18n-skip">' + esc(r.targetId) + '</td><td>' + esc(r.source === 'detected' ? 'Shopify store' : 'Manual setup') + '</td><td class="i18n-skip">' + esc(r.name || '—') + '</td>' + cred +
         '<td class="ig-act"><button type="button" class="ig-icon-btn" data-ig-edit="' + r.id + '" aria-label="Edit">' + pencil + '</button>' + del + '</td></tr>';
     }).join('');
     paint(
       '<style>' + IG_STYLES + '</style><div class="ig-page">' +
-        igHead(cfg.title, desc, detectPill + '<button type="button" class="btn btn-default" data-ig-add>' + esc(cfg.addLabel) + '</button>', ch) +
+        igHead(cfg.title, desc, detectPill + '<button type="button" class="btn btn-default" data-ig-add' + (trybeFull ? ' disabled' : '') + '>' + esc(cfg.addLabel) + '</button>', ch) +
         '<section class="ig-card">' +
         ((ch === 'meta' || ch === 'ga4') && igAimerceOn() ? igAimerceNote(ch) : '') +
         (ch === 'meta' && aimerceMetaOverlap() ? igAimerceOverlapNote('meta') : '') +
@@ -10431,14 +10467,7 @@
       '</div>'
     );
     igWire();
-    root.querySelector('[data-ig-add]').onclick = () => {
-      const manual = rows.filter((r) => r.source !== 'detected').length;
-      if (rows.length >= IG_LIMITS[ch] || (ch === 'trybe' && manual >= IG_TRYBE_MANUAL_LIMIT)) {
-        toast('This channel has reached its item limit', 'error');
-        return;
-      }
-      openIgItem(ch, null);
-    };
+    root.querySelector('[data-ig-add]').onclick = () => openIgItem(ch, null);
     root.querySelectorAll('[data-ig-edit]').forEach((el) => {
       el.onclick = () => openIgItem(ch, rows.find((r) => String(r.id) === el.getAttribute('data-ig-edit')));
     });
@@ -10447,20 +10476,32 @@
     });
   }
 
-  function deleteIgItem(ch, row, after) {
-    if (!row || row.source === 'detected') return;
+  // Manual rows are deleted. Detected rows keep the ID and only lose the credential.
+  function deleteIgItem(ch, row) {
+    if (!row) return;
     const cfg = IG_TAGS[ch];
+    const detectedRow = row.source === 'detected';
     confirm({
-      title: cfg.deleteTitle, okText: 'Delete', danger: true,
-      content: cfg.deleteBody,
+      title: detectedRow ? cfg.removeTitle : cfg.deleteTitle, okText: detectedRow ? 'Remove' : 'Delete', danger: true,
+      content: detectedRow ? cfg.removeBody : cfg.deleteBody,
       onOk: () => {
         const a = igState();
-        a.items[ch] = a.items[ch].filter((r) => r.id !== row.id);
-        if (after) after();
-        toast('Deleted');
+        if (detectedRow) row.credential = '';
+        else a.items[ch] = a.items[ch].filter((r) => r.id !== row.id);
+        toast(detectedRow ? cfg.toast.removed : cfg.toast.deleted);
         renderIgTag(ch);
       },
     });
+  }
+
+  // Errors returned when saving open on top of the form, so the input is kept.
+  function igSaveError(message) {
+    const dialog = modal({
+      title: 'Unable to save', width: 460, okText: 'Close', hideCancel: true,
+      body: '<p style="margin:0">' + esc(message) + '</p>',
+      onOk: (m, close) => close(),
+    });
+    if (window.I18N && window.I18N.apply) window.I18N.apply(dialog.m);
   }
 
   function openIgItem(ch, row) {
@@ -10472,28 +10513,28 @@
       '<label class="ig-field"><span>' + esc(label) + (opts && opts.required ? ' <b class="ig-req">*</b>' : '') + '</span>' + inner + '</label>' +
       (opts && opts.help ? '<div class="ig-help">' + esc(opts.help) + '</div>' : '');
     const input = (key, value, placeholder, opts) =>
-      '<input class="input" type="' + ((opts && opts.secret) ? 'password' : 'text') + '" autocomplete="off" spellcheck="false" data-ig-key="' + key + '"' +
-      ((opts && opts.readOnly) ? ' readonly' : '') + ' placeholder="' + esc(placeholder) + '" value="' + esc(value || '') + '" />';
-    let body = cfg.note ? '<p class="ig-help" style="margin:0 0 14px">' + esc(cfg.note) + '</p>' : '';
+      '<input class="input" type="text" autocomplete="off" spellcheck="false" data-ig-key="' + key + '"' +
+      ((opts && opts.disabled) ? ' disabled' : '') + ' placeholder="' + esc(placeholder) + '" value="' + esc(value || '') + '" />';
+    const note = cfg.note || (detectedRow ? cfg.detectedNote : '');
+    let body = note ? '<p class="ig-help" style="margin:0 0 14px">' + esc(note) + '</p>' : '';
     body += field(cfg.nameLabel, input('name', editing ? row.name : '', cfg.namePh));
     if (cfg.snippet) {
       body += field('Pixel snippet', '<textarea data-ig-key="snippet" spellcheck="false" placeholder="' + esc(cfg.snippetPh) + '">' + esc(editing ? (row.snippet || '') : '') + '</textarea>', { required: true });
     } else {
-      body += field(cfg.idLabel, input('target', editing ? row.targetId : '', cfg.idPh, { readOnly: detectedRow }), { required: true });
-      if (detectedRow) body += '<div class="ig-help">Detected from your Shopify storefront. To change this ID, update the tag on your storefront and sync again.</div>';
+      body += field(cfg.idLabel, input('target', editing ? row.targetId : '', cfg.idPh, { disabled: detectedRow }), { required: true });
     }
     if (cfg.credLabel) {
       body += '<div class="ig-field-head" style="margin-top:16px"><span>' + esc(cfg.credLabel) + '</span></div>' +
         '<div class="ig-help" style="margin-top:6px">' + esc(cfg.credHelp) + '</div>' +
-        '<div style="margin-top:8px">' + input('credential', editing ? row.credential : '', cfg.credPh, { secret: true }) + '</div>';
+        '<div style="margin-top:8px">' + input('credential', editing ? row.credential : '', cfg.credPh) + '</div>';
     }
-    const canDelete = editing && !detectedRow;
+    const removeLabel = !editing ? '' : !detectedRow ? 'Delete' : (row.credential ? 'Remove' : '');
     const dialog = modal({
       title: editing ? cfg.editTitle : cfg.addTitle,
       width: 520,
       body,
       okText: 'Save',
-      extraLeft: canDelete ? '<button type="button" class="btn" data-disc style="color:var(--err);border:1px solid var(--err);background:#fff">Delete</button>' : '',
+      extraLeft: removeLabel ? '<button type="button" class="btn" data-disc style="color:var(--err);border:1px solid var(--err);background:#fff">' + removeLabel + '</button>' : '',
       onExtra: (m, close) => { close(); deleteIgItem(ch, row); },
       onOk: (m, close) => {
         const val = (key) => { const el = m.querySelector('[data-ig-key="' + key + '"]'); return el ? el.value.trim() : ''; };
@@ -10506,7 +10547,7 @@
           snippet = val('snippet');
           if (!snippet) { igFieldError(el('snippet'), cfg.snippetErr); return; }
           const match = snippet.match(IG_TRYBE_PIXEL);
-          if (!match) { toast('Snippet must include a Pixel code (px_...)', 'error'); return; }
+          if (!match) { igFieldError(el('snippet'), 'Snippet must include a Pixel code (px_…).'); return; }
           targetId = match[1];
         } else if (!targetId) {
           igFieldError(el('target'), cfg.idErr);
@@ -10514,11 +10555,13 @@
         }
         const list = a.items[ch];
         if (list.some((r) => r.targetId === targetId && (!editing || r.id !== row.id))) {
-          toast('This ID is already listed', 'error');
+          igFieldError(el(cfg.snippet ? 'snippet' : 'target'), cfg.snippet ? 'This Pixel already exists' : 'This ID already exists');
           return;
         }
+        if (cfg.idFormat && !detectedRow && !cfg.idFormat.test(targetId)) { igFieldError(el('target'), cfg.idFormatErr); return; }
+        if (!editing && list.length >= IG_LIMITS[ch]) { igSaveError('This channel has reached its item limit'); return; }
         if (credential && list.some((r) => r.credential && (!editing || r.id !== row.id))) {
-          toast('Only one Primary credential is supported per channel', 'error');
+          igSaveError('Only one Primary credential is supported per channel');
           return;
         }
         if (editing) {
@@ -10530,7 +10573,7 @@
           list.push({ id: igNextId(list), targetId, name, source: 'manual', credential, snippet });
         }
         close();
-        toast('Saved');
+        toast(credential && cfg.toast.primary ? cfg.toast.primary : (editing ? cfg.toast.updated : cfg.toast.added));
         renderIgTag(ch);
       },
     });
@@ -10541,7 +10584,7 @@
 
   // ---- Aimerce ----
   // Aimerce sends Purchase from Shopify orders. BestCheckout's part:
-  // - copy the cart attributes (including aimPK) onto every written-back order,
+  // - copy the cart's aimPK, and no other cart attribute, onto every written-back order,
   //   which is always on for every store;
   // - per store, run Aimerce's checkout pixel on the checkout pages, so Aimerce
   //   receives the checkout steps. It is the same code a merchant would paste as
@@ -10638,7 +10681,7 @@
             '<small>' + esc(via === 'builtin' ? 'On. BestCheckout runs the Aimerce checkout pixel on every checkout page.' : via === 'custom' ? 'Sent by your own custom pixel. Switch to the built-in checkout pixel below so you no longer maintain the code.' : 'Off. Turn it on below. You don\'t need to add any code.') + '</small>' +
           '</div></div>' +
           '<div class="ig-step">' + check(Boolean(s.lastSession)) + '<div class="ig-step-copy"><strong>Aimerce session on orders</strong>' +
-            '<small>BestCheckout copies cart attributes, including aimPK, to every order it creates in Shopify. This is always on.</small>' +
+            '<small>BestCheckout copies the Aimerce session ID (aimPK) from the cart to every order it creates in Shopify. This is always on.</small>' +
             '<small class="ig-step-meta">' + sessionLine + '</small>' +
           '</div></div>' +
           '<div class="ig-step">' + check(on) + '<div class="ig-step-copy"><strong>Purchase sent by Aimerce</strong>' +
@@ -10748,7 +10791,6 @@
           : aimerceVia() === 'custom'
             ? '<div class="ig-note">' + I.info + '<div class="ig-note-copy"><p><span>BestCheckout now has a built-in Aimerce checkout pixel. Turn it on, then delete this custom pixel:</span> <strong class="i18n-skip">' + esc(aimerceCustomPixel().name) + '</strong><span>.</span> <button type="button" class="ig-link" data-ig-go="integrations/aimerce">Open Aimerce</button></p></div></div>'
             : '') +
-        '<div class="ig-note warn">' + I.info + '<div class="ig-note-copy"><p>If you already send events to a destination through Integrations (Meta, GA4, GTM or Trybe, for example), do not send them there again with a custom pixel. Purchases could be counted twice.</p></div></div>' +
         (list.length
           ? '<div class="ig-scroll"><table class="ig-table"><thead><tr><th>Name</th><th>Status</th><th class="ig-act">Action</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
           : '<div class="ig-empty">No custom pixels yet.</div>') +
@@ -10763,8 +10805,12 @@
       el.onclick = () => {
         const p = byId('data-igp-toggle', el);
         if (!p) return;
+        if (!p.enabled) {
+          // Turning a pixel on checks its code first. Turning it off never does.
+          const problem = igCodeError(p.code);
+          if (problem) { toast(problem, 'error'); return; }
+        }
         p.enabled = !p.enabled;
-        toast(p.enabled ? 'Pixel enabled' : 'Pixel disabled');
         renderIgPixels();
         const again = root.querySelector('[data-igp-toggle="' + p.id + '"]');
         if (again) again.focus({ preventScroll: true });
@@ -10775,11 +10821,10 @@
         const p = byId('data-igp-del', el);
         if (!p) return;
         confirm({
-          title: 'Delete this custom pixel?', okText: 'Delete', danger: true,
-          content: 'The pixel stops running on checkout and post-purchase pages, and its code is removed.',
+          title: 'Delete code?', okText: 'Delete', danger: true,
+          content: p.name,
           onOk: () => {
             a.customPixels = a.customPixels.filter((item) => item.id !== p.id);
-            toast('Deleted');
             renderIgPixels();
           },
         });
@@ -10791,9 +10836,18 @@
     return String(code || '').split('\n').some((line) => /^\s*analytics\.subscribe\s*\(/.test(line));
   }
 
+  const IG_PIXEL_LIMIT = 20;
+  // Parses the code without running it. Returns the first problem, or ''.
+  function igCodeError(code) {
+    if (!String(code || '').trim()) return 'Enter tracking code first.';
+    try { new Function(code); } catch (e) { return e.message; }
+    return '';
+  }
+
   function openIgPixel(px) {
     const a = igState();
     const editing = Boolean(px);
+    const connected = editing ? px.enabled : true;
     const code = editing ? px.code : IG_PIXEL_TEMPLATE;
     const body =
       '<label class="ig-field"><span>Name <b class="ig-req">*</b></span><input class="input" type="text" autocomplete="off" data-ig-key="pname" value="' + esc(editing ? px.name : '') + '" /></label>' +
@@ -10806,25 +10860,32 @@
       width: 640,
       body,
       okText: 'Save',
+      extraLeft: '<label class="ig-check"><input type="checkbox" data-igp-connect' + (connected ? ' checked' : '') + ' /><span>Connect pixel</span></label>',
       onOk: (m, close) => {
         const nameEl = m.querySelector('[data-ig-key="pname"]');
         const codeEl = m.querySelector('[data-ig-key="pcode"]');
         const name = nameEl.value.trim();
         const value = codeEl.value;
         let invalid = false;
+        const enabled = Boolean(m.querySelector('[data-igp-connect]').checked);
         if (!name) { igFieldError(nameEl, 'Enter a pixel name.'); invalid = true; }
+        else if (name.length > 100) { igFieldError(nameEl, 'Pixel name must be 100 characters or fewer.'); invalid = true; }
         if (!value.trim()) { igFieldError(codeEl, 'Enter tracking code.'); invalid = true; }
+        else if (new Blob([value]).size > 64 * 1024) { igFieldError(codeEl, 'Tracking code must be 64 KB or smaller.'); invalid = true; }
+        else if (enabled && igCodeError(value)) { igFieldError(codeEl, igCodeError(value)); invalid = true; }
         if (invalid) return;
-        // New pixels start on. Editing keeps the switch as it is in the list.
-        const enabled = editing ? px.enabled : true;
+        if (!editing && a.customPixels.length >= IG_PIXEL_LIMIT) {
+          toast('You can add up to 20 custom pixels per store.', 'error');
+          return;
+        }
         if (editing) {
           px.name = name;
           px.code = value;
+          px.enabled = enabled;
         } else {
           a.customPixels.push({ id: igNextId(a.customPixels), name, code: value, enabled });
         }
         close();
-        toast(enabled ? 'Pixel saved and enabled' : 'Pixel saved and disabled');
         renderIgPixels();
       },
     });
@@ -11281,7 +11342,9 @@
       'Enter a valid email address.': '请输入有效的邮箱地址。',
       'Test event sent': '测试事件已发送',
       'Event accepted': '已接收',
-      'No events sent in this session.': '这次还没有发送事件。',
+      'No recent events.': '暂无最近事件。',
+      'Account:': '账户：',
+      'Connected at': '连接时间',
       'Recent events': '最近发送',
       'Abandoned checkout flow': '弃单 Flow',
       'In Klaviyo, open Flows, choose Create flow, then Create from scratch.': '在 Klaviyo 打开 Flows，选择 Create flow，再选择 Create from scratch。',
@@ -11314,6 +11377,11 @@
     } catch (e) {
       return '';
     }
+  }
+  function klaviyoNow() {
+    const d = new Date();
+    const two = (n) => String(n).padStart(2, '0');
+    return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()) + ' ' + two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds());
   }
   function klaviyoStoreName() {
     return (window.SITE && window.SITE.store) || 'Lavender Labs';
@@ -11350,9 +11418,10 @@
     const actions = k.connected
       ? '<button type="button" class="btn btn-default" data-kv-disconnect>Disconnect</button>'
       : '<button type="button" class="btn btn-primary" data-kv-connect>Connect</button>';
-    const intro = k.connected
-      ? '<span>Connected to</span> <span class="i18n-skip">' + esc(k.accountName) + '</span>'
-      : esc('Connect your Klaviyo account to start sending events.');
+    const account = k.connected
+      ? '<p class="kv-account"><span>Account:</span> <span class="i18n-skip">' + esc(k.accountName || 'Klaviyo') + '</span>' +
+          (k.connectedAt ? ' · <span>Connected at</span> <span class="i18n-skip">' + esc(k.connectedAt) + '</span>' : '') + '</p>'
+      : '';
     let lastGroup = '';
     const bcRows = KLAVIYO_EVENTS.map((ev) => {
       const on = k.enabled[ev.id] !== false;
@@ -11361,7 +11430,7 @@
         : '';
       return head +
         '<div class="kv-line kv-ctrl' + (on ? '' : ' off') + '">' +
-          '<button type="button" class="kv-send" data-kv-event="' + esc(ev.id) + '" aria-label="' + esc(ev.label) + '"><span class="set-switch' + (on ? ' on' : '') + '"><span class="set-knob"></span></span></button>' +
+          '<button type="button" class="kv-send" data-kv-event="' + esc(ev.id) + '" role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="' + esc(ev.label) + '"' + (k.connected ? '' : ' disabled') + '><span class="set-switch' + (on ? ' on' : '') + '"><span class="set-knob"></span></span></button>' +
           '<div class="kv-main"><div class="kv-name">' + esc(ev.label) + ' <span class="kv-metric i18n-skip">' + esc(ev.metric) + '</span></div>' +
             '<div class="kv-when">' + esc(ev.when) + '</div></div>' +
         '</div>';
@@ -11382,9 +11451,9 @@
     const logSlice = logAll.slice((KLAVIYO_LOG_PAGE.page - 1) * KLAVIYO_LOG_PAGE.size, KLAVIYO_LOG_PAGE.page * KLAVIYO_LOG_PAGE.size);
     const logRows = logSlice.length
       ? logSlice.map((row) =>
-          '<tr><td>' + esc(klaviyoWhen(row.at)) + '</td><td class="i18n-skip">' + esc(row.metric) + '</td><td class="i18n-skip">' + esc(row.email) + '</td><td><span class="pill pill-green"><span class="dot"></span>Event accepted</span></td></tr>'
+          '<tr><td>' + esc(klaviyoWhen(row.at)) + '</td><td class="i18n-skip">' + esc(row.metric) + '</td><td class="i18n-skip">' + esc(row.email) + '</td></tr>'
         ).join('')
-      : '<tr><td colspan="4" class="kv-empty">No events sent in this session.</td></tr>';
+      : '<tr><td colspan="3" class="kv-empty">No recent events.</td></tr>';
     const logPagerItem = (label, page, opts) => {
       opts = opts || {};
       return '<span class="pg-item' + (opts.active ? ' active' : '') + (opts.disabled ? ' disabled' : '') + '"' +
@@ -11402,7 +11471,7 @@
       : '';
     paint(
       '<style>' + IG_STYLES + '</style><div class="mb-4">' + igHead('Klaviyo', '<span>Use checkout, post-purchase and subscription events in your Klaviyo flows.</span> <a href="help/#guide=klaviyo" target="_blank" rel="noopener">Learn more</a>', '', 'klaviyo') + '</div>' +
-      '<section class="kv-card"><div class="kv-head"><span class="kv-mark" aria-hidden="true"><svg viewBox="0 0 116 77" width="26" height="17"><path fill="#fff" d="M0 0h116L92 38.5 116 77H0z"/></svg></span><div><h2>Klaviyo account</h2><p>' + intro + '</p></div><div class="kv-actions">' + status + actions + '</div></div></section>' +
+      '<section class="kv-card"><div class="kv-head"><span class="kv-mark" aria-hidden="true"><svg viewBox="0 0 116 77" width="26" height="17"><path fill="#fff" d="M0 0h116L92 38.5 116 77H0z"/></svg></span><div><h2>Klaviyo</h2><p>After Klaviyo is connected, BestCheckout sends checkout and subscription contract events to Klaviyo.</p></div><div class="kv-actions">' + status + actions + '</div></div>' + account + '</section>' +
       '<section class="kv-card"><div class="kv-name">Events in this Klaviyo account</div>' +
         '<div class="kv-split">' +
           '<div class="kv-source"><h3>Shopify Klaviyo app</h3><p class="kv-when">Sent by the Klaviyo app installed on Shopify.</p>' +
@@ -11412,7 +11481,7 @@
             bcRows +
           '</div>' +
         '</div></section>' +
-      '<section class="kv-card kv-log-card"><div class="kv-log-head"><span class="kv-log-ico" aria-hidden="true">' + svg('<path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><path d="M8 13h8M8 17h6"/>') + '</span><div class="kv-name">Recent events</div></div><table class="kv-log"><thead><tr><th>Time</th><th>Klaviyo metric</th><th>Email</th><th>Status</th></tr></thead><tbody>' + logRows + '</tbody></table>' + logFoot + '</section>'
+      '<section class="kv-card kv-log-card"><div class="kv-log-head"><span class="kv-log-ico" aria-hidden="true">' + svg('<path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5"/><path d="M8 13h8M8 17h6"/>') + '</span><div class="kv-name">Recent events</div></div><table class="kv-log"><thead><tr><th>Time</th><th>Klaviyo metric</th><th>Email</th></tr></thead><tbody>' + logRows + '</tbody></table>' + logFoot + '</section>'
     );
     if (root) root.scrollTop = scroll;
     igWire();
@@ -11483,6 +11552,7 @@
       const k = klaviyoState();
       k.connected = true;
       k.accountName = klaviyoStoreName();
+      k.connectedAt = klaviyoNow();
       finish();
       toast('Klaviyo connected');
       renderKlaviyo();
@@ -11497,6 +11567,7 @@
         const k = klaviyoState();
         k.connected = false;
         k.accountName = '';
+        k.connectedAt = '';
         toast('Klaviyo disconnected');
         renderKlaviyo();
       },
@@ -12211,6 +12282,8 @@
   .kv-head { display: flex; align-items: center; gap: 14px; }
   .kv-head > div:nth-child(2) { flex: 1; min-width: 0; }
   .kv-head h2 { margin: 0; font-size: 16px; font-weight: 600; color: var(--ink); }
+  .kv-account { margin: 12px 0 0; color: var(--ink-muted); font-size: 13px; line-height: 1.5; }
+  .kv-send:disabled { cursor: not-allowed; opacity: .5; }
   .kv-head p { margin: 4px 0 0; color: var(--ink-body); font-size: 13px; line-height: 1.5; }
   .kv-aside { color: var(--ink-muted) !important; }
   .kv-mark { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: #1a1a1a; flex: none; }

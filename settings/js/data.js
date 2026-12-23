@@ -8066,7 +8066,7 @@ window.DATA_SETTINGS = {
       code: 'analytics.subscribe("purchase", (event) => {\n  const checkout = event.data?.checkout;\n  console.log("' + name + '", checkout?.order?.id, checkout?.totalPrice?.amount);\n});',
     };
   }
-  function klaviyo(on) { return { connected: on, accountName: on ? store : '', enabled: {}, deliveries: [] }; }
+  function klaviyo(on) { return { connected: on, accountName: on ? store : '', connectedAt: on ? '2026-11-12 09:30:00' : '', enabled: {}, deliveries: [] }; }
   // Nothing set up. Each store starts here and turns on what it uses.
   function base() {
     return {
