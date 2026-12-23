@@ -9858,8 +9858,6 @@
       'Browser events: Every listed Meta Pixel, GA4, GTM, and Trybe ID, detected or added manually, receives the matching browser events in the table.': '浏览器事件：列表中的每个 Meta Pixel、GA4、GTM 和 Trybe ID，无论是检测到的还是手动添加的，都会接收下表中对应的浏览器事件。',
       'TikTok Pixel & Events API': 'TikTok Pixel 与 Events API',
       'Snap Pixel & Conversions API': 'Snap Pixel 与 Conversions API',
-      'Found on your Shopify storefront': '在 Shopify 店铺前台发现',
-      'These tools run on your Shopify storefront but are not set up in BestCheckout yet.': '这些工具已在你的 Shopify 店铺前台运行，但还没有在 BestCheckout 中设置。',
       'No integrations connected yet': '还没有接入任何集成',
       'Browse integrations to send checkout events to your ad, analytics and marketing tools.': '浏览集成，把结账事件发送到你的广告、分析和营销工具。',
       'No integrations match your search.': '没有匹配的集成。',
@@ -10239,9 +10237,10 @@
       const aim = aimerceState();
       const via = aimerceVia();
       const aimMeta = [span(via === 'builtin' ? 'Checkout events on' : via === 'custom' ? 'Checkout events from your custom pixel' : 'Checkout events off'), span(aim.purchaseByAimerce ? 'Purchase sent by Aimerce' : 'Purchase sent by BestCheckout')];
-      if (!shopifyWritebackOk() && (via || aim.purchaseByAimerce || aim.detected)) aimMeta.push('<span class="ig-row-warn">' + esc('Shopify connection needs attention') + '</span>');
+      if (!shopifyWritebackOk()) aimMeta.push('<span class="ig-row-warn">' + esc('Shopify connection needs attention') + '</span>');
       if (via || aim.purchaseByAimerce) return { inUse: true, status: igStatus('Active', 'active'), meta: aimMeta, action: 'Manage' };
-      if (aim.detected) return { inUse: false, found: true, status: igStatus('Detected', 'detected'), meta: [span('Detected on your Shopify storefront')].concat(aimMeta), action: 'Set up' };
+      // Detected only: shown on the All integrations tile, not listed under Connected.
+      if (aim.detected) return { inUse: false, status: igStatus('Detected', 'detected'), meta: [], action: 'Set up' };
       return { inUse: false, status: igStatus('Not set up'), meta: [], action: 'Set up' };
     }
     if (item.key === 'klaviyo') {
@@ -10273,7 +10272,6 @@
   function igConnectedTab() {
     const all = IG_CATALOG.map((item) => ({ item, info: igInfo(item) }));
     const used = all.filter((x) => x.info.inUse);
-    const found = all.filter((x) => x.info.found);
     const list = used.length
       ? used.map((x) => igRow(x.item, x.info)).join('')
       : '<div class="ig-empty-state"><strong>No integrations connected yet</strong><small>Browse integrations to connect the tools this store uses.</small><button type="button" class="btn btn-primary" data-ig-go="integrations/all">Browse integrations</button></div>';
@@ -10283,11 +10281,7 @@
       '</div>' +
       // Tag detection only applies to ad and analytics tags, so the note says so.
       '<div class="ig-note">' + I.info + '<div class="ig-note-copy"><p><strong>Ad and analytics tags:</strong> <span>BestCheckout sends checkout events to tags detected on your Shopify storefront and to tags you add manually.</span> <span>If a tag is not detected, go to</span> <button type="button" class="ig-link" data-ig-go="base">Shopify connection</button> <span>and click Sync now, or add it manually in its integration.</span></p></div></div>' +
-      list + '</section>' +
-      (found.length
-        ? '<section class="ig-card"><div class="ig-card-head"><strong>Found on your Shopify storefront</strong><small>These tools run on your Shopify storefront but are not set up in BestCheckout yet.</small></div>' +
-          found.map((x) => igRow(x.item, x.info)).join('') + '</section>'
-        : '');
+      list + '</section>';
   }
 
   function igMatches(item, q) {
