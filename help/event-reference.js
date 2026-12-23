@@ -193,7 +193,7 @@
       inner = '<div class="cpx-panel"><div class="cpx-card-header"><span aria-hidden="true" class="cpx-code-icon">&lt;/&gt;</span><div class="cpx-heading"><strong>' + esc(t('Customer events')) + '</strong><div class="cpx-hint">' + esc(t('Subscribe to checkout and post-purchase events with JavaScript.')) + ' <span class="cpx-link">' + esc(t('Learn more about pixels')) + '</span></div></div><span class="cpx-button">' + esc(t('Add custom pixel')) + '</span></div>' +
         '<table class="cpx-table" aria-label="' + esc(t('Customer events')) + '"><thead><tr><th scope="col">' + esc(t('Name')) + '</th><th scope="col">' + esc(t('Status')) + '</th><th scope="col">' + esc(t('Action')) + '</th></tr></thead><tbody>' +
         [['Affiliate purchase tracking', true], ['Checkout funnel analytics', false]].map(function (row) {
-          return '<tr><td>' + esc(t(row[0])) + '</td><td><span class="cpx-status' + (row[1] ? ' is-enabled' : '') + '">' + esc(t(row[1] ? 'Enabled' : 'Disabled')) + '</span></td><td><div class="cpx-actions">' + ICON_EDIT + '<span class="cpx-button">' + esc(t(row[1] ? 'Disable' : 'Enable')) + '</span>' + ICON_DELETE + '</div></td></tr>';
+          return '<tr><td>' + esc(t(row[0])) + '</td><td><span class="cpx-switch' + (row[1] ? ' is-on' : '') + '" role="img" aria-label="' + esc(t(row[1] ? 'Enabled' : 'Disabled')) + '"></span></td><td><div class="cpx-actions">' + ICON_EDIT + ICON_DELETE + '</div></td></tr>';
         }).join('') + '</tbody></table></div>';
     } else {
       var template = t('// Step 1: Paste JavaScript only, without <script> tags.\n// Initialize your tracking tool or add standalone code here.') + '\n\n' +
@@ -204,7 +204,7 @@
         '<div><div class="cpx-code-header"><strong class="cpx-required">' + esc(t('Tracking code')) + '</strong><span class="cpx-link">' + esc(t('View event reference')) + ' ↗</span></div>' +
         '<div class="cpx-warning">' + ICON_WARNING + '<span>' + esc(t("This pixel isn't subscribed to any events. It won't track customer activity until you subscribe to an event.")) + '</span></div>' +
         '<pre class="cpx-code"><code>' + esc(template) + '</code></pre></div>' +
-        '<div class="cpx-footer"><span class="cpx-connect"><span class="cpx-check" aria-hidden="true"><svg viewBox="0 0 12 12" width="10" height="10"><path d="m2.5 6.2 2.3 2.3 4.7-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' + esc(t('Connect pixel')) + '</span><span class="cpx-button">' + esc(t('Cancel')) + '</span><span class="cpx-button cpx-primary">' + esc(t('Save')) + '</span></div></div>';
+        '<div class="cpx-footer"><span class="cpx-button">' + esc(t('Cancel')) + '</span><span class="cpx-button cpx-primary">' + esc(t('Save')) + '</span></div></div>';
     }
     return '<figure class="guide-screenshot cpx-figure"><div class="guide-frame cpx-frame">' + inner + '</div><figcaption>' + esc(t(caption)) + '</figcaption></figure>';
   }

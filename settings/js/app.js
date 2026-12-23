@@ -9765,7 +9765,7 @@
 
   const IG_STYLES =
     '.ig-page{display:grid;gap:16px;max-width:1080px}.ig-page>.flex{margin-bottom:0}' +
-    '.ig-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.ig-head a{color:var(--brand)}.ig-head a:hover{text-decoration:underline}' +
+    '.ig-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 12px}.ig-head-sub{grid-column:1/-1;max-width:860px;margin-left:44px;font-size:13px;line-height:1.5}.ig-head-act{display:flex;grid-row:1;grid-column:2;align-items:center;gap:8px}.ig-head a{color:var(--brand)}.ig-head a:hover{text-decoration:underline}' +
     '.ig-card>.ig-scroll:first-child .ig-table{border-top:0}.ig-card>.ig-empty:first-child{border-top:0}.ig-card>.ig-note:first-child{margin-top:14px}' +
     '.ig-card{overflow:hidden;border:1px solid var(--hair);border-radius:12px;background:#fff}' +
     '.ig-card-head{display:grid;gap:3px;padding:16px 18px 12px}.ig-card-head strong{color:var(--ink);font-size:14px}.ig-card-head small{color:var(--ink-muted);font-size:12px;line-height:1.5}' +
@@ -9785,7 +9785,7 @@
     '.ig-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}' +
     '.ig-tile{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--hair);border-radius:12px;background:#fff;cursor:pointer;transition:border-color .15s,box-shadow .15s}.ig-tile:hover{border-color:#c9d5e6;box-shadow:0 2px 8px rgba(16,24,40,.06)}.ig-tile.soon{cursor:default}.ig-tile.soon:hover{border-color:var(--hair);box-shadow:none}' +
     '.ig-tile-head{display:flex;align-items:center;gap:10px;min-width:0}.ig-tile-name{display:grid;gap:3px;min-width:0}.ig-tile-name strong{color:var(--ink);font-size:13.5px;line-height:1.3}.ig-tile-name .ig-cat{justify-self:start}' +
-    '.ig-tile p{display:-webkit-box;flex:1;margin:0;overflow:hidden;color:var(--ink-muted);font-size:12px;line-height:1.5;-webkit-box-orient:vertical;-webkit-line-clamp:2}.ig-tile-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px}.ig-tile-foot .btn{height:30px;font-size:12px}' +
+    '.ig-tile p{display:-webkit-box;flex:1;margin:0;overflow:hidden;color:var(--ink-muted);font-size:12px;line-height:1.5;-webkit-box-orient:vertical;-webkit-line-clamp:2}.ig-tile-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px}.ig-tile-foot .btn{flex:none;height:30px;font-size:12px}.ig-tile-status{display:flex;flex-wrap:wrap;gap:6px;min-width:0}' +
     '.ig-no-result{padding:28px 0;color:var(--ink-muted);font-size:13px;text-align:center}' +
     '.ig-missing{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;padding:11px 12px;border-radius:8px;background:#f7f9fb;color:var(--ink-body);font-size:12.5px;line-height:1.5}.ig-missing svg{flex:none;color:#667085}' +
     '.ig-step{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;padding:12px 18px;border-top:1px solid #eef1f4}.ig-step-copy{display:grid;gap:3px;min-width:0}.ig-step-copy strong{color:var(--ink);font-size:13px}.ig-step-copy small{color:var(--ink-muted);font-size:12px;line-height:1.5}.ig-step-copy .ig-step-meta{color:var(--ink-body)}' +
@@ -9804,7 +9804,6 @@
     '.ig-table code,.ig-mono{font:12px/1.3 ui-monospace,Menlo,Consolas,monospace;color:#344054}' +
     '.ig-primary{display:inline-flex;align-items:center;margin-right:6px;padding:2px 7px;border-radius:999px;color:#185e9d;background:#eaf4ff;font-size:11px;font-weight:700}' +
     '.ig-icon-btn{display:inline-grid;place-items:center;width:28px;height:28px;margin-left:4px;padding:0;border:0;border-radius:6px;background:none;color:#667085;cursor:pointer}.ig-icon-btn:hover{background:#f2f4f7;color:var(--ink)}.ig-icon-btn[disabled]{opacity:.35;cursor:not-allowed;background:none}' +
-    '.ig-text-btn{padding:4px 6px;border:0;border-radius:6px;background:none;color:var(--brand);font-size:12.5px;font-weight:600;cursor:pointer}.ig-text-btn:hover{background:#eef4ff}' +
     '.ig-empty{padding:36px 18px;border-top:1px solid #eef1f4;color:var(--ink-muted);font-size:13px;text-align:center}' +
     '.ig-note{display:flex;gap:10px;margin:0 18px 14px;padding:10px 11px;border:1px solid #dbe8fb;border-radius:8px;color:#365675;background:#f7faff;font-size:12px;line-height:1.5}.ig-note svg{flex:none;margin-top:1px}.ig-note-copy{display:grid;gap:5px;min-width:0}.ig-note-copy p{margin:0}' +
     '.ig-note.warn{border-color:#ffd8a8;color:#8a4b0a;background:#fff8ef}.ig-card>.ig-note:first-child{margin-top:14px}.ig-note.ig-note-page{margin:0}' +
@@ -9818,8 +9817,7 @@
     '.ig-code{display:grid;grid-template-columns:34px minmax(0,1fr);margin-top:8px;border:1px solid var(--hair);border-radius:8px;overflow:hidden;background:#fff}.ig-code.ig-invalid{border-color:var(--err)}' +
     '.ig-gutter{padding:9px 6px 9px 0;overflow:hidden;background:#fafbfc;color:#98a2b3;font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;text-align:right;white-space:pre;user-select:none}' +
     '.ig-code textarea{width:100%;min-height:280px;padding:9px 10px;border:0;outline:0;resize:vertical;color:#1f2937;font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto}' +
-    '.ig-check{display:inline-flex;align-items:center;gap:7px;color:var(--ink);font-size:13px;cursor:pointer}.ig-check input{width:15px;height:15px;margin:0;accent-color:var(--brand)}' +
-    '@media(max-width:700px){.ig-browse{grid-template-columns:minmax(0,1fr)}.ig-cats{flex-direction:row;overflow-x:auto;padding:10px 12px;border-right:0;border-bottom:1px solid var(--hair);scrollbar-width:none}.ig-cats::-webkit-scrollbar{display:none}.ig-cat-btn{flex:none;white-space:nowrap}.ig-cat-group{display:none}.ig-browse-main{padding:14px}.ig-grid{grid-template-columns:minmax(0,1fr)}.ig-card-head-row{flex-direction:column;gap:10px}.ig-head{flex-wrap:wrap}.ig-head>.flex:last-child{margin-left:44px}.ig-row{grid-template-columns:40px minmax(0,1fr);row-gap:8px}.ig-row .ig-status{grid-column:2;justify-self:start}.ig-row .btn{grid-column:2;justify-self:start}.ig-tool{grid-template-columns:40px minmax(0,1fr)}.ig-tool-actions{grid-column:1/-1;flex-wrap:wrap}.ig-table{min-width:640px}.ig-table th,.ig-table td{padding:10px 12px}}';
+    '@media(max-width:700px){.ig-browse{grid-template-columns:minmax(0,1fr)}.ig-cats{flex-direction:row;overflow-x:auto;padding:10px 12px;border-right:0;border-bottom:1px solid var(--hair);scrollbar-width:none}.ig-cats::-webkit-scrollbar{display:none}.ig-cat-btn{flex:none;white-space:nowrap}.ig-cat-group{display:none}.ig-browse-main{padding:14px}.ig-grid{grid-template-columns:minmax(0,1fr)}.ig-card-head-row{flex-direction:column;gap:10px}.ig-head{grid-template-columns:minmax(0,1fr)}.ig-head-act{grid-row:auto;grid-column:1;flex-wrap:wrap;margin-left:44px}.ig-row{grid-template-columns:40px minmax(0,1fr);row-gap:8px}.ig-row .ig-status{grid-column:2;justify-self:start}.ig-row .btn{grid-column:2;justify-self:start}.ig-tool{grid-template-columns:40px minmax(0,1fr)}.ig-tool-actions{grid-column:1/-1;flex-wrap:wrap}.ig-table{min-width:640px}.ig-table th,.ig-table td{padding:10px 12px}}';
 
   if (window.I18N && window.I18N.extend) {
     window.I18N.extend({
@@ -9948,8 +9946,6 @@
       'Edit custom pixel': '编辑自定义像素',
       'If you already send events to a destination through Integrations (Meta, GA4, GTM or Trybe, for example), do not send them there again with a custom pixel. Purchases could be counted twice.': '如果已通过集成（例如 Meta、GA4、GTM 或 Trybe）向某个目标发送事件，请不要再用自定义像素重复发送，否则购买可能被重复计算。',
       'No custom pixels yet.': '还没有自定义像素。',
-      'Enable': '启用',
-      'Disable': '停用',
       'Pixel enabled': '像素已启用',
       'Pixel disabled': '像素已停用',
       'Pixel saved and enabled': '像素已保存并启用',
@@ -9979,7 +9975,6 @@
       'Tracking code': '跟踪代码',
       'View event reference ↗': '查看事件参考 ↗',
       "This pixel isn't subscribed to any events. It won't track customer activity until you subscribe to an event.": '此像素尚未订阅任何事件。订阅事件前，它不会跟踪客户活动。',
-      'Connect pixel': '连接像素',
       'Enter a pixel name.': '请输入像素名称。',
       'Enter tracking code.': '请输入跟踪代码。',
       'Aimerce': 'Aimerce',
@@ -10126,10 +10121,10 @@
     '<div class="ig-head"><div class="flex items-center gap-3" style="min-width:0">' +
       '<button type="button" class="back-btn" data-ig-go="' + igBackPath() + '" title="Back">' + I.chevL + '</button>' +
       (iconKey ? igIcon(iconKey) : '') +
-      '<div style="min-width:0"><div class="page-title" style="font-size:20px">' + esc(title) + '</div>' +
-        (subHtml ? '<div class="muted" style="font-size:13px;margin-top:2px;line-height:1.5">' + subHtml + '</div>' : '') +
-      '</div></div>' +
-      (rightHtml ? '<div class="flex items-center gap-2" style="flex:none">' + rightHtml + '</div>' : '') +
+      '<div class="page-title" style="min-width:0;font-size:20px">' + esc(title) + '</div></div>' +
+      // The description gets its own row, starting at the logo, so long copy never squeezes the title or the buttons.
+      (subHtml ? '<div class="ig-head-sub muted">' + subHtml + '</div>' : '') +
+      (rightHtml ? '<div class="ig-head-act">' + rightHtml + '</div>' : '') +
     '</div>';
   // A few short words already carry another page's meaning in the global zh
   // dictionary (e.g. Disabled = store disabled), so these labels pick their
@@ -10231,14 +10226,14 @@
         if (cfg.credLabel) meta.push(span(cfg.credLabel + (primary ? ' on' : ' off')));
         if (detected) meta.push(span('Detected on your Shopify storefront'));
       }
-      return { inUse: rows.length > 0, status: rows.length ? igStatus('Active', 'active') : igStatus('Not set up'), meta, action: rows.length ? 'Manage' : 'Set up' };
+      return { inUse: rows.length > 0, detected, status: rows.length ? igStatus('Active', 'active') : igStatus('Not set up'), meta, action: rows.length ? 'Manage' : 'Set up' };
     }
     if (item.key === 'aimerce') {
       const aim = aimerceState();
       const via = aimerceVia();
       const aimMeta = [span(via === 'builtin' ? 'Checkout events on' : via === 'custom' ? 'Checkout events from your custom pixel' : 'Checkout events off'), span(aim.purchaseByAimerce ? 'Purchase sent by Aimerce' : 'Purchase sent by BestCheckout')];
       if (!shopifyWritebackOk()) aimMeta.push('<span class="ig-row-warn">' + esc('Shopify connection needs attention') + '</span>');
-      if (via || aim.purchaseByAimerce) return { inUse: true, status: igStatus('Active', 'active'), meta: aimMeta, action: 'Manage' };
+      if (via || aim.purchaseByAimerce) return { inUse: true, detected: aim.detected, status: igStatus('Active', 'active'), meta: aimMeta, action: 'Manage' };
       // Detected only: shown on the All integrations tile, not listed under Connected.
       if (aim.detected) return { inUse: false, status: igStatus('Detected', 'detected'), meta: [], action: 'Set up' };
       return { inUse: false, status: igStatus('Not set up'), meta: [], action: 'Set up' };
@@ -10296,7 +10291,8 @@
     return '<div class="ig-tile' + (item.soon ? ' soon' : '') + '"' + attrs + '>' +
       '<div class="ig-tile-head">' + igIcon(item.icon || item.key) + '<div class="ig-tile-name"><strong>' + esc(item.name) + '</strong><span class="ig-cat">' + esc(igCatLabel(item.cat)) + '</span></div></div>' +
       '<p>' + esc(item.desc) + '</p>' +
-      '<div class="ig-tile-foot">' + info.status + (info.action ? '<span class="btn btn-default">' + esc(info.action) + '</span>' : '') + '</div></div>';
+      // Detected stays next to Active, so merchants see which tags came from their storefront.
+      '<div class="ig-tile-foot"><span class="ig-tile-status">' + info.status + (info.detected ? igStatus('Detected', 'detected') : '') + '</span>' + (info.action ? '<span class="btn btn-default">' + esc(info.action) + '</span>' : '') + '</div></div>';
   }
   function igResults() {
     const q = igBrowse.q.trim();
@@ -10732,9 +10728,8 @@
     const trash = svg('<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/>', 15);
     const pencil = svg('<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m14 6 4 4"/>', 15);
     const rows = list.map((p) =>
-      '<tr><td class="i18n-skip">' + esc(p.name) + '</td><td>' + (p.enabled ? '<span class="pill pill-green"><span class="dot"></span>Enabled</span>' : '<span class="pill pill-gray"><span class="dot"></span>' + igLabel('Disabled') + '</span>') + '</td>' +
-      '<td class="ig-act"><button type="button" class="ig-text-btn" data-igp-toggle="' + p.id + '">' + esc(p.enabled ? 'Disable' : 'Enable') + '</button>' +
-        '<button type="button" class="ig-icon-btn" data-igp-edit="' + p.id + '" aria-label="Edit">' + pencil + '</button>' +
+      '<tr><td class="i18n-skip">' + esc(p.name) + '</td><td><button type="button" class="ig-switch" data-igp-toggle="' + p.id + '" role="switch" aria-checked="' + (p.enabled ? 'true' : 'false') + '" aria-label="' + esc(p.name) + '"><span class="set-switch' + (p.enabled ? ' on' : '') + '"><span class="set-knob"></span></span></button></td>' +
+      '<td class="ig-act"><button type="button" class="ig-icon-btn" data-igp-edit="' + p.id + '" aria-label="Edit">' + pencil + '</button>' +
         '<button type="button" class="ig-icon-btn" data-igp-del="' + p.id + '" aria-label="Delete">' + trash + '</button></td></tr>'
     ).join('');
     paint(
@@ -10771,6 +10766,8 @@
         p.enabled = !p.enabled;
         toast(p.enabled ? 'Pixel enabled' : 'Pixel disabled');
         renderIgPixels();
+        const again = root.querySelector('[data-igp-toggle="' + p.id + '"]');
+        if (again) again.focus({ preventScroll: true });
       };
     });
     root.querySelectorAll('[data-igp-del]').forEach((el) => {
@@ -10798,7 +10795,6 @@
     const a = igState();
     const editing = Boolean(px);
     const code = editing ? px.code : IG_PIXEL_TEMPLATE;
-    const connected = editing ? px.enabled : true;
     const body =
       '<label class="ig-field"><span>Name <b class="ig-req">*</b></span><input class="input" type="text" autocomplete="off" data-ig-key="pname" value="' + esc(editing ? px.name : '') + '" /></label>' +
       '<div class="ig-help" style="margin-top:6px">This is an advanced feature that requires JavaScript knowledge.</div>' +
@@ -10810,7 +10806,6 @@
       width: 640,
       body,
       okText: 'Save',
-      extraLeft: '<label class="ig-check"><input type="checkbox" data-igp-connect' + (connected ? ' checked' : '') + ' /><span>Connect pixel</span></label>',
       onOk: (m, close) => {
         const nameEl = m.querySelector('[data-ig-key="pname"]');
         const codeEl = m.querySelector('[data-ig-key="pcode"]');
@@ -10820,11 +10815,11 @@
         if (!name) { igFieldError(nameEl, 'Enter a pixel name.'); invalid = true; }
         if (!value.trim()) { igFieldError(codeEl, 'Enter tracking code.'); invalid = true; }
         if (invalid) return;
-        const enabled = Boolean(m.querySelector('[data-igp-connect]').checked);
+        // New pixels start on. Editing keeps the switch as it is in the list.
+        const enabled = editing ? px.enabled : true;
         if (editing) {
           px.name = name;
           px.code = value;
-          px.enabled = enabled;
         } else {
           a.customPixels.push({ id: igNextId(a.customPixels), name, code: value, enabled });
         }
