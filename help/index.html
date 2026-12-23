@@ -781,7 +781,10 @@
         <button class="tree-toggle" type="button" data-tree-toggle aria-expanded="false"><svg class="tree-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Settings</button>
         <div class="tree-children" hidden>
           <button class="tree-link" type="button" data-guide="connection-sync">Shopify connection and data sync</button>
+          <button class="tree-link" type="button" data-guide="ad-tags">Set up Meta, GA4 and Google Tag Manager</button>
+          <button class="tree-link" type="button" data-guide="aimerce">Set up Aimerce</button>
           <button class="tree-link" type="button" data-guide="trybe-pixel">Set up Trybe Pixel & Orders API</button>
+          <button class="tree-link" type="button" data-guide="klaviyo">Connect Klaviyo</button>
           <button class="tree-link" type="button" data-guide="currencies">Currencies</button>
           <button class="tree-link" type="button" data-guide="languages">Languages</button>
           <button class="tree-link" type="button" data-guide="email-notifications">Email notifications</button>
@@ -833,10 +836,10 @@
   </div>
   <footer class="help-footer"><span>BestCheckout Help Center</span> &nbsp;·&nbsp; <a href="../?rev=20260824webpnav1#/landing">BestCheckout website</a> &nbsp;·&nbsp; <a href="../app/#/home">Merchant account</a></footer>
 
-  <script src="zh.js?v=20261222-lang1"></script>
-  <script src="nl.js?v=20261222-lang1"></script>
-  <script src="fr.js?v=20261222-lang1"></script>
-  <script src="vi.js?v=20261222-lang1"></script>
+  <script src="zh.js?v=20261223-integrations1"></script>
+  <script src="nl.js?v=20261223-integrations1"></script>
+  <script src="fr.js?v=20261223-integrations1"></script>
+  <script src="vi.js?v=20261223-integrations1"></script>
   <script src="dynamic-guides.js?v=20261218-mcp1"></script>
   <script src="event-reference.js?v=20261222-evref2"></script>
   <script>
@@ -1019,7 +1022,7 @@
               ['Launch checklist','Overview shows whether connection, payment, domain, and the first purchase flow are ready.'],
               ['Purchase flow results','Sessions, orders, conversion, average order value, and sales for each live flow.'],
               ['Offer results','Upsell and Downsell acceptance rate and sales, including offers accepted after payment and offers recovered after a decline.'],
-              ['Ad data','Send checkout events to Meta with the Pixel and Conversions API, and to Google with GA4 and Google Tag Manager. GA4 can also send server-side events.'],
+              ['Integrations','Send checkout events to Meta, GA4, Google Tag Manager and Trybe, connect Klaviyo, and add custom pixels for other tools. Meta, GA4 and Trybe can also send purchases from the server.'],
               ['Customer emails','BestCheckout sends the abandoned checkout email and the refund email. The order confirmation email follows Shopify.'],
               ['Roles','Grant access separately for Overview, purchase flows, checkout pages, Bundles, subscriptions, orders, and settings. Publishing, refunds, and contract actions can be limited.'],
               ['Staff','Create a staff account with email, name, and role. The account is Active or Inactive. There is no invite code.']
@@ -1178,7 +1181,24 @@
           ["Add your own phrase","Select Add phrase. Enter the English text, select Auto-translate to fill in every language at once, then select Add.",["Enter the English exactly as buyers see it, such as a heading you added to a checkout page.","Auto-translate replaces any translations already in the dialog. Nothing is saved until you select Add or Save.","Review the results before you save. Português (Brasil) and Português (Portugal) get the same translation.","Keep variables exactly as written, such as {amount} or {{amount}}. Each buyer sees the real value.","Leave a translation empty to show English in that language."]],
           ["Edit or delete a phrase","Select Edit on a phrase, change the English text or any translation, then select Save.",["Auto-translate works here too. It replaces every translation in the dialog with a new machine translation.","To remove a phrase, select Delete in the dialog and confirm. This removes the English text and every translation."]]
         ],related:['currencies','checkout-pages']},
-        'trybe-pixel': {group:'Settings',title:'Set up Trybe Pixel & Orders API',action:'Open ad data',href:'../#/settings/integrations/trybe',summary:'Sign up or sign in on the Trybe website, connect Shopify from Integrations, then install the Trybe app in Shopify. After that, return to Trybe, add a Pixel manually for BestCheckout, and paste it in BestCheckout. Optionally paste an Orders API key to also send completed purchases from the server.',sections:[
+        'aimerce': {group:'Settings',title:'Set up Aimerce',action:'Open Aimerce',href:'../#/settings/integrations/aimerce',summary:'Let Aimerce send checkout events and Purchase to your ad platforms. You do not add any code to your checkout.',sections:[
+          ['Install Aimerce and check the connection','Aimerce is a Shopify app. Install it on your store before you set it up in BestCheckout.',['Install Aimerce from the <a href="https://apps.shopify.com/aimerce" target="_blank" rel="noopener">Shopify App Store</a> and finish its setup there.','In BestCheckout, go to Settings → Shopify connection and select Sync now. The Aimerce page then shows Detected.','Fix any missing Shopify permissions first. Aimerce sends Purchase from your Shopify orders, so BestCheckout must be able to create them.']],
+          ['Turn on both switches','Go to Settings → Integrations and open All integrations. Choose Aimerce under Server-side tracking.',['Checkout events: Aimerce receives checkout started, contact, shipping and payment information from every checkout page.','Purchase sent by Aimerce: BestCheckout stops sending its own Purchase to Meta and GA4, so each order is counted once.','If you pasted Aimerce code as a custom pixel before, turn on Checkout events, then delete that custom pixel.']],
+          ['Keep one sender for each event','When two tools send the same event, it can be counted twice.',['If Aimerce sends to your Meta Pixel, do not list that Pixel under Meta in BestCheckout.','A detected ID cannot be deleted in BestCheckout. Take its tag off your Shopify storefront, then sync again.','Google Tag Manager and custom pixels still receive purchase. Remove any tag there that also sends Purchase to Meta or GA4.','Before you uninstall Aimerce, turn off Purchase sent by Aimerce. Otherwise Meta and GA4 receive no Purchase from your checkout.']],
+          ['Upsells and subscription renewals','Aimerce sends one Purchase for each Shopify order, when the order is created.',['An upsell added to the original order afterward is not included. Aimerce support can delay sending by up to 30 minutes to include it.','An upsell placed as a separate order gets its own Purchase.','Subscription renewals are skipped. The first subscription order is still sent.']],
+          ['Place a test order','Open your Shopify storefront, add a product to the cart and pay through BestCheckout.',['The Aimerce page shows the order under Aimerce session on orders.','The Shopify order shows aimPK under Additional details.','In Meta Events Manager, each checkout event and Purchase appears once.']]
+        ],related:['ad-tags','custom-pixels','connection-sync']},
+        'ad-tags': {group:'Settings',title:'Set up Meta, GA4 and Google Tag Manager',action:'Open integrations',href:'../#/settings/integrations/all',summary:'BestCheckout sends checkout events to the tags it finds on your Shopify storefront and to the tags you add.',sections:[
+          ['Detect or add a tag','Go to Settings → Integrations and open All integrations, then choose Meta Pixel & Conversions API, Google Analytics 4 or Google Tag Manager.',['BestCheckout detects tags on your Shopify storefront. To check again, go to Settings → Shopify connection and select Sync now.','To add a tag yourself, select Add Pixel, Add Measurement ID or Add Container and enter the ID.','Each channel can list up to 10 IDs.','A detected ID cannot be deleted in BestCheckout. Take its tag off your Shopify storefront, then sync again.']],
+          ['Send purchases from the server','Meta and GA4 can also receive completed purchases from the server. This step is optional.',['Meta: edit a Pixel and paste its Access Token to turn on Conversions API.','GA4: edit a Measurement ID and paste its API secret to turn on Measurement Protocol.','Only one ID in each channel can have a token or secret. It is marked Primary.','Tokens and secrets are never detected. You always enter them yourself.']],
+          ['Check what is sent','Open Settings → Integrations → Tracking events to see every event for each channel.',['Browser events go to every listed ID.','Google Tag Manager receives events in the dataLayer. Your container decides where they go.','Keep one main container, so Meta, GA4 or Ads tags do not run twice.','If you use Aimerce, let it send Purchase and do not list the same Meta Pixel here.']]
+        ],related:['aimerce','custom-pixels','connection-sync']},
+        'klaviyo': {group:'Settings',title:'Connect Klaviyo',action:'Open Klaviyo',href:'../#/settings/integrations/klaviyo',summary:'Send checkout, post-purchase and subscription events from BestCheckout to Klaviyo.',sections:[
+          ['Connect your account','Go to Settings → Integrations and open All integrations. Choose Klaviyo under Email marketing, then select Connect.',['Select Allow on the Klaviyo page. BestCheckout then shows the connected account.','Keep the Klaviyo app installed on Shopify. It still sends storefront and order events, such as Placed Order.']],
+          ['Choose which events to send','Every BestCheckout event is on by default. Turn off the ones you do not need.',['Checkout: checkout started, contact, shipping and payment information.','After payment: offers shown, accepted or declined, and the completed purchase.','Subscription contract: started, renewed, payment failed and cancelled.','Placed Order from the Shopify Klaviyo app is the revenue metric.']],
+          ['Check recent events','Recent events on the Klaviyo page lists the time, metric, email and status of each event.',['Checkout events start after the buyer enters a valid email.','If you disconnect Klaviyo, BestCheckout stops sending new events. Flows already in Klaviyo stay as they are.']]
+        ],related:['email-notifications','subscription-contracts']},
+        'trybe-pixel': {group:'Settings',title:'Set up Trybe Pixel & Orders API',action:'Open Trybe settings',href:'../#/settings/integrations/trybe',summary:'Sign up or sign in on the Trybe website, connect Shopify from Integrations, then install the Trybe app in Shopify. After that, return to Trybe, add a Pixel manually for BestCheckout, and paste it in BestCheckout. Optionally paste an Orders API key to also send completed purchases from the server.',sections:[
           ['Sign in to Trybe and connect Shopify','Complete the Trybe account and store connection before you configure BestCheckout.',['Sign up or sign in on Trybe.','Open Integrations in the left sidebar.','In Store, select Shopify store and connect your Shopify store.','Follow the prompt into Shopify and install the Trybe app.','Entry: <a href="https://jointrybe.com/brand/integrations" target="_blank" rel="noopener">jointrybe.com/brand/integrations</a>','BestCheckout does not replace Trybe signup, sign-in, or the Shopify install.'],[
             {src:'assets/trybe/01-integrations-choose-shopify.png',alt:'Trybe Integrations page with Shopify store option',caption:'Trybe Integrations: choose Shopify store to connect your store'},
             {src:'assets/trybe/02-shopify-connected-add-pixel.png',alt:'Trybe Integrations with Shopify connected and Add pixel',caption:'After Shopify shows Connected, you can continue to add a Pixel'}
@@ -1187,12 +1207,12 @@
             {src:'assets/trybe/03-add-pixel-primary-domain.png',alt:'Trybe Add pixel primary domain step',caption:'Add pixel: enter the storefront primary domain, then Continue'},
             {src:'assets/trybe/04-embed-snippet-orders-api.png',alt:'Trybe Embed snippet and Orders API key',caption:'Copy the Embed snippet; copy the Orders API key when you need server reporting'}
           ]],
-          ['Add the Pixel in BestCheckout','Go to Settings → Advertising & analytics. Under Meta, GA4, and GTM, open Trybe Pixel & Orders API, then select Add Trybe Pixel.',['Name: a label your team can recognize.','Pixel snippet (required): paste the Trybe Embed snippet; BestCheckout reads the px_… code from it.','Orders API key (optional): paste the key from the Trybe Brand Portal. Leave blank to send browser events only; pasting the key is recommended.','Orders API keys are never auto-detected. Only one saved key is used per channel. After you save, the Pixel appears in the list.'],[
-            {src:'assets/trybe/05-bestcheckout-trybe-card.png',alt:'BestCheckout Advertising and analytics Trybe card',caption:'The Trybe Pixel & Orders API card on Advertising & analytics'},
+          ['Add the Pixel in BestCheckout','Go to Settings → Integrations and open All integrations. Choose Trybe Pixel & Orders API under Creator marketing, then select Add Trybe Pixel.',['Name: a label your team can recognize.','Pixel snippet (required): paste the Trybe Embed snippet; BestCheckout reads the px_… code from it.','Orders API key (optional): paste the key from the Trybe Brand Portal. Leave blank to send browser events only; pasting the key is recommended.','Orders API keys are never auto-detected. Only one saved key is used per channel. After you save, the Pixel appears in the list.'],[
+            {src:'assets/trybe/05-bestcheckout-trybe-card.png',alt:'BestCheckout Integrations page filtered to Creator marketing',caption:'Settings → Integrations → All integrations: Trybe Pixel & Orders API is under Creator marketing'},
             {src:'assets/trybe/06-add-trybe-pixel-modal.png',alt:'BestCheckout Add Trybe Pixel modal',caption:'Add Trybe Pixel: paste Name, Pixel snippet, and optionally an Orders API key'},
             {src:'assets/trybe/07-trybe-pixel-listed.png',alt:'BestCheckout Trybe Pixel list after save',caption:'The saved Trybe Pixel list; Orders API is shown masked'}
           ]],
-          ['What BestCheckout sends','Once a Pixel is listed, BestCheckout can send Trybe events as shown under What BestCheckout sends.',['Product Viewed and Add to Cart stay on the Shopify storefront.','Checkout maps from purchase on the thank-you page. With an Orders API key, completed orders are also submitted from the server.']]
+          ['What BestCheckout sends','Once a Pixel is listed, BestCheckout can send Trybe events as shown in Settings / Integrations / Tracking events.',['Product Viewed and Add to Cart stay on the Shopify storefront.','Checkout maps from purchase on the thank-you page. With an Orders API key, completed orders are also submitted from the server.']]
         ],related:['connection-sync']},
         'email-notifications': {group:'Settings',title:'Email notifications',action:'Open email notifications',href:'../#/settings/notifications',summary:'BestCheckout sends the abandoned checkout email and the refund email. The order confirmation email follows Shopify.',sections:[
           ['Abandoned checkout email','Sent once after a Hosted Checkout becomes abandoned. The buyer needs an email address. A phone-only checkout can be recovered with a link, but does not receive this email.',['The checkout is marked abandoned about 10 minutes after an email is left.','The email links back to the same unpaid checkout.'],{kind:'email',variant:'abandoned',caption:'The abandoned checkout email. It lists the items and links back to checkout.'}],
@@ -1353,7 +1373,7 @@
           '<div class="cko-mcp-card"><strong>' + t('What the assistant can do') + '</strong><small>' + t('The assistant can do what this account can do in each selected shop.') + '</small><ul>' +
             can('Create and edit purchase flows, plus Checkout, Upsell, Downsell, and Thank you pages.') +
             can('Manage bundles, subscriptions, orders, and abandoned checkouts.') +
-            can('Update Settings: Shopify connection, checkout domain, payments, ad data, email, roles, and staff.') +
+            can('Update Settings: Shopify connection, checkout domain, payments, integrations, email, roles, and staff.') +
             can('Read overview metrics and shop health for those shops.') +
             can('Answer setup questions from official BestCheckout help.') +
           '</ul></div></div>';

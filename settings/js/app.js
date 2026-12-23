@@ -9703,13 +9703,17 @@
     '// To track purchases only, replace all_standard_events with purchase.',
   ].join('\n');
   const IG_ICON = {
-    meta: () => I.facebook,
-    ga4: () => I.google,
-    gtm: () => svg('<path d="M12 3 3 12l9 9 9-9z"/><circle cx="12" cy="12" r="2.4"/>', 18),
-    trybe: () => '<span class="ig-glyph">T</span>',
-    klaviyo: () => '<svg viewBox="0 0 116 77" width="20" height="13" aria-hidden="true"><path fill="#fff" d="M0 0h116L92 38.5 116 77H0z"/></svg>',
+    // Official brand marks: Meta brand resources, Google gstatic product icons, Trybe / Aimerce sites, Klaviyo flag from the live admin.
+    meta: () => '<img src="assets/integrations/meta.svg" alt="">',
+    ga4: () => '<img src="assets/integrations/ga4.svg" alt="">',
+    gtm: () => '<img src="assets/integrations/gtm.svg" alt="">',
+    trybe: () => '<img src="assets/integrations/trybe.png" alt="">',
+    klaviyo: () => '<img src="assets/integrations/klaviyo.svg" alt="">',
     pixels: () => '<span class="ig-glyph ig-glyph-code">&lt;/&gt;</span>',
-    aimerce: () => '<span class="ig-glyph">A</span>',
+    aimerce: () => '<img src="assets/integrations/aimerce.svg" alt="">',
+    tiktok: () => '<img src="assets/integrations/tiktok.svg" alt="">',
+    pinterest: () => '<img src="assets/integrations/pinterest.svg" alt="">',
+    snapchat: () => '<img src="assets/integrations/snapchat.png" alt="">',
   };
   const IG_TAGS = {
     meta: {
@@ -9770,11 +9774,27 @@
     '.ig-row-copy{display:grid;gap:3px;min-width:0}.ig-row-copy strong{color:var(--ink);font-size:13.5px}.ig-row-copy small{color:var(--ink-muted);font-size:12px;line-height:1.45}' +
     '.ig-row-meta{display:flex;flex-wrap:wrap;gap:4px;color:var(--ink-body);font-size:12px}.ig-row-meta em{font-style:normal;color:#aab2bd}' +
     '.ig-row .btn{height:32px;font-size:12px}' +
-    '.ig-ico{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;flex:none}.ig-ico.meta{color:#1466d9;background:#eaf2ff}.ig-ico.ga4{color:#d97706;background:#fff4df}.ig-ico.gtm{color:#246fdb;background:#edf5ff}.ig-ico.trybe{color:#0f8a6a;background:#e7f7f1}.ig-ico.klaviyo{background:#111827}.ig-ico.pixels{color:#475467;background:#f2f4f7}.ig-ico.aimerce{color:#5b47d6;background:#efecff}' +
+    '.ig-ico{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;flex:none;background:#fff;border:1px solid var(--hair);overflow:hidden}.ig-ico img{display:block;width:24px;height:24px}.ig-ico.ga4 img,.ig-ico.gtm img{width:26px;height:26px}.ig-ico.klaviyo,.ig-ico.aimerce{border:0;background:none}.ig-ico.klaviyo img,.ig-ico.aimerce img{width:40px;height:40px}.ig-ico.pixels{color:#475467;background:#f2f4f7;border:0}.ig-ico.snapchat{background:#fffc00;border:0}.ig-ico.snapchat img{width:28px;height:28px}' +
+    '.ig-tabs{overflow-x:auto;overflow-y:hidden}.ig-tabs .tab{flex:none;white-space:nowrap}.ig-tabs .tab:focus-visible,.ig-row:focus-visible,.ig-tile:focus-visible,.ig-cat-btn:focus-visible{outline:2px solid var(--brand);outline-offset:-2px}' +
+    '.ig-row-title{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;min-width:0}.ig-cat{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;background:#f2f4f7;color:#5d6b7e;font-size:11px;font-weight:600;line-height:18px;white-space:nowrap}' +
+    '.ig-card-head-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}.ig-card-head-row>div{display:grid;gap:3px;min-width:0}.ig-card-head-row>.btn{flex:none;height:32px;font-size:12.5px}' +
+    '.ig-empty-state{display:grid;justify-items:center;gap:6px;padding:36px 18px;border-top:1px solid #eef1f4;text-align:center}.ig-empty-state strong{color:var(--ink);font-size:14px}.ig-empty-state small{max-width:440px;color:var(--ink-muted);font-size:12.5px;line-height:1.5}.ig-empty-state .btn{margin-top:8px}' +
+    '.ig-browse{display:grid;grid-template-columns:208px minmax(0,1fr)}.ig-cats{display:flex;flex-direction:column;gap:2px;padding:14px 10px;border-right:1px solid var(--hair);background:#fcfcfd}' +
+    '.ig-cat-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:0;border-radius:8px;background:none;color:var(--ink-body);font-size:13px;text-align:left;cursor:pointer}.ig-cat-btn em{color:var(--ink-muted);font-size:12px;font-style:normal}.ig-cat-btn:hover{background:#f2f4f7}.ig-cat-btn.active{background:#eaf2ff;color:var(--brand);font-weight:600}.ig-cat-btn.active em{color:var(--brand)}.ig-cat-group{padding:12px 10px 4px;color:var(--ink-muted);font-size:11px;font-weight:700;letter-spacing:.02em}' +
+    '.ig-browse-main{display:grid;align-content:start;gap:16px;min-width:0;padding:16px 18px 18px}.ig-browse-results{display:grid;gap:16px}.ig-search{position:relative}.ig-search svg{position:absolute;top:50%;left:11px;z-index:3;color:#98a2b3;transform:translateY(-50%);pointer-events:none}.ig-search:focus-within svg{color:var(--brand)}.ig-search input{width:100%;height:36px;padding-left:34px}' +
+    '.ig-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}' +
+    '.ig-tile{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--hair);border-radius:12px;background:#fff;cursor:pointer;transition:border-color .15s,box-shadow .15s}.ig-tile:hover{border-color:#c9d5e6;box-shadow:0 2px 8px rgba(16,24,40,.06)}.ig-tile.soon{cursor:default}.ig-tile.soon:hover{border-color:var(--hair);box-shadow:none}' +
+    '.ig-tile-head{display:flex;align-items:center;gap:10px;min-width:0}.ig-tile-name{display:grid;gap:3px;min-width:0}.ig-tile-name strong{color:var(--ink);font-size:13.5px;line-height:1.3}.ig-tile-name .ig-cat{justify-self:start}' +
+    '.ig-tile p{display:-webkit-box;flex:1;margin:0;overflow:hidden;color:var(--ink-muted);font-size:12px;line-height:1.5;-webkit-box-orient:vertical;-webkit-line-clamp:2}.ig-tile-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:30px}.ig-tile-foot .btn{height:30px;font-size:12px}' +
+    '.ig-no-result{padding:28px 0;color:var(--ink-muted);font-size:13px;text-align:center}' +
+    '.ig-missing{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;padding:11px 12px;border-radius:8px;background:#f7f9fb;color:var(--ink-body);font-size:12.5px;line-height:1.5}.ig-missing svg{flex:none;color:#667085}' +
     '.ig-step{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;padding:12px 18px;border-top:1px solid #eef1f4}.ig-step-copy{display:grid;gap:3px;min-width:0}.ig-step-copy strong{color:var(--ink);font-size:13px}.ig-step-copy small{color:var(--ink-muted);font-size:12px;line-height:1.5}.ig-step-copy .ig-step-meta{color:var(--ink-body)}' +
     '.ig-step-dot{display:grid;place-items:center;width:20px;height:20px;margin-top:1px;border:1.5px solid #cfd5dd;border-radius:50%;color:#fff}.ig-step-dot.ok{border-color:#1a9b56;background:#1a9b56}' +
     '.ig-toggle-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:16px 18px 14px}.ig-toggle-head>div{display:grid;gap:3px}.ig-toggle-head strong{color:var(--ink);font-size:14px}.ig-toggle-head small{max-width:720px;color:var(--ink-muted);font-size:12px;line-height:1.5}' +
     '.ig-switch{flex:none;padding:0;border:0;background:none;cursor:pointer}.ig-plain{color:var(--ink-muted);font-size:12px}' +
+    '.ig-snippet{margin:12px 0 0;padding:12px 14px;border:1px solid var(--hair);border-radius:8px;background:#fafbfc;color:#1f2937;font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}' +
+    '.ig-row-meta .ig-row-warn{color:#8a4b0a}' +
+    '.ig-cell-sub{display:block;margin-top:2px;color:var(--ink-muted);font-size:12px}' +
     '.ig-foot-note{padding:11px 18px;border-top:1px solid #edf0f3;color:var(--ink-muted);font-size:12px;line-height:1.5}' +
     '.ig-list{margin:0;padding:0 18px 6px;list-style:none}.ig-list li{display:grid;gap:3px;padding:10px 0;border-top:1px solid #eef1f4;color:var(--ink-muted);font-size:12px;line-height:1.5}.ig-list li strong{color:var(--ink);font-size:13px}.ig-list li>span,.ig-list li>code{display:inline}.ig-list code{font:11.5px ui-monospace,Menlo,Consolas,monospace;color:#344054}' +
     '.ig-glyph{font-weight:800;font-size:16px;line-height:1}.ig-glyph-code{font:700 13px/1 ui-monospace,Menlo,Consolas,monospace}' +
@@ -9785,10 +9805,10 @@
     '.ig-primary{display:inline-flex;align-items:center;margin-right:6px;padding:2px 7px;border-radius:999px;color:#185e9d;background:#eaf4ff;font-size:11px;font-weight:700}' +
     '.ig-icon-btn{display:inline-grid;place-items:center;width:28px;height:28px;margin-left:4px;padding:0;border:0;border-radius:6px;background:none;color:#667085;cursor:pointer}.ig-icon-btn:hover{background:#f2f4f7;color:var(--ink)}.ig-icon-btn[disabled]{opacity:.35;cursor:not-allowed;background:none}' +
     '.ig-text-btn{padding:4px 6px;border:0;border-radius:6px;background:none;color:var(--brand);font-size:12.5px;font-weight:600;cursor:pointer}.ig-text-btn:hover{background:#eef4ff}' +
-    '.ig-empty{padding:18px;border-top:1px solid #eef1f4;color:var(--ink-muted);font-size:12.5px}' +
+    '.ig-empty{padding:36px 18px;border-top:1px solid #eef1f4;color:var(--ink-muted);font-size:13px;text-align:center}' +
     '.ig-note{display:flex;gap:10px;margin:0 18px 14px;padding:10px 11px;border:1px solid #dbe8fb;border-radius:8px;color:#365675;background:#f7faff;font-size:12px;line-height:1.5}.ig-note svg{flex:none;margin-top:1px}.ig-note-copy{display:grid;gap:5px;min-width:0}.ig-note-copy p{margin:0}' +
-    '.ig-note.warn{border-color:#ffd8a8;color:#8a4b0a;background:#fff8ef}' +
-    '.ig-events code{display:inline-block;max-width:100%;overflow:hidden;padding:2px 4px;border-radius:4px;background:#eff3f7;color:#3e5774;font-size:11px;text-overflow:ellipsis;white-space:nowrap}.ig-events td:first-child{display:grid;gap:4px}.ig-events td{vertical-align:top}' +
+    '.ig-note.warn{border-color:#ffd8a8;color:#8a4b0a;background:#fff8ef}.ig-card>.ig-note:first-child{margin-top:14px}.ig-note.ig-note-page{margin:0}' +
+    '.ig-events code{display:inline-block;max-width:100%;overflow:hidden;padding:2px 4px;border-radius:4px;background:#eff3f7;color:#3e5774;font-size:11px;text-overflow:ellipsis;white-space:nowrap}.ig-events th,.ig-events td{padding-right:11px;padding-left:11px}.ig-events th:first-child,.ig-events td:first-child{padding-left:18px}.ig-events td:first-child code{display:table;max-width:none;margin-bottom:4px}.ig-events td{vertical-align:top}.ig-events .ig-plain{white-space:nowrap}' +
     '.ig-scroll{overflow-x:auto}' +
     '.ig-field{display:grid;gap:7px;margin-top:14px;color:var(--ink);font-size:12.5px;font-weight:650}.ig-field:first-child{margin-top:0}.ig-field .input,.ig-field textarea{width:100%;font-weight:400}.ig-field .input{height:38px}.ig-field textarea{min-height:110px;padding:9px 11px;border:1px solid var(--hair);border-radius:8px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;resize:vertical}' +
     '.ig-req{color:var(--err);font-weight:600}.ig-help{margin-top:-2px;color:var(--ink-muted);font-size:12px;font-weight:400;line-height:1.5}' +
@@ -9799,7 +9819,7 @@
     '.ig-gutter{padding:9px 6px 9px 0;overflow:hidden;background:#fafbfc;color:#98a2b3;font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;text-align:right;white-space:pre;user-select:none}' +
     '.ig-code textarea{width:100%;min-height:280px;padding:9px 10px;border:0;outline:0;resize:vertical;color:#1f2937;font:12px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre;overflow:auto}' +
     '.ig-check{display:inline-flex;align-items:center;gap:7px;color:var(--ink);font-size:13px;cursor:pointer}.ig-check input{width:15px;height:15px;margin:0;accent-color:var(--brand)}' +
-    '@media(max-width:700px){.ig-head{flex-wrap:wrap}.ig-head>.flex:last-child{margin-left:44px}.ig-row{grid-template-columns:40px minmax(0,1fr);row-gap:8px}.ig-row .ig-status{grid-column:2;justify-self:start}.ig-row .btn{grid-column:2;justify-self:start}.ig-tool{grid-template-columns:40px minmax(0,1fr)}.ig-tool-actions{grid-column:1/-1;flex-wrap:wrap}.ig-table{min-width:640px}.ig-table th,.ig-table td{padding:10px 12px}}';
+    '@media(max-width:700px){.ig-browse{grid-template-columns:minmax(0,1fr)}.ig-cats{flex-direction:row;overflow-x:auto;padding:10px 12px;border-right:0;border-bottom:1px solid var(--hair);scrollbar-width:none}.ig-cats::-webkit-scrollbar{display:none}.ig-cat-btn{flex:none;white-space:nowrap}.ig-cat-group{display:none}.ig-browse-main{padding:14px}.ig-grid{grid-template-columns:minmax(0,1fr)}.ig-card-head-row{flex-direction:column;gap:10px}.ig-head{flex-wrap:wrap}.ig-head>.flex:last-child{margin-left:44px}.ig-row{grid-template-columns:40px minmax(0,1fr);row-gap:8px}.ig-row .ig-status{grid-column:2;justify-self:start}.ig-row .btn{grid-column:2;justify-self:start}.ig-tool{grid-template-columns:40px minmax(0,1fr)}.ig-tool-actions{grid-column:1/-1;flex-wrap:wrap}.ig-table{min-width:640px}.ig-table th,.ig-table td{padding:10px 12px}}';
 
   if (window.I18N && window.I18N.extend) {
     window.I18N.extend({
@@ -9807,13 +9827,52 @@
       'Connect the advertising, analytics, and marketing tools that receive BestCheckout events.': '连接接收 BestCheckout 事件的广告、分析和营销工具。',
       'Advertising and analytics': '广告与分析',
       'If no tags are detected, go to': '如果没有检测到标签，请前往',
-      'and click Sync now to refresh detection.': '并点击 Sync now 重新检测。',
+      'and click Sync now to refresh detection.': '并点击「立即同步」重新检测。',
       'Email marketing': '邮件营销',
       'Send checkout and subscription events to your email platform for flows and segments.': '把结账和订阅事件发送到邮件平台，用于自动化流程和分群。',
       'Custom code': '自定义代码',
       'Send events to tools that are not listed here.': '把事件发送到此处未列出的工具。',
       'Customer events': '客户事件',
       'Not set up': '未设置',
+      'Connected integrations': '已接入的集成',
+      'All integrations': '全部集成',
+      'Events sent': '发送的事件',
+      'Browse integrations': '浏览集成',
+      'Search integrations': '搜索集成',
+      'Advertising': '广告',
+      'Tag management': '标签管理',
+      'Server-side tracking': '服务端追踪',
+      'Creator marketing': '达人营销',
+      'Connect the tools and services this store uses with BestCheckout.': '连接这个店铺在 BestCheckout 中使用的工具和服务。',
+      'Open an integration to manage its settings.': '点开集成即可管理它的设置。',
+      'Ad and analytics tags:': '广告和分析标签：',
+      'Browse integrations to connect the tools this store uses.': '浏览集成，连接这个店铺要用的工具。',
+      'Tracking events': '追踪事件',
+      'Events sent to ad and analytics tags': '发送给广告和分析标签的事件',
+      'Marketing & tracking': '营销与追踪',
+      'Operations': '运营',
+      'BestCheckout sends checkout events to tags detected on your Shopify storefront and to tags you add manually.': 'BestCheckout 会向在 Shopify 店铺前台检测到的标签和你手动添加的标签发送结账事件。',
+      'If a tag is not detected, go to': '没检测到时，可以前往',
+      'and click Sync now, or add it manually in its integration.': '点击「立即同步」重新检测，也可以在对应集成里手动添加。',
+      'BestCheckout automatically sends the checkout events below to every tag it detects or you add manually. You never need to configure events one by one.': 'BestCheckout 会自动向检测到的标签和你手动添加的标签发送下表中的结账事件，无需逐个配置事件。',
+      'Browser events: Every listed Meta Pixel, GA4, GTM, and Trybe ID, detected or added manually, receives the matching browser events in the table.': '浏览器事件：列表中的每个 Meta Pixel、GA4、GTM 和 Trybe ID，无论是检测到的还是手动添加的，都会接收下表中对应的浏览器事件。',
+      'TikTok Pixel & Events API': 'TikTok Pixel 与 Events API',
+      'Snap Pixel & Conversions API': 'Snap Pixel 与 Conversions API',
+      'Found on your Shopify storefront': '在 Shopify 店铺前台发现',
+      'These tools run on your Shopify storefront but are not set up in BestCheckout yet.': '这些工具已在你的 Shopify 店铺前台运行，但还没有在 BestCheckout 中设置。',
+      'No integrations connected yet': '还没有接入任何集成',
+      'Browse integrations to send checkout events to your ad, analytics and marketing tools.': '浏览集成，把结账事件发送到你的广告、分析和营销工具。',
+      'No integrations match your search.': '没有匹配的集成。',
+      "Can't find your tool?": '没有找到你的工具？',
+      'Use Customer events to send checkout events with your own JavaScript.': '可以在客户事件中，用自己的 JavaScript 发送结账事件。',
+      'Open customer events': '打开客户事件',
+      'Send checkout events to Meta Pixel, and Purchase to Conversions API.': '向 Meta Pixel 发送结账事件，并通过 Conversions API 发送 Purchase。',
+      'Send checkout events to TikTok Pixel, and Purchase to Events API.': '向 TikTok Pixel 发送结账事件，并通过 Events API 发送 Purchase。',
+      'Send checkout events to the Pinterest Tag, and Purchase to the Conversions API.': '向 Pinterest Tag 发送结账事件，并通过 Conversions API 发送 Purchase。',
+      'Send checkout events to Snap Pixel, and Purchase to Conversions API.': '向 Snap Pixel 发送结账事件，并通过 Conversions API 发送 Purchase。',
+      'Send checkout events to GA4, and purchase to Measurement Protocol.': '向 GA4 发送结账事件，并通过 Measurement Protocol 发送 purchase。',
+      'Push checkout events to the dataLayer. Your container decides where they go.': '把结账事件推送到 dataLayer，由你的容器决定发往哪里。',
+      'Send checkout events and orders to Trybe for creator campaigns.': '向 Trybe 发送结账事件和订单，用于达人推广。',
       'Meta Pixel & Conversions API': 'Meta Pixel 与 Conversions API',
       'Google Analytics 4': 'Google Analytics 4',
       'Google Tag Manager': 'Google Tag Manager',
@@ -9932,7 +9991,7 @@
       "Aimerce keeps each visitor's session on the Shopify cart. BestCheckout carries it to the order, so Aimerce can match the purchase to the ad click.": 'Aimerce 把每位访客的会话记在 Shopify 购物车上。BestCheckout 会把它带到订单上，让 Aimerce 能把购买匹配到广告点击。',
       'Aimerce on your Shopify storefront': 'Shopify 店铺前台已装 Aimerce',
       'Install Aimerce on Shopify, then go to': '请先在 Shopify 安装 Aimerce，再前往',
-      'and click Sync now.': '并点击 Sync now。',
+      'and click Sync now.': '并点击「立即同步」。',
       'Aimerce session on orders': '订单带上 Aimerce 会话',
       'BestCheckout copies cart attributes, including aimPK, to every order it creates in Shopify. This is always on.': 'BestCheckout 会把购物车属性（包括 aimPK）写入它在 Shopify 创建的每一笔订单。此功能始终开启。',
       'Last seen on order': '最近一次出现在订单',
@@ -9972,17 +10031,74 @@
       'BestCheckout will send Purchase to Meta and GA4 again. If Aimerce is still installed, each order will be counted twice.': 'BestCheckout 将重新向 Meta 和 GA4 发送 Purchase。如果 Aimerce 仍在使用，每笔订单会被计算两次。',
       'Purchase is now sent by Aimerce': 'Purchase 已改由 Aimerce 发送',
       'Purchase is now sent by BestCheckout': 'Purchase 已恢复由 BestCheckout 发送',
-      'Purchase sent by Aimerce is on: BestCheckout does not send Purchase to Meta or GA4.': '已开启"Purchase 由 Aimerce 发送"：BestCheckout 不会向 Meta 或 GA4 发送 Purchase。',
       'Purchase sent by Aimerce is on, so BestCheckout does not send Purchase to Meta. Other checkout events still go to every listed Pixel.': '已开启"Purchase 由 Aimerce 发送"，BestCheckout 不会向 Meta 发送 Purchase。其他结账事件仍会发送到列表中的每个 Pixel。',
       'Purchase sent by Aimerce is on, so BestCheckout does not send purchase to GA4. Other checkout events still go to every listed Measurement ID.': '已开启"Purchase 由 Aimerce 发送"，BestCheckout 不会向 GA4 发送 purchase。其他结账事件仍会发送到列表中的每个 Measurement ID。',
       'Manage Aimerce': '管理 Aimerce',
+      'Aimerce receives checkout events from BestCheckout and sends them, with Purchase from your Shopify orders, to Meta, Google, TikTok and other ad platforms.': 'Aimerce 接收 BestCheckout 的结账事件，并连同根据 Shopify 订单发送的 Purchase，一起发给 Meta、Google、TikTok 等广告平台。',
+      'Aimerce receives checkout events from BestCheckout and sends them, with Purchase from your Shopify orders, to your ad platforms.': 'Aimerce 接收 BestCheckout 的结账事件，并连同根据 Shopify 订单发送的 Purchase，一起发给你的广告平台。',
+      'Checkout events sent to Aimerce': '结账事件发送给 Aimerce',
+      'On. BestCheckout runs the Aimerce checkout pixel on every checkout page.': '已开启。BestCheckout 会在每个结账页运行 Aimerce 结账像素。',
+      "Off. Turn it on below. You don't need to add any code.": '未开启。请在下方开启，无需添加任何代码。',
+      "BestCheckout runs the Aimerce checkout pixel on every checkout page and fills in your Shopify store. Aimerce then forwards each checkout step to your ad platforms. You don't need to add any code.": 'BestCheckout 会在每个结账页运行 Aimerce 结账像素，并自动填好你的 Shopify 店铺。Aimerce 再把每个结账步骤转发给你的广告平台。你无需添加任何代码。',
+      'Send checkout events to Aimerce': '向 Aimerce 发送结账事件',
+      'A custom pixel also loads Aimerce:': '有一个自定义像素也加载了 Aimerce：',
+      '. Delete it, or Aimerce receives each checkout event twice.': '。请删除它，否则 Aimerce 会重复收到每个结账事件。',
+      'Open customer events': '打开客户事件',
+      'Open Meta': '打开 Meta',
+      'From your Shopify order': '根据 Shopify 订单发送',
+      'Aimerce matches events to your account by your Shopify store': 'Aimerce 通过你的 Shopify 店铺把事件匹配到你的账户：',
+      'View code': '查看代码',
+      'Aimerce checkout pixel': 'Aimerce 结账像素',
+      "BestCheckout runs this code on every checkout page while checkout events are on. It works like a custom pixel, but you don't need to add or edit it.": '开启结账事件后，BestCheckout 会在每个结账页运行这段代码。它和自定义像素的作用一样，但你无需添加或修改。',
+      'Stop sending checkout events to Aimerce?': '停止向 Aimerce 发送结账事件？',
+      'Aimerce will no longer receive checkout steps from BestCheckout, so your ad platforms lose them through Aimerce. Purchase from your Shopify orders is not affected.': 'Aimerce 将不再收到 BestCheckout 的结账步骤，你的广告平台也就无法再通过 Aimerce 收到这些事件。根据 Shopify 订单发送的 Purchase 不受影响。',
+      'Checkout events are no longer sent to Aimerce': '已停止向 Aimerce 发送结账事件',
+      'Checkout events are now sent to Aimerce': '结账事件已开始发送给 Aimerce',
+      'Send checkout events to Aimerce?': '向 Aimerce 发送结账事件？',
+      'Aimerce was not detected on your Shopify storefront. Aimerce only uses these events while it is installed on Shopify.': 'Shopify 店铺前台未检测到 Aimerce。只有在 Shopify 上安装了 Aimerce，它才会使用这些事件。',
+      'Checkout pixel updates': '结账像素更新',
+      "The checkout pixel loads its script from Aimerce, so Aimerce keeps it up to date. You don't need to change anything in BestCheckout.": '结账像素从 Aimerce 加载脚本，由 Aimerce 负责更新。你无需在 BestCheckout 中做任何修改。',
+      'Aimerce skips orders tagged': 'Aimerce 会跳过带有以下标签的订单：',
+      ', so renewals are not sent as Purchase. The first subscription order is still sent.': '，因此续费单不会作为 Purchase 发送。订阅首单仍会照常发送。',
+      'Checkout events on': '结账事件已开启',
+      'Checkout events off': '结账事件未开启',
+      'From Shopify order': '根据 Shopify 订单',
+      'Checkout pixel': '结账像素',
+      'Pixels from integrations': '来自集成的像素',
+      "Added by an integration. Manage them on the integration's page.": '由集成添加，请在对应集成页面管理。',
+      'Custom pixels': '自定义像素',
+      'Sent by your custom pixel': '由你的自定义像素发送',
+      'Sent by your own custom pixel. Switch to the built-in checkout pixel below so you no longer maintain the code.': '由你自己的自定义像素发送。请在下方改用内置结账像素，以后就不用自己维护代码。',
+      'Turn this on, then delete that custom pixel so Aimerce receives each checkout event once.': '请开启此功能，再删除该自定义像素，让 Aimerce 每个结账事件只收到一次。',
+      '. Turn this on, then delete that custom pixel so Aimerce receives each checkout event once.': '。请开启此功能，再删除该自定义像素，让 Aimerce 每个结账事件只收到一次。',
+      "Shopify permissions are missing, so BestCheckout can't create orders in Shopify. Aimerce receives no orders and sends no Purchase.": '缺少 Shopify 权限，BestCheckout 无法在 Shopify 创建订单。Aimerce 收不到订单，也就不会发送 Purchase。',
+      'Purchase sent by Aimerce is on, so Meta and GA4 receive no Purchase from your checkout.': '「Purchase 由 Aimerce 发送」已开启，因此 Meta 和 GA4 目前收不到结账的 Purchase。',
+      'Open Shopify connection': '打开 Shopify 连接',
+      'Not seen yet. Fix the Shopify connection first.': '还没有出现。请先修复 Shopify 连接。',
+      'Shopify connection needs attention': 'Shopify 连接需要处理',
+      'Checkout events from your custom pixel': '结账事件由自定义像素发送',
+      'Custom pixel': '自定义像素',
+      'Use checkout, post-purchase and subscription events in your Klaviyo flows.': '在 Klaviyo 的 Flow 中使用结账、付款后加购和订阅事件。',
+      'Meta receives checkout events from both BestCheckout and Aimerce. If Aimerce sends to the same Pixel, they are counted twice. Keep one sender: remove the Pixel from Meta in BestCheckout, or stop sending checkout events to Aimerce. To remove a detected Pixel, take its tag off your Shopify storefront and sync again.': 'Meta 会同时收到 BestCheckout 和 Aimerce 发送的结账事件。如果 Aimerce 发往同一个 Pixel，事件会被计算两次。请只保留一个发送方：在 BestCheckout 的 Meta 集成中移除该 Pixel，或停止向 Aimerce 发送结账事件。要移除检测到的 Pixel，请先从 Shopify 店铺前台去掉它的标签，再重新同步。',
+      'BestCheckout now has a built-in Aimerce checkout pixel. Turn it on, then delete this custom pixel:': 'BestCheckout 现在内置了 Aimerce 结账像素。请开启它，再删除这个自定义像素：',
+      'Open Aimerce': '打开 Aimerce',
+      'Browser events': '浏览器事件',
+      'go to every ID listed under Meta, GA4, GTM and Trybe, detected or added manually.': '会发送到 Meta、GA4、GTM 和 Trybe 中列出的每个 ID，无论是检测到的还是手动添加的。',
+      'Server purchase': '服务端购买事件',
+      'goes only to the ID marked Primary, after you save its Access Token, API Secret or Orders API key.': '只发送给标为主凭证的 ID，且需先保存它的 Access Token、API Secret 或 Orders API key。',
+      'receives purchase as Checkout on the thank-you page. Product Viewed and Add to Cart are sent from your Shopify storefront.': '在感谢页以 Checkout 事件接收 purchase。Product Viewed 和 Add to Cart 由 Shopify 店铺前台发送。',
+      'sends Purchase from your Shopify orders, so BestCheckout does not send Purchase to Meta or GA4.': '根据 Shopify 订单发送 Purchase，因此 BestCheckout 不会向 Meta 或 GA4 发送 Purchase。',
+      'also sends Purchase from your Shopify orders. Turn on Purchase sent by Aimerce so Meta and GA4 do not count orders twice.': '也会根据 Shopify 订单发送 Purchase。请开启「Purchase 由 Aimerce 发送」，避免 Meta 和 GA4 重复计算订单。',
+      'Klaviyo account': 'Klaviyo 账户',
+      'Connect your Klaviyo account to start sending events.': '连接你的 Klaviyo 账户后即可开始发送事件。',
+      'The Aimerce checkout pixel is on, and this custom pixel also loads Aimerce:': 'Aimerce 结账像素已开启，而这个自定义像素也加载了 Aimerce：',
     });
   }
 
   if (window.I18N && window.I18N.addRules) {
-    const igUnits = { Pixel: 'Pixel', Pixels: 'Pixel', 'Measurement ID': 'Measurement ID', 'Measurement IDs': 'Measurement ID', container: 'Container', containers: 'Container' };
+    const igUnits = { Pixel: 'Pixel', Pixels: 'Pixel', 'Measurement ID': 'Measurement ID', 'Measurement IDs': 'Measurement ID', container: '容器', containers: '容器' };
     window.I18N.addRules([
-      { re: /^(\d+) (Pixels?|Measurement IDs?|containers?)$/, zh: function (m) { return m[1] + ' 个 ' + igUnits[m[2]]; } },
+      { re: /^(\d+) (Pixels?|Measurement IDs?|containers?)$/, zh: function (m) { const u = igUnits[m[2]]; return m[1] + ' 个' + (/^[A-Za-z]/.test(u) ? ' ' : '') + u; } },
       { re: /^(\d+) enabled$/, zh: function (m) { return m[1] + ' 个已启用'; } },
       { re: /^(\d+) disabled$/, zh: function (m) { return m[1] + ' 个已停用'; } },
       { re: /^(Conversions API|Measurement Protocol|Orders API) (on|off)$/, zh: function (m) { return m[1] + (m[2] === 'on' ? ' 已开启' : ' 未开启'); } },
@@ -10003,11 +10119,15 @@
     return v.length > 10 ? v.slice(0, 4) + '••••' + v.slice(-4) : '••••';
   };
   const igGo = (path) => { location.hash = '#/settings/' + path; };
+  // Detail pages go back to the overview tab the merchant came from.
+  let igLastTab = '';
+  const igBackPath = () => 'integrations' + (igLastTab === 'all' ? '/all' : '');
   // Sub-page header: same back button + page title pattern as the other
   // settings sub-pages (Checkout domain, Sender identity, ...).
-  const igHead = (title, subHtml, rightHtml) =>
+  const igHead = (title, subHtml, rightHtml, iconKey) =>
     '<div class="ig-head"><div class="flex items-center gap-3" style="min-width:0">' +
-      '<button type="button" class="back-btn" data-ig-go="integrations" title="Back">' + I.chevL + '</button>' +
+      '<button type="button" class="back-btn" data-ig-go="' + igBackPath() + '" title="Back">' + I.chevL + '</button>' +
+      (iconKey ? igIcon(iconKey) : '') +
       '<div style="min-width:0"><div class="page-title" style="font-size:20px">' + esc(title) + '</div>' +
         (subHtml ? '<div class="muted" style="font-size:13px;margin-top:2px;line-height:1.5">' + subHtml + '</div>' : '') +
       '</div></div>' +
@@ -10016,7 +10136,7 @@
   // A few short words already carry another page's meaning in the global zh
   // dictionary (e.g. Disabled = store disabled), so these labels pick their
   // own wording and skip the dictionary.
-  const IG_ZH_LABEL = { Disabled: '已停用', Active: '生效中', Primary: '主凭证' };
+  const IG_ZH_LABEL = { Disabled: '已停用', Active: '生效中', Primary: '主凭证', 'Coming soon': '即将上线' };
   const igLabel = (en) => '<span class="i18n-skip">' + esc(window.I18N && window.I18N.lang === 'zh' && IG_ZH_LABEL[en] ? IG_ZH_LABEL[en] : en) + '</span>';
   const igStatus = (label, tone) => '<span class="ig-status ' + (tone || '') + '"><i></i>' + (IG_ZH_LABEL[label] ? igLabel(label) : esc(label)) + '</span>';
   const igIcon = (kind) => '<span class="ig-ico ' + kind + '" aria-hidden="true">' + IG_ICON[kind]() + '</span>';
@@ -10053,81 +10173,235 @@
     if (igSub === 'klaviyo') return renderKlaviyo();
     if (igSub === 'custom-pixels') return renderIgPixels();
     if (igSub === 'aimerce') return renderIgAimerce();
-    return renderIgOverview();
+    return renderIgOverview(igSub === 'all' || igSub === 'events' ? igSub : '');
   }
 
-  function renderIgOverview() {
+  // Integration catalog. One entry per tool: adding a traffic channel means
+  // adding one entry here (plus its detail page). Category order drives the
+  // All integrations filter; `soon` entries show as Coming soon.
+  // Categories are grouped by purpose. The filter shows group headings once a
+  // second group has categories, e.g. an Operations category for chargeback,
+  // fraud or ERP tools: add { k, label, group: 'operations' } below.
+  const IG_CAT_GROUPS = [
+    { k: 'marketing', label: 'Marketing & tracking' },
+    { k: 'operations', label: 'Operations' },
+  ];
+  const IG_CATS = [
+    { k: 'ads', label: 'Advertising', group: 'marketing' },
+    { k: 'analytics', label: 'Analytics', group: 'marketing' },
+    { k: 'tags', label: 'Tag management', group: 'marketing' },
+    { k: 'server', label: 'Server-side tracking', group: 'marketing' },
+    { k: 'creators', label: 'Creator marketing', group: 'marketing' },
+    { k: 'email', label: 'Email marketing', group: 'marketing' },
+    { k: 'code', label: 'Custom code', group: 'marketing' },
+  ];
+  const IG_CATALOG = [
+    { key: 'meta', name: 'Meta Pixel & Conversions API', cat: 'ads', desc: 'Send checkout events to Meta Pixel, and Purchase to Conversions API.' },
+    { key: 'tiktok', name: 'TikTok Pixel & Events API', cat: 'ads', soon: true, desc: 'Send checkout events to TikTok Pixel, and Purchase to Events API.' },
+    { key: 'pinterest', name: 'Pinterest Tag', cat: 'ads', soon: true, desc: 'Send checkout events to the Pinterest Tag, and Purchase to the Conversions API.' },
+    { key: 'snapchat', name: 'Snap Pixel & Conversions API', cat: 'ads', soon: true, desc: 'Send checkout events to Snap Pixel, and Purchase to Conversions API.' },
+    { key: 'ga4', name: 'Google Analytics 4', cat: 'analytics', desc: 'Send checkout events to GA4, and purchase to Measurement Protocol.' },
+    { key: 'gtm', name: 'Google Tag Manager', cat: 'tags', desc: 'Push checkout events to the dataLayer. Your container decides where they go.' },
+    { key: 'aimerce', name: 'Aimerce', cat: 'server', desc: 'Aimerce receives checkout events from BestCheckout and sends them, with Purchase from your Shopify orders, to your ad platforms.' },
+    { key: 'trybe', name: 'Trybe Pixel & Orders API', cat: 'creators', desc: 'Send checkout events and orders to Trybe for creator campaigns.' },
+    { key: 'klaviyo', name: 'Klaviyo', cat: 'email', desc: 'BestCheckout sends checkout and subscription contract events to Klaviyo.' },
+    { key: 'custom-pixels', icon: 'pixels', name: 'Customer events', cat: 'code', desc: 'Subscribe to checkout and post-purchase events with JavaScript.' },
+  ];
+  // Events sent table: one column per channel that has an event mapping.
+  const IG_EVENT_COLS = [
+    { field: 'meta', label: 'Meta', aimerce: true },
+    { field: 'ga4', label: 'GA4', code: true, aimerce: true },
+    { field: 'gtm', label: 'GTM', code: true },
+    { field: 'trybe', label: 'Trybe' },
+  ];
+  const igBrowse = { cat: 'all', q: '' };
+  const igCatLabel = (k) => (IG_CATS.find((c) => c.k === k) || {}).label || '';
+
+  // Status, summary and action of one catalog entry, from its live settings.
+  function igInfo(item) {
     const a = igState();
-    const k = klaviyoState();
-    const tagRow = (ch) => {
-      const cfg = IG_TAGS[ch];
-      const rows = a.items[ch];
+    const span = (t) => '<span>' + esc(t) + '</span>';
+    if (item.soon) return { inUse: false, status: igStatus('Coming soon'), meta: [], action: '' };
+    const cfg = IG_TAGS[item.key];
+    if (cfg) {
+      const rows = a.items[item.key] || [];
       const primary = rows.find((r) => r.credential);
-      let meta;
-      if (!rows.length) {
-        meta = '<span>Not set up</span>';
-      } else {
-        meta = '<span>' + esc(rows.length + ' ' + (rows.length === 1 ? cfg.unit : cfg.units)) + '</span>';
-        if (cfg.credLabel) meta += '<em>·</em><span>' + esc(cfg.credLabel + (primary ? ' on' : ' off')) + '</span>';
-      }
       const detected = !cfg.noDetect && rows.some((r) => r.source === 'detected');
-      const status = rows.length ? igStatus('Active', 'active') : igStatus('Not set up');
-      return '<div class="ig-row" role="button" tabindex="0" data-ig-go="integrations/' + ch + '">' + igIcon(ch) +
-        '<div class="ig-row-copy"><strong>' + esc(cfg.title) + '</strong><div class="ig-row-meta">' + meta + (detected ? '<em>·</em><span>Detected on your Shopify storefront</span>' : '') + '</div></div>' +
-        status + '<span class="btn btn-default">' + esc(rows.length ? 'Manage' : 'Set up') + '</span></div>';
-    };
+      const meta = [];
+      if (rows.length) {
+        meta.push(span(rows.length + ' ' + (rows.length === 1 ? cfg.unit : cfg.units)));
+        if (cfg.credLabel) meta.push(span(cfg.credLabel + (primary ? ' on' : ' off')));
+        if (detected) meta.push(span('Detected on your Shopify storefront'));
+      }
+      return { inUse: rows.length > 0, status: rows.length ? igStatus('Active', 'active') : igStatus('Not set up'), meta, action: rows.length ? 'Manage' : 'Set up' };
+    }
+    if (item.key === 'aimerce') {
+      const aim = aimerceState();
+      const via = aimerceVia();
+      const aimMeta = [span(via === 'builtin' ? 'Checkout events on' : via === 'custom' ? 'Checkout events from your custom pixel' : 'Checkout events off'), span(aim.purchaseByAimerce ? 'Purchase sent by Aimerce' : 'Purchase sent by BestCheckout')];
+      if (!shopifyWritebackOk() && (via || aim.purchaseByAimerce || aim.detected)) aimMeta.push('<span class="ig-row-warn">' + esc('Shopify connection needs attention') + '</span>');
+      if (via || aim.purchaseByAimerce) return { inUse: true, status: igStatus('Active', 'active'), meta: aimMeta, action: 'Manage' };
+      if (aim.detected) return { inUse: false, found: true, status: igStatus('Detected', 'detected'), meta: [span('Detected on your Shopify storefront')].concat(aimMeta), action: 'Set up' };
+      return { inUse: false, status: igStatus('Not set up'), meta: [], action: 'Set up' };
+    }
+    if (item.key === 'klaviyo') {
+      const k = klaviyoState();
+      return k.connected
+        ? { inUse: true, status: igStatus('Connected', 'active'), meta: ['<span><span>Connected to</span> <span class="i18n-skip">' + esc(k.accountName) + '</span></span>'], action: 'Manage' }
+        : { inUse: false, status: igStatus('Not connected'), meta: [], action: 'Connect' };
+    }
+    if (item.key === 'custom-pixels') {
+      const pixels = a.customPixels;
+      const enabled = pixels.filter((px) => px.enabled).length;
+      return {
+        inUse: pixels.length > 0,
+        status: enabled ? igStatus('Active', 'active') : igStatus(pixels.length ? 'Disabled' : 'Not set up'),
+        meta: [enabled ? span(enabled + ' enabled') : '', pixels.length - enabled ? span((pixels.length - enabled) + ' disabled') : ''].filter(Boolean),
+        action: pixels.length ? 'Manage' : 'Set up',
+      };
+    }
+    return { inUse: false, status: igStatus('Not set up'), meta: [], action: 'Set up' };
+  }
+
+  function igRow(item, info) {
+    return '<div class="ig-row" role="button" tabindex="0" data-ig-go="integrations/' + item.key + '">' + igIcon(item.icon || item.key) +
+      '<div class="ig-row-copy"><div class="ig-row-title"><strong>' + esc(item.name) + '</strong><span class="ig-cat">' + esc(igCatLabel(item.cat)) + '</span></div>' +
+        (info.meta.length ? '<div class="ig-row-meta">' + info.meta.join('<em>·</em>') + '</div>' : '') + '</div>' +
+      info.status + '<span class="btn btn-default">' + esc(info.action) + '</span></div>';
+  }
+
+  function igConnectedTab() {
+    const all = IG_CATALOG.map((item) => ({ item, info: igInfo(item) }));
+    const used = all.filter((x) => x.info.inUse);
+    const found = all.filter((x) => x.info.found);
+    const list = used.length
+      ? used.map((x) => igRow(x.item, x.info)).join('')
+      : '<div class="ig-empty-state"><strong>No integrations connected yet</strong><small>Browse integrations to connect the tools this store uses.</small><button type="button" class="btn btn-primary" data-ig-go="integrations/all">Browse integrations</button></div>';
+    return '<section class="ig-card"><div class="ig-card-head ig-card-head-row"><div><strong>Connected integrations</strong>' +
+        (used.length ? '<small>Open an integration to manage its settings.</small>' : '') + '</div>' +
+        (used.length ? '<button type="button" class="btn btn-default" data-ig-go="integrations/all">Browse integrations</button>' : '') +
+      '</div>' +
+      // Tag detection only applies to ad and analytics tags, so the note says so.
+      '<div class="ig-note">' + I.info + '<div class="ig-note-copy"><p><strong>Ad and analytics tags:</strong> <span>BestCheckout sends checkout events to tags detected on your Shopify storefront and to tags you add manually.</span> <span>If a tag is not detected, go to</span> <button type="button" class="ig-link" data-ig-go="base">Shopify connection</button> <span>and click Sync now, or add it manually in its integration.</span></p></div></div>' +
+      list + '</section>' +
+      (found.length
+        ? '<section class="ig-card"><div class="ig-card-head"><strong>Found on your Shopify storefront</strong><small>These tools run on your Shopify storefront but are not set up in BestCheckout yet.</small></div>' +
+          found.map((x) => igRow(x.item, x.info)).join('') + '</section>'
+        : '');
+  }
+
+  function igMatches(item, q) {
+    if (!q) return true;
+    const t = (str) => (window.I18N && window.I18N.t ? window.I18N.t(str) : str);
+    const cat = igCatLabel(item.cat);
+    return [item.name, item.desc, cat, t(item.desc), t(cat)].join(' ').toLowerCase().indexOf(q.toLowerCase()) !== -1;
+  }
+  function igTile(item) {
+    const info = igInfo(item);
+    const attrs = item.soon ? ' aria-disabled="true"' : ' role="button" tabindex="0" data-ig-go="integrations/' + item.key + '"';
+    return '<div class="ig-tile' + (item.soon ? ' soon' : '') + '"' + attrs + '>' +
+      '<div class="ig-tile-head">' + igIcon(item.icon || item.key) + '<div class="ig-tile-name"><strong>' + esc(item.name) + '</strong><span class="ig-cat">' + esc(igCatLabel(item.cat)) + '</span></div></div>' +
+      '<p>' + esc(item.desc) + '</p>' +
+      '<div class="ig-tile-foot">' + info.status + (info.action ? '<span class="btn btn-default">' + esc(info.action) + '</span>' : '') + '</div></div>';
+  }
+  function igResults() {
+    const q = igBrowse.q.trim();
+    // Available tools first (catalog order = category order), Coming soon last.
+    const pool = IG_CATALOG.filter((item) => (igBrowse.cat === 'all' || item.cat === igBrowse.cat) && igMatches(item, q))
+      .sort((x, y) => (x.soon ? 1 : 0) - (y.soon ? 1 : 0));
+    const grid = (list) => '<div class="ig-grid">' + list.map(igTile).join('') + '</div>';
+    const body = pool.length ? grid(pool) : '<div class="ig-no-result">No integrations match your search.</div>';
+    return body +
+      '<div class="ig-missing">' + I.info + '<span><span>Can\'t find your tool?</span> <span>Use Customer events to send checkout events with your own JavaScript.</span></span>' +
+      '<button type="button" class="ig-link" data-ig-go="integrations/custom-pixels">Open customer events</button></div>';
+  }
+  function igBrowseTab() {
+    const counts = {};
+    IG_CATALOG.forEach((item) => { counts[item.cat] = (counts[item.cat] || 0) + 1; });
+    const catBtn = (k, label, n) => '<button type="button" class="ig-cat-btn' + (igBrowse.cat === k ? ' active' : '') + '" data-ig-cat="' + k + '"><span>' + esc(label) + '</span><em>' + n + '</em></button>';
+    const groups = IG_CAT_GROUPS.map((g) => ({ g, cats: IG_CATS.filter((c) => c.group === g.k && counts[c.k]) })).filter((x) => x.cats.length);
+    const showGroups = groups.length > 1;
+    return '<section class="ig-card ig-browse"><nav class="ig-cats" aria-label="Categories">' + catBtn('all', 'All', IG_CATALOG.length) +
+        groups.map((x) => (showGroups ? '<div class="ig-cat-group">' + esc(x.g.label) + '</div>' : '') + x.cats.map((c) => catBtn(c.k, c.label, counts[c.k])).join('')).join('') +
+      '</nav><div class="ig-browse-main">' +
+        '<label class="ig-search">' + svg('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', 16) +
+          '<input class="filter-input" type="search" data-ig-q placeholder="Search integrations" aria-label="Search integrations" value="' + esc(igBrowse.q) + '"></label>' +
+        '<div class="ig-browse-results" data-ig-results>' + igResults() + '</div>' +
+      '</div></section>';
+  }
+
+  function igEventsTab() {
+    const a = igState();
     const aim = aimerceState();
-    const aimMeta = aim.purchaseByAimerce
-      ? '<span>Purchase sent by Aimerce</span>'
-      : (aim.detected ? '<span>Detected on your Shopify storefront</span><em>·</em><span>Purchase sent by BestCheckout</span>' : '<span>Not set up</span>');
-    const aimerceRow = '<div class="ig-row" role="button" tabindex="0" data-ig-go="integrations/aimerce">' + igIcon('aimerce') +
-      '<div class="ig-row-copy"><strong>Aimerce</strong><div class="ig-row-meta">' + aimMeta + '</div></div>' +
-      (aim.purchaseByAimerce ? igStatus('Active', 'active') : igStatus('Not set up')) +
-      '<span class="btn btn-default">' + esc(aim.purchaseByAimerce ? 'Manage' : 'Set up') + '</span></div>';
-    const pixels = a.customPixels;
-    const enabled = pixels.filter((p) => p.enabled).length;
-    const pixelMeta = pixels.length
-      ? '<span>' + esc(enabled + ' enabled') + '</span><em>·</em><span>' + esc((pixels.length - enabled) + ' disabled') + '</span>'
-      : '<span>Subscribe to checkout and post-purchase events with JavaScript.</span>';
-    const pixelStatus = enabled ? igStatus('Active', 'active') : igStatus(pixels.length ? 'Disabled' : 'Not set up');
-    const klaviyoRow = '<div class="ig-row" role="button" tabindex="0" data-ig-go="integrations/klaviyo">' + igIcon('klaviyo') +
-      '<div class="ig-row-copy"><strong>Klaviyo</strong><div class="ig-row-meta">' +
-        (k.connected ? '<span>Connected to</span> <span class="i18n-skip">' + esc(k.accountName) + '</span>' : '<span>BestCheckout sends checkout and subscription contract events to Klaviyo.</span>') +
-      '</div></div>' + (k.connected ? igStatus('Connected', 'active') : igStatus('Not connected')) +
-      '<span class="btn btn-default">' + esc(k.connected ? 'Manage' : 'Connect') + '</span></div>';
-    const pixelRow = '<div class="ig-row" role="button" tabindex="0" data-ig-go="integrations/custom-pixels">' + igIcon('pixels') +
-      '<div class="ig-row-copy"><strong>Customer events</strong><div class="ig-row-meta">' + pixelMeta + '</div></div>' +
-      pixelStatus + '<span class="btn btn-default">' + esc(pixels.length ? 'Manage' : 'Set up') + '</span></div>';
-    const byAimerce = (ev) => aim.purchaseByAimerce && ev.id === 'purchase';
-    const eventRows = a.events.map((ev) =>
-      '<tr><td><code>' + esc(ev.id) + '</code><span>' + esc(ev.label) + '</span></td>' +
-      (byAimerce(ev) ? '<td><span class="ig-plain">Sent by Aimerce</span></td>' : '<td class="i18n-skip">' + esc(ev.meta) + '</td>') +
-      (byAimerce(ev) ? '<td><span class="ig-plain">Sent by Aimerce</span></td>' : '<td><code>' + esc(ev.ga4) + '</code></td>') +
-      '<td><code>' + esc(ev.gtm) + '</code></td><td class="i18n-skip">' + esc(ev.trybe || '—') + '</td></tr>'
+    const via = aimerceVia();
+    const aimInUse = via || aim.purchaseByAimerce;
+    const cols = IG_EVENT_COLS.concat(aimInUse ? [{ field: 'aimerceCol', label: 'Aimerce' }] : []);
+    const cell = (ev, col) => {
+      if (col.field === 'aimerceCol') {
+        if (ev.id === 'purchase') return '<td><span class="ig-plain">From Shopify order</span></td>';
+        if (via && AIMERCE_PIXEL_EVENTS.some((p) => p[0] === ev.id)) return '<td><span class="ig-plain">' + esc(via === 'custom' ? 'Custom pixel' : 'Checkout pixel') + '</span></td>';
+        return '<td class="i18n-skip">—</td>';
+      }
+      if (col.aimerce && aim.purchaseByAimerce && ev.id === 'purchase') return '<td><span class="ig-plain">Sent by Aimerce</span></td>';
+      const v = ev[col.field];
+      if (!v) return '<td class="i18n-skip">—</td>';
+      return col.code ? '<td><code>' + esc(v) + '</code></td>' : '<td class="i18n-skip">' + esc(v) + '</td>';
+    };
+    const rows = a.events.map((ev) =>
+      '<tr><td><code>' + esc(ev.id) + '</code><span>' + esc(ev.label) + '</span></td>' + cols.map((col) => cell(ev, col)).join('') + '</tr>'
     ).join('');
+    return '<section class="ig-card"><div class="ig-card-head"><strong>Events sent to ad and analytics tags</strong><small>BestCheckout automatically sends the checkout events below to every tag it detects or you add manually. You never need to configure events one by one.</small></div>' +
+      '<div class="ig-note">' + I.info + '<div class="ig-note-copy">' +
+        '<p><strong>Browser events</strong> <span>go to every ID listed under Meta, GA4, GTM and Trybe, detected or added manually.</span></p>' +
+        '<p><strong>Server purchase</strong> <span>goes only to the ID marked Primary, after you save its Access Token, API Secret or Orders API key.</span></p>' +
+        '<p><strong>Trybe</strong> <span>receives purchase as Checkout on the thank-you page. Product Viewed and Add to Cart are sent from your Shopify storefront.</span></p>' +
+        (aimInUse ? '<p><strong>Aimerce</strong> <span>' + esc(aim.purchaseByAimerce ? 'sends Purchase from your Shopify orders, so BestCheckout does not send Purchase to Meta or GA4.' : 'also sends Purchase from your Shopify orders. Turn on Purchase sent by Aimerce so Meta and GA4 do not count orders twice.') + '</span> <button type="button" class="ig-link" data-ig-go="integrations/aimerce">Manage Aimerce</button></p>' : '') +
+      '</div></div>' +
+      (aimerceMetaOverlap() ? igAimerceOverlapNote('events') : '') +
+      '<div class="ig-scroll"><table class="ig-table ig-events"><thead><tr><th>BestCheckout event</th>' + cols.map((col) => '<th>' + esc(col.label) + '</th>').join('') + '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+    '</section>';
+  }
+
+  function igWireCards() {
+    root.querySelectorAll('[data-ig-go][role="button"], .ig-tabs [data-ig-go]').forEach((el) => {
+      el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); igGo(el.getAttribute('data-ig-go')); } };
+    });
+  }
+
+  function renderIgOverview(tab) {
+    igLastTab = tab;
+    const usedCount = IG_CATALOG.filter((item) => igInfo(item).inUse).length;
+    const tabs = [['', 'Connected', usedCount], ['all', 'All integrations', IG_CATALOG.length], ['events', 'Tracking events', null]];
+    const tabBar = '<div class="tabs ig-tabs" role="tablist">' + tabs.map((t) =>
+      '<div class="tab' + (t[0] === tab ? ' active' : '') + '" role="tab" tabindex="0" aria-selected="' + (t[0] === tab) + '" data-ig-go="integrations' + (t[0] ? '/' + t[0] : '') + '">' +
+        esc(t[1]) + (t[2] != null ? '<span class="count-badge">' + t[2] + '</span>' : '') + '</div>'
+    ).join('') + '</div>';
+    const body = tab === 'all' ? igBrowseTab() : tab === 'events' ? igEventsTab() : igConnectedTab();
     paint(
       '<style>' + IG_STYLES + '</style><div class="ig-page">' +
-        pageHead('Integrations', 'Connect the advertising, analytics, and marketing tools that receive BestCheckout events.') +
-        '<section class="ig-card"><div class="ig-card-head"><strong>Advertising and analytics</strong><small><span>BestCheckout automatically sends checkout events to tags detected on your Shopify storefront.</span> <span>If no tags are detected, go to</span> <button type="button" class="ig-link" data-ig-go="base">Shopify connection</button> <span>and click Sync now to refresh detection.</span></small></div>' +
-          ['meta', 'ga4', 'gtm', 'trybe'].map(tagRow).join('') + aimerceRow + '</section>' +
-        '<section class="ig-card"><div class="ig-card-head"><strong>Email marketing</strong><small>Send checkout and subscription events to your email platform for flows and segments.</small></div>' + klaviyoRow + '</section>' +
-        '<section class="ig-card"><div class="ig-card-head"><strong>Custom code</strong><small>Send events to tools that are not listed here.</small></div>' + pixelRow + '</section>' +
-        '<section class="ig-card"><div class="ig-card-head"><strong>What BestCheckout sends</strong><small>Once a tag is detected, BestCheckout automatically sends the checkout events shown below. You never need to configure events one by one.</small></div>' +
-          '<div class="ig-note">' + I.info + '<div class="ig-note-copy">' +
-            '<p>Browser events: Detected Meta Pixel, GA4, GTM, and Trybe tags receive the matching browser events in the table.</p>' +
-            '<p>Trybe events: Product Viewed, Add to Cart, and Checkout. Product Viewed and Add to Cart stay on the Shopify storefront. BestCheckout maps purchase to Checkout on the thank-you page; begin_checkout has no Trybe mapping. When an Orders API key is saved, completed orders are also submitted via the Orders API.</p>' +
-            '<p>Browser events go to every listed ID. Server Purchase uses only the Primary combination with a saved credential.</p>' +
-            '<p>Server credentials (Access Token, API Secret, Orders API key) are always entered manually. Detection only finds destination IDs.</p>' +
-            (aim.purchaseByAimerce ? '<p>Purchase sent by Aimerce is on: BestCheckout does not send Purchase to Meta or GA4.</p>' : '') +
-          '</div></div>' +
-          '<div class="ig-scroll"><table class="ig-table ig-events"><thead><tr><th>BestCheckout event</th><th>Meta</th><th>GA4</th><th>GTM</th><th>Trybe</th></tr></thead><tbody>' + eventRows + '</tbody></table></div>' +
-        '</section>' +
+        pageHead('Integrations', 'Connect the tools and services this store uses with BestCheckout.') +
+        tabBar + body +
       '</div>'
     );
     igWire();
-    root.querySelectorAll('.ig-row[data-ig-go]').forEach((el) => {
-      el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); igGo(el.getAttribute('data-ig-go')); } };
+    igWireCards();
+    if (tab !== 'all') return;
+    const results = root.querySelector('[data-ig-results]');
+    const refresh = () => {
+      results.innerHTML = igResults();
+      if (window.I18N && window.I18N.apply) window.I18N.apply(results);
+      igWire();
+      igWireCards();
+    };
+    root.querySelectorAll('[data-ig-cat]').forEach((btn) => {
+      btn.onclick = () => {
+        igBrowse.cat = btn.getAttribute('data-ig-cat');
+        root.querySelectorAll('[data-ig-cat]').forEach((b) => b.classList.toggle('active', b === btn));
+        refresh();
+      };
     });
+    const input = root.querySelector('[data-ig-q]');
+    input.oninput = () => { igBrowse.q = input.value; refresh(); };
   }
 
   function renderIgTag(ch) {
@@ -10138,7 +10412,7 @@
     const detectPill = cfg.noDetect ? '' : (detected ? igStatus('Detected', 'detected') : igStatus('Not detected'));
     const desc = ch === 'trybe'
       ? '<span>Install Trybe on Shopify first. BestCheckout cannot detect the Pixel or Orders API key from the Shopify install.</span> <span>Go to</span> <a href="https://jointrybe.com/brand/integrations" target="_blank" rel="noopener">Trybe</a> <span>and add a Pixel manually.</span> <a href="help/#guide=trybe-pixel" target="_blank" rel="noopener">Learn more</a>'
-      : esc(cfg.desc);
+      : '<span>' + esc(cfg.desc) + '</span> <a href="help/#guide=ad-tags" target="_blank" rel="noopener">Learn more</a>';
     const head = ['<th>' + esc(cfg.idLabel) + '</th>', '<th>Source</th>', '<th>' + esc(cfg.nameLabel) + '</th>']
       .concat(cfg.credLabel ? ['<th>' + esc(cfg.credLabel) + '</th>'] : [])
       .concat(['<th class="ig-act">Action</th>']).join('');
@@ -10156,9 +10430,10 @@
     }).join('');
     paint(
       '<style>' + IG_STYLES + '</style><div class="ig-page">' +
-        igHead(cfg.title, desc, detectPill + '<button type="button" class="btn btn-default" data-ig-add>' + esc(cfg.addLabel) + '</button>') +
+        igHead(cfg.title, desc, detectPill + '<button type="button" class="btn btn-default" data-ig-add>' + esc(cfg.addLabel) + '</button>', ch) +
         '<section class="ig-card">' +
         ((ch === 'meta' || ch === 'ga4') && igAimerceOn() ? igAimerceNote(ch) : '') +
+        (ch === 'meta' && aimerceMetaOverlap() ? igAimerceOverlapNote('meta') : '') +
         (rows.length
           ? '<div class="ig-scroll"><table class="ig-table"><thead><tr>' + head + '</tr></thead><tbody>' + body + '</tbody></table></div>'
           : '<div class="ig-empty">' + esc(cfg.empty) + '</div>') +
@@ -10275,17 +10550,57 @@
   }
 
   // ---- Aimerce ----
-  // Aimerce sends Purchase from Shopify orders. BestCheckout's part: copy the
-  // cart attributes (including aimPK) onto every written-back order, which is
-  // always on for every store, and, per store, stop its own Purchase to Meta
-  // and GA4 so the same order is not counted twice.
+  // Aimerce sends Purchase from Shopify orders. BestCheckout's part:
+  // - copy the cart attributes (including aimPK) onto every written-back order,
+  //   which is always on for every store;
+  // - per store, run Aimerce's checkout pixel on the checkout pages, so Aimerce
+  //   receives the checkout steps. It is the same code a merchant would paste as
+  //   a custom pixel, written by BestCheckout with the store's myshopify domain;
+  // - per store, stop its own Purchase to Meta and GA4 so the same order is not
+  //   counted twice.
   function aimerceState() {
     const s = D.aimerce || (D.aimerce = {});
     s.detected = Boolean(s.detected);
     s.purchaseByAimerce = Boolean(s.purchaseByAimerce);
+    s.checkoutPixel = Boolean(s.checkoutPixel);
     return s;
   }
   const igAimerceOn = () => aimerceState().purchaseByAimerce;
+  const AIMERCE_PIXEL_SRC = 'https://cdn.aimerce.ai/bestcheckout-pixel.js';
+  // Checkout steps the Aimerce checkout pixel sends. Purchase comes from the Shopify order.
+  const AIMERCE_PIXEL_EVENTS = [
+    ['begin_checkout', 'Checkout started'],
+    ['checkout_contact_info', 'Contact information'],
+    ['add_shipping_info', 'Shipping information'],
+    ['add_payment_info', 'Payment information'],
+  ];
+  const aimerceShopDomain = () => String(currentShopifyStore().url || 'lavender-labs.myshopify.com');
+  function aimercePixelCode() {
+    return '(function () {\n' +
+      '  var q = window._aimBc = window._aimBc || { domain: "' + aimerceShopDomain() + '", events: [] };\n' +
+      '  analytics.subscribe("all_standard_events", function (e) {\n' +
+      '    return q.push ? q.push(e) : void q.events.push(e);\n' +
+      '  });\n' +
+      '  var s = document.createElement("script");\n' +
+      '  s.async = true;\n' +
+      '  s.src = "' + AIMERCE_PIXEL_SRC + '";\n' +
+      '  document.head.appendChild(s);\n' +
+      '})();';
+  }
+  // A custom pixel the merchant pasted with Aimerce's code, before the built-in one existed.
+  // Only an enabled one counts: a disabled pixel sends nothing.
+  const aimerceCustomPixel = () => igState().customPixels.find((px) => px.enabled && /cdn\.aimerce\.ai|_aimBc/.test(px.code || ''));
+  // Who sends the checkout steps to Aimerce now: the built-in pixel, the merchant's own code, or nobody.
+  const aimerceVia = () => (aimerceState().checkoutPixel ? 'builtin' : aimerceCustomPixel() ? 'custom' : '');
+  // Meta gets the checkout steps from BestCheckout and from Aimerce at the same time.
+  const aimerceMetaOverlap = () => Boolean(aimerceVia()) && (igState().items.meta || []).length > 0;
+  // Orders cannot be written to Shopify while required permissions are missing.
+  // Aimerce then receives no orders, so it sends no Purchase.
+  const shopifyWritebackOk = () => shopifyGrantedScopeIds(currentShopifyStore()).length === SHOPIFY_REQUIRED_SCOPES.length;
+  const igAimerceOverlapNote = (page) =>
+    '<div class="ig-note warn"><span aria-hidden="true">' + I.info + '</span><div class="ig-note-copy"><p><span>Meta receives checkout events from both BestCheckout and Aimerce. If Aimerce sends to the same Pixel, they are counted twice. Keep one sender: remove the Pixel from Meta in BestCheckout, or stop sending checkout events to Aimerce. To remove a detected Pixel, take its tag off your Shopify storefront and sync again.</span> ' +
+      (page === 'aimerce' ? '<button type="button" class="ig-link" data-ig-go="integrations/meta">Open Meta</button>' : '<button type="button" class="ig-link" data-ig-go="integrations/aimerce">Manage Aimerce</button>') +
+    '</p></div></div>';
   const igAimerceNote = (destination) =>
     '<div class="ig-note"><span aria-hidden="true">' + I.info + '</span><div class="ig-note-copy"><p><span>' +
       esc(destination === 'ga4' ? 'Purchase sent by Aimerce is on, so BestCheckout does not send purchase to GA4. Other checkout events still go to every listed Measurement ID.' : 'Purchase sent by Aimerce is on, so BestCheckout does not send Purchase to Meta. Other checkout events still go to every listed Pixel.') +
@@ -10294,11 +10609,17 @@
   function renderIgAimerce() {
     const s = aimerceState();
     const on = s.purchaseByAimerce;
+    const pixelOn = s.checkoutPixel;
+    const pastedPixel = aimerceCustomPixel();
+    const via = aimerceVia();
+    const writebackOk = shopifyWritebackOk();
     const detectPill = s.detected ? igStatus('Detected', 'detected') : igStatus('Not detected');
     const check = (ok) => '<span class="ig-step-dot' + (ok ? ' ok' : '') + '" aria-hidden="true">' + (ok ? svg('<path d="m5 12 5 5 9-10"/>', 13) : '') + '</span>';
     const sessionLine = s.lastSession
       ? '<span>Last seen on order</span> <span class="i18n-skip">' + esc(s.lastSession.order) + '</span><span> · </span><span class="i18n-skip">' + esc(klaviyoWhen(s.lastSession.at)) + '</span>'
-      : '<span>Not seen yet. Place a test order from your Shopify storefront to check.</span>';
+      : writebackOk
+        ? '<span>Not seen yet. Place a test order from your Shopify storefront to check.</span>'
+        : '<span>Not seen yet. Fix the Shopify connection first.</span>';
     const sentBy = (aimerce) => aimerce ? igStatus('Sent by Aimerce', 'active') : igStatus('Sent by BestCheckout');
     const destRows = [
       ['Meta Pixel & Conversions API', 'Purchase', sentBy(on)],
@@ -10306,14 +10627,25 @@
       ['Google Tag Manager', 'purchase', '<span class="ig-plain">Unchanged. Your container decides.</span>'],
       ['Customer events', 'purchase', '<span class="ig-plain">Unchanged. Your code decides.</span>'],
     ].map((r) => '<tr><td>' + esc(r[0]) + '</td><td class="i18n-skip"><code>' + esc(r[1]) + '</code></td><td>' + r[2] + '</td></tr>').join('');
+    const pixelRows = AIMERCE_PIXEL_EVENTS.map((ev) =>
+      '<tr><td><code class="i18n-skip">' + esc(ev[0]) + '</code><span class="ig-cell-sub">' + esc(ev[1]) + '</span></td><td>' + (via === 'builtin' ? igStatus('Sent', 'active') : via === 'custom' ? '<span class="ig-plain">Sent by your custom pixel</span>' : '<span class="ig-plain">Not sent</span>') + '</td></tr>'
+    ).join('') +
+      '<tr><td><code class="i18n-skip">purchase</code><span class="ig-cell-sub">Completed purchase</span></td><td><span class="ig-plain">From your Shopify order</span></td></tr>';
     paint(
       '<style>' + IG_STYLES + '</style><div class="ig-page">' +
-        igHead('Aimerce', '<span>Aimerce sends Purchase from your Shopify orders to Meta, Google, TikTok and other ad platforms.</span> <a href="https://apps.shopify.com/aimerce" target="_blank" rel="noopener">View on Shopify App Store</a>', detectPill) +
+        igHead('Aimerce', '<span>Aimerce receives checkout events from BestCheckout and sends them, with Purchase from your Shopify orders, to Meta, Google, TikTok and other ad platforms.</span> <a href="https://apps.shopify.com/aimerce" target="_blank" rel="noopener">View on Shopify App Store</a> <span aria-hidden="true">·</span> <a href="help/#guide=aimerce" target="_blank" rel="noopener">Learn more</a>', detectPill, 'aimerce') +
+        (writebackOk ? '' :
+          '<div class="ig-note warn ig-note-page"><span aria-hidden="true">' + I.info + '</span><div class="ig-note-copy"><p><span>Shopify permissions are missing, so BestCheckout can\'t create orders in Shopify. Aimerce receives no orders and sends no Purchase.</span> ' +
+            (on ? '<span>Purchase sent by Aimerce is on, so Meta and GA4 receive no Purchase from your checkout.</span> ' : '') +
+            '<button type="button" class="ig-link" data-ig-go="base">Open Shopify connection</button></p></div></div>') +
         '<section class="ig-card"><div class="ig-card-head"><strong>How BestCheckout works with Aimerce</strong><small>Aimerce keeps each visitor\'s session on the Shopify cart. BestCheckout carries it to the order, so Aimerce can match the purchase to the ad click.</small></div>' +
           '<div class="ig-step">' + check(s.detected) + '<div class="ig-step-copy"><strong>Aimerce on your Shopify storefront</strong>' +
             (s.detected
               ? '<small>Detected on your Shopify storefront</small>'
               : '<small><span>Install Aimerce on Shopify, then go to</span> <button type="button" class="ig-link" data-ig-go="base">Shopify connection</button> <span>and click Sync now.</span></small>') +
+          '</div></div>' +
+          '<div class="ig-step">' + check(Boolean(via)) + '<div class="ig-step-copy"><strong>Checkout events sent to Aimerce</strong>' +
+            '<small>' + esc(via === 'builtin' ? 'On. BestCheckout runs the Aimerce checkout pixel on every checkout page.' : via === 'custom' ? 'Sent by your own custom pixel. Switch to the built-in checkout pixel below so you no longer maintain the code.' : 'Off. Turn it on below. You don\'t need to add any code.') + '</small>' +
           '</div></div>' +
           '<div class="ig-step">' + check(Boolean(s.lastSession)) + '<div class="ig-step-copy"><strong>Aimerce session on orders</strong>' +
             '<small>BestCheckout copies cart attributes, including aimPK, to every order it creates in Shopify. This is always on.</small>' +
@@ -10323,6 +10655,15 @@
             '<small>' + esc(on ? 'On. BestCheckout no longer sends Purchase to Meta or GA4.' : 'Off. Turn it on below so each order is counted once.') + '</small>' +
           '</div></div>' +
         '</section>' +
+        '<section class="ig-card"><div class="ig-toggle-head"><div><strong>Checkout events</strong><small>BestCheckout runs the Aimerce checkout pixel on every checkout page and fills in your Shopify store. Aimerce then forwards each checkout step to your ad platforms. You don\'t need to add any code.</small></div>' +
+            '<button type="button" class="ig-switch" data-aim-pixel role="switch" aria-checked="' + (pixelOn ? 'true' : 'false') + '" aria-label="Send checkout events to Aimerce"><span class="set-switch' + (pixelOn ? ' on' : '') + '"><span class="set-knob"></span></span></button></div>' +
+          (pastedPixel
+            ? '<div class="ig-note warn"><span aria-hidden="true">' + I.info + '</span><div class="ig-note-copy"><p><span>A custom pixel also loads Aimerce:</span> <strong class="i18n-skip">' + esc(pastedPixel.name) + '</strong><span>. ' + esc(pixelOn ? 'Delete it, or Aimerce receives each checkout event twice.' : 'Turn this on, then delete that custom pixel so Aimerce receives each checkout event once.') + '</span> <button type="button" class="ig-link" data-ig-go="integrations/custom-pixels">Open customer events</button></p></div></div>'
+            : '') +
+          (aimerceMetaOverlap() ? igAimerceOverlapNote('aimerce') : '') +
+          '<div class="ig-scroll"><table class="ig-table"><thead><tr><th>BestCheckout event</th><th>Aimerce</th></tr></thead><tbody>' + pixelRows + '</tbody></table></div>' +
+          '<div class="ig-foot-note"><span>Aimerce matches events to your account by your Shopify store</span> <code class="i18n-skip">' + esc(aimerceShopDomain()) + '</code><span>.</span> <button type="button" class="ig-link" data-aim-code>View code</button></div>' +
+        '</section>' +
         '<section class="ig-card"><div class="ig-toggle-head"><div><strong>Purchase sent by Aimerce</strong><small>Aimerce also sends Purchase for every BestCheckout order. Turn this on so BestCheckout stops sending its own Purchase to Meta and GA4. Other checkout events keep going.</small></div>' +
             '<button type="button" class="ig-switch" data-aim-toggle role="switch" aria-checked="' + (on ? 'true' : 'false') + '" aria-label="Purchase sent by Aimerce"><span class="set-switch' + (on ? ' on' : '') + '"><span class="set-knob"></span></span></button></div>' +
           (on ? '<div class="ig-note warn"><span aria-hidden="true">' + I.info + '</span><div class="ig-note-copy"><p>If you uninstall Aimerce, turn this off first. Otherwise Meta and GA4 will not receive Purchase from your checkout.</p></div></div>' : '') +
@@ -10331,16 +10672,46 @@
         '</section>' +
         '<section class="ig-card"><div class="ig-card-head"><strong>Good to know</strong></div>' +
           '<ul class="ig-list">' +
-            '<li><strong>Checkout events</strong><span>BestCheckout still sends Checkout started and Payment information. Aimerce expects a third-party checkout to send these itself.</span></li>' +
+            '<li><strong>Checkout pixel updates</strong><span>The checkout pixel loads its script from Aimerce, so Aimerce keeps it up to date. You don\'t need to change anything in BestCheckout.</span></li>' +
             '<li><strong>Upsells added to the original order</strong><span>Aimerce sends Purchase when the order is created, so an upsell added afterward is not included. Aimerce support can delay sending by up to 30 minutes to include it.</span></li>' +
             '<li><strong>Upsells placed as separate orders</strong><span>Aimerce sends one Purchase for each order. Each order counts toward your Aimerce plan.</span></li>' +
-            '<li><strong>Subscription renewals</strong><div><span>Renewal orders are tagged</span> <code class="i18n-skip">bestcheckout-subscription-renewal</code><span>. If renewals appear as Purchase in Meta, ask Aimerce support to exclude this tag.</span></div></li>' +
+            '<li><strong>Subscription renewals</strong><div><span>Aimerce skips orders tagged</span> <code class="i18n-skip">bestcheckout-subscription-renewal</code><span>, so renewals are not sent as Purchase. The first subscription order is still sent.</span></div></li>' +
             '<li><strong>Visitors without an Aimerce session</strong><span>If a shopper blocks Aimerce, the order still reaches Aimerce, but it can only be matched by email, so attribution is weaker.</span></li>' +
           '</ul>' +
         '</section>' +
       '</div>'
     );
     igWire();
+    root.querySelector('[data-aim-code]').onclick = () => {
+      modal({
+        title: 'Aimerce checkout pixel',
+        width: 640,
+        okText: 'Done',
+        hideCancel: true,
+        body: '<p class="ig-help" style="margin:0">BestCheckout runs this code on every checkout page while checkout events are on. It works like a custom pixel, but you don\'t need to add or edit it.</p>' +
+          '<pre class="ig-snippet i18n-skip">' + esc(aimercePixelCode()) + '</pre>',
+        onOk: (m, close) => close(),
+      });
+    };
+    root.querySelector('[data-aim-pixel]').onclick = () => {
+      if (pixelOn) {
+        confirm({
+          title: 'Stop sending checkout events to Aimerce?',
+          okText: 'Turn off',
+          content: 'Aimerce will no longer receive checkout steps from BestCheckout, so your ad platforms lose them through Aimerce. Purchase from your Shopify orders is not affected.',
+          onOk: () => { s.checkoutPixel = false; toast('Checkout events are no longer sent to Aimerce'); renderIgAimerce(); },
+        });
+        return;
+      }
+      const turnOn = () => { s.checkoutPixel = true; toast('Checkout events are now sent to Aimerce'); renderIgAimerce(); };
+      if (s.detected) { turnOn(); return; }
+      confirm({
+        title: 'Send checkout events to Aimerce?',
+        okText: 'Turn on',
+        content: 'Aimerce was not detected on your Shopify storefront. Aimerce only uses these events while it is installed on Shopify.',
+        onOk: turnOn,
+      });
+    };
     root.querySelector('[data-aim-toggle]').onclick = () => {
       if (!on) {
         confirm({
@@ -10374,8 +10745,20 @@
     ).join('');
     paint(
       '<style>' + IG_STYLES + '</style><div class="ig-page">' +
-        igHead('Customer events', '<span>Subscribe to checkout and post-purchase events with JavaScript.</span> <a href="help/#guide=custom-pixels" target="_blank" rel="noopener noreferrer">Learn more about pixels</a>', '<button type="button" class="btn btn-default" data-igp-add>Add custom pixel</button>') +
+        igHead('Customer events', '<span>Subscribe to checkout and post-purchase events with JavaScript.</span> <a href="help/#guide=custom-pixels" target="_blank" rel="noopener noreferrer">Learn more about pixels</a>', '<button type="button" class="btn btn-default" data-igp-add>Add custom pixel</button>', 'pixels') +
+        (aimerceState().checkoutPixel
+          ? '<section class="ig-card"><div class="ig-card-head"><strong>Pixels from integrations</strong><small>Added by an integration. Manage them on the integration\'s page.</small></div>' +
+            '<div class="ig-scroll"><table class="ig-table"><thead><tr><th>Name</th><th>Status</th><th class="ig-act">Action</th></tr></thead><tbody>' +
+              '<tr><td>Aimerce checkout pixel</td><td><span class="pill pill-green"><span class="dot"></span>Enabled</span></td><td class="ig-act"><button type="button" class="btn btn-default" data-ig-go="integrations/aimerce">Manage</button></td></tr>' +
+            '</tbody></table></div></section>'
+          : '') +
         '<section class="ig-card">' +
+        (list.length || aimerceState().checkoutPixel ? '<div class="ig-card-head"><strong>Custom pixels</strong></div>' : '') +
+        (aimerceState().checkoutPixel && aimerceCustomPixel()
+          ? '<div class="ig-note warn">' + I.info + '<div class="ig-note-copy"><p><span>The Aimerce checkout pixel is on, and this custom pixel also loads Aimerce:</span> <strong class="i18n-skip">' + esc(aimerceCustomPixel().name) + '</strong><span>. Delete it, or Aimerce receives each checkout event twice.</span></p></div></div>'
+          : aimerceVia() === 'custom'
+            ? '<div class="ig-note">' + I.info + '<div class="ig-note-copy"><p><span>BestCheckout now has a built-in Aimerce checkout pixel. Turn it on, then delete this custom pixel:</span> <strong class="i18n-skip">' + esc(aimerceCustomPixel().name) + '</strong><span>.</span> <button type="button" class="ig-link" data-ig-go="integrations/aimerce">Open Aimerce</button></p></div></div>'
+            : '') +
         '<div class="ig-note warn">' + I.info + '<div class="ig-note-copy"><p>If you already send events to a destination through Integrations (Meta, GA4, GTM or Trybe, for example), do not send them there again with a custom pixel. Purchases could be counted twice.</p></div></div>' +
         (list.length
           ? '<div class="ig-scroll"><table class="ig-table"><thead><tr><th>Name</th><th>Status</th><th class="ig-act">Action</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
@@ -10980,7 +11363,7 @@
       : '<button type="button" class="btn btn-primary" data-kv-connect>Connect</button>';
     const intro = k.connected
       ? '<span>Connected to</span> <span class="i18n-skip">' + esc(k.accountName) + '</span>'
-      : esc('After Klaviyo is connected, BestCheckout sends checkout and subscription contract events to Klaviyo.');
+      : esc('Connect your Klaviyo account to start sending events.');
     let lastGroup = '';
     const bcRows = KLAVIYO_EVENTS.map((ev) => {
       const on = k.enabled[ev.id] !== false;
@@ -11029,8 +11412,8 @@
       ? '<div class="kv-log-foot"><span class="muted" style="font-size:13px">Total ' + logAll.length + ' records</span>' + logPager + '</div>'
       : '';
     paint(
-      '<style>' + IG_STYLES + '</style><div class="mb-4">' + igHead('Klaviyo') + '</div>' +
-      '<section class="kv-card"><div class="kv-head"><span class="kv-mark" aria-hidden="true"><svg viewBox="0 0 116 77" width="26" height="17"><path fill="#fff" d="M0 0h116L92 38.5 116 77H0z"/></svg></span><div><h2>Klaviyo</h2><p>' + intro + '</p></div><div class="kv-actions">' + status + actions + '</div></div></section>' +
+      '<style>' + IG_STYLES + '</style><div class="mb-4">' + igHead('Klaviyo', '<span>Use checkout, post-purchase and subscription events in your Klaviyo flows.</span> <a href="help/#guide=klaviyo" target="_blank" rel="noopener">Learn more</a>', '', 'klaviyo') + '</div>' +
+      '<section class="kv-card"><div class="kv-head"><span class="kv-mark" aria-hidden="true"><svg viewBox="0 0 116 77" width="26" height="17"><path fill="#fff" d="M0 0h116L92 38.5 116 77H0z"/></svg></span><div><h2>Klaviyo account</h2><p>' + intro + '</p></div><div class="kv-actions">' + status + actions + '</div></div></section>' +
       '<section class="kv-card"><div class="kv-name">Events in this Klaviyo account</div>' +
         '<div class="kv-split">' +
           '<div class="kv-source"><h3>Shopify Klaviyo app</h3><p class="kv-when">Sent by the Klaviyo app installed on Shopify.</p>' +
@@ -11824,6 +12207,7 @@
 
   /* Klaviyo */
   .kv-card { background: #fff; border: 1px solid var(--hair); border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; }
+  table td.kv-empty { padding: 36px 16px; text-align: center; color: var(--ink-muted); font-size: 13px; }
   .kv-split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
   .kv-source { min-width: 0; padding: 14px 16px; border: 1px solid var(--hair); border-radius: 10px; background: #fbfcfd; }
   .kv-source h3 { margin: 0; font-size: 14px; font-weight: 650; color: var(--ink); }

@@ -299,6 +299,9 @@
     'Activity log': '活动日志',
     'Shopify store': 'Shopify 店铺',
     'Payment services': '支付服务',
+    // Sidebar label: the Integrations module loads after the sidebar is drawn.
+    'Integrations': '集成',
+    'Help Center': '帮助中心',
     'Checkout preferences': '结账偏好设置',
     'Checkout domain': '结账域名',
     'Email notifications': '邮件通知',

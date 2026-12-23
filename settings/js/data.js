@@ -7355,10 +7355,12 @@ window.DATA_SETTINGS = {
   // Aimerce (server-side Purchase from Shopify orders). BestCheckout copies
   // cart attributes, including Aimerce's aimPK, to every order it writes back
   // for every store. The store-level switch stops BestCheckout's own Purchase
-  // to Meta and GA4 so Aimerce is the only sender.
+  // to Meta and GA4 so Aimerce is the only sender. The checkout events switch
+  // runs Aimerce's checkout pixel on the checkout pages.
   aimerce: {
     detected: true,              // Aimerce storefront script found by the storefront scan
     purchaseByAimerce: false,    // "Purchase sent by Aimerce"
+    checkoutPixel: false,        // "Checkout events": BestCheckout runs Aimerce's checkout pixel
     lastSession: { order: '#1052', at: Date.parse('2026-12-19T02:42:00Z') }, // last written-back order that carried aimPK
   },
 
@@ -8031,4 +8033,133 @@ window.DATA_SETTINGS = {
   if (!make) return;
   var next = make();
   Object.keys(next).forEach(function (k) { S.payments[k] = next[k]; });
+})();
+
+// ── Integrations per demo store ─────────────────────────────────────────────
+// Every connected store shows a different Integrations state, so each status,
+// note and empty state has a store to open. Lavender Labs keeps the setup above;
+// stores not listed here use it too. Tokens and keys below are fake demo values.
+//   Wren Supply      First setup: Meta Pixel and GA4 detected, nothing else; Aimerce not installed
+//   Plover Studio    Meta Conversions API on (manual Primary + a second Pixel); Klaviyo connected with recent events
+//   Bramble Market   Purchase sent by Aimerce; GA4 Measurement Protocol on; Klaviyo connected, no events yet
+//   Aura Living      Only a detected GTM container and a disabled custom pixel
+//   Northline Goods  Trybe Pixel with Orders API; two GTM containers; Aimerce not installed
+//   Hey June         Meta at its 10-Pixel limit; two GA4 IDs; Aimerce detected, no session on orders yet
+//   Kiln Coffee      Trybe Pixel without Orders API; three custom pixels; Klaviyo connected
+//   Maple Goods      Nothing connected yet (empty state)
+(function () {
+  var S = window.DATA_SETTINGS;
+  var store = (window.SITE && window.SITE.store) || '';
+  var seq = 100;
+  function det(targetId, name) { return { id: ++seq, targetId: targetId, name: name || targetId, source: 'detected', credential: '' }; }
+  function man(targetId, name, credential, extra) {
+    var r = { id: ++seq, targetId: targetId, name: name || targetId, source: 'manual', credential: credential || '' };
+    Object.keys(extra || {}).forEach(function (k) { r[k] = extra[k]; });
+    return r;
+  }
+  function trybeSnippet(px) {
+    return '<script>\n  !function(t,r,y,b,e){t.trybe=t.trybe||function(){(t.trybe.q=t.trybe.q||[]).push(arguments)};\n  b=r.createElement(y);b.async=1;b.src="https://pixel.jointrybe.com/t.js";\n  e=r.getElementsByTagName(y)[0];e.parentNode.insertBefore(b,e)}(window,document,"script");\n  trybe("init","' + px + '");\n</script>';
+  }
+  function pixel(id, name, enabled) {
+    return {
+      id: id, name: name, enabled: enabled,
+      code: 'analytics.subscribe("purchase", (event) => {\n  const checkout = event.data?.checkout;\n  console.log("' + name + '", checkout?.order?.id, checkout?.totalPrice?.amount);\n});',
+    };
+  }
+  function klaviyo(on) { return { connected: on, accountName: on ? store : '', enabled: {}, deliveries: [] }; }
+  // Nothing set up. Each store starts here and turns on what it uses.
+  function base() {
+    return {
+      items: { meta: [], ga4: [], gtm: [], trybe: [] },
+      customPixels: [],
+      aimerce: { detected: false, purchaseByAimerce: false, lastSession: null },
+      klaviyo: klaviyo(false),
+    };
+  }
+  function setup(fill) { var p = base(); fill(p); return p; }
+  var PRESETS = {
+    'Wren Supply': function () {
+      return setup(function (p) {
+        p.items.meta = [det('402918736650214', 'Wren Supply Pixel')];
+        p.items.ga4 = [det('G-WR3N5UPL1')];
+      });
+    },
+    'Plover Studio': function () {
+      return setup(function (p) {
+        p.items.meta = [
+          man('771204385529016', 'Plover Studio Pixel', 'EAABdemoPloverCapiToken7310'),
+          det('771204385529990', 'Plover Retargeting Pixel'),
+        ];
+        p.items.ga4 = [det('G-PL0V3RST')];
+        p.items.gtm = [det('GTM-PL7V2KD')];
+        // This store is missing Shopify permissions (see nav.js), so no order has
+        // reached Shopify and Aimerce has not seen one either.
+        p.aimerce = { detected: true, purchaseByAimerce: false, checkoutPixel: false, lastSession: null };
+        p.klaviyo = klaviyo(true);
+        p.klaviyo.enabled = { subscription_payment_failed: false };
+      });
+    },
+    'Bramble Market': function () {
+      return setup(function (p) {
+        // Recommended Aimerce setup: both switches on, and no Meta Pixel in BestCheckout.
+        p.items.ga4 = [man('G-BR4MBL3M', 'Bramble Market GA4', 'demoMpSecretBramble4471')];
+        p.items.gtm = [det('GTM-BRM9Q2X')];
+        p.customPixels = [pixel(1, 'Affiliate purchase tracking', true)];
+        p.aimerce = { detected: true, purchaseByAimerce: true, checkoutPixel: true, lastSession: { order: '#2318', at: Date.parse('2026-12-21T03:05:00Z') } };
+        p.klaviyo = klaviyo(true);
+      });
+    },
+    'Aura Living': function () {
+      return setup(function (p) {
+        p.items.gtm = [det('GTM-AU8L1VG')];
+        p.customPixels = [pixel(1, 'Checkout funnel analytics', false)];
+      });
+    },
+    'Northline Goods': function () {
+      return setup(function (p) {
+        p.items.meta = [det('318840027716455', 'Northline Pixel')];
+        p.items.gtm = [det('GTM-NL4G7DS'), man('GTM-NL9X2QA', 'Agency container')];
+        p.items.trybe = [man('px_northline7k2q', 'Northline creators', 'demoTrybeOrdersKey9021', { snippet: trybeSnippet('px_northline7k2q') })];
+        p.customPixels = [pixel(1, 'Affiliate purchase tracking', true), pixel(2, 'Survey on thank-you page', true)];
+      });
+    },
+    'Hey June': function () {
+      return setup(function (p) {
+        var names = ['Hey June Main', 'Hey June US', 'Hey June CA', 'Hey June UK', 'Hey June AU', 'Retargeting', 'Lookalike test', 'Agency A', 'Agency B', 'Influencer launch'];
+        p.items.meta = names.map(function (n, i) {
+          var id = '844107231' + String(1000000 + i * 7919).slice(1);
+          return i === 0 ? man(id, n, 'EAABdemoHeyJuneCapiToken5582') : (i < 3 ? det(id, n) : man(id, n));
+        });
+        p.items.ga4 = [det('G-HJ7UN3US'), man('G-HJ7UN3EU', 'Hey June EU')];
+        // Pasted by the merchant before the built-in Aimerce checkout pixel existed.
+        // Meta is also listed here, so checkout events reach Meta twice.
+        p.customPixels = [{
+          id: 1, name: 'Aimerce checkout events', enabled: true,
+          code: '(function(){var q=window._aimBc=window._aimBc||{domain:"hey-june.myshopify.com",events:[]};analytics.subscribe("all_standard_events",function(e){return q.push?q.push(e):void q.events.push(e)});var s=document.createElement("script");s.async=true;s.src="https://cdn.aimerce.ai/bestcheckout-pixel.js";document.head.appendChild(s)})();',
+        }];
+        p.aimerce = { detected: true, purchaseByAimerce: false, checkoutPixel: false, lastSession: { order: '#5124', at: Date.parse('2026-12-22T14:30:00Z') } };
+      });
+    },
+    'Kiln Coffee': function () {
+      return setup(function (p) {
+        p.items.meta = [det('655019388420071', 'Kiln Coffee Pixel')];
+        p.items.trybe = [man('px_kilncoffee3p9', 'Kiln creators', '', { snippet: trybeSnippet('px_kilncoffee3p9') })];
+        p.customPixels = [
+          pixel(1, 'Affiliate purchase tracking', true),
+          pixel(2, 'Post-purchase survey', true),
+          pixel(3, 'Old referral script', false),
+        ];
+        p.klaviyo = klaviyo(true);
+      });
+    },
+    'Maple Goods': function () { return base(); },
+  };
+  var make = PRESETS[store];
+  if (!make) return;
+  var next = make();
+  var a = S.advertisingAnalytics;
+  a.items = next.items;
+  a.customPixels = next.customPixels;
+  S.aimerce = next.aimerce;
+  S.klaviyo = next.klaviyo;
 })();

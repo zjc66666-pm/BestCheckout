@@ -180,7 +180,7 @@
   ];
 
   // attributes whose values are user-visible
-  var ATTRS = ['placeholder', 'title', 'aria-label', 'alt'];
+  var ATTRS = ['placeholder', 'title', 'aria-label', 'alt', 'data-tooltip'];
 
   var suppress = false; // reentrancy guard for our own characterData writes
 
